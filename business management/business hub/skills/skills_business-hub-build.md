@@ -843,6 +843,15 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 - Never answer "it's still wrong after a hard refresh" with "refresh again". A hard refresh only reloads the code; a wrong number that survives it is stale saved data (KV). Pull the KV record (wrangler kv key get record --remote) and compare the stored rows with the live members first.
 - When two tabs show different values for the same thing, the live-computed one (Sales/Delivery KPIs) is the truth; fix the other tab to use the same source, never the other way round.
 
+### Added 2026-11-29 (weekly recurring reminder: hot-leads follow-up)
+- Every Tuesday 09:00 Cape Town: push + email "Weekly follow-up: send your hot leads a Reel or a message to keep in touch", button "Open Sales in the Hub". Olly then sends hot leads a Reel or a message.
+- **A repeating reminder lives on the server, with a copy in the Hub.** `functions/api/track/reminders.js` adds a virtual reminder `wk-hot-YYYY-MM-DD` on Tuesdays (SAST = UTC+2, fires at 07:00 UTC), so it goes out even if the Hub isn't opened. `rmWeekly()` (called from `rmBanner()`) adds the same id to `state.reminders` for the next Tuesday, so it shows in the Sales banner until Done. Ticking Done in the Hub stops the server copy, since the server skips an id that is already in the record. Done weekly ones older than 3 weeks are pruned.
+- Email button text: no `cid` means "Open Sales in the Hub", not "Open their card".
+- Why: Olly asked for "a notification… on repeat every Tuesday". The ad-level reminders only fire when the Hub is opened, which isn't good enough for a fixed weekly habit.
+
+### Never (added 2026-11-29)
+- Never build a repeating reminder that depends on the Hub being opened. Fire it from reminders.js (the cron) and give the Hub copy the same id so the two never double up.
+
 ### Examples (Targets v4, mock data)
 - Good result box: "$7,962 a month by the end of December 2027 · Where you are now gets you $1,694 a month by then". Under the join slider: "On its own: 78% hits it".
 - Weak (replaced): "To get there, every level goes up by about 140%..." followed by a 7-row Target / Now / Gap table.
@@ -852,3 +861,5 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 <!-- Changelog 2026-11-28 (ad budget levels): Olly asked for ad budgets unlocked by income, shown "gamified" (locked/unlocked) with notifications when a level unlocks and when churn drops him below one. Added: Ad budget levels notes (Finance section), two Never rules (gamified thresholds + notifications both ways), a Never on flagging the GHL subscription, and a good unlock card + alert example. Known limit: tgAdCheck() runs when the Hub loads the live record, not on the server. -->
 
 <!-- Changelog 2026-11-28 (Overview MRR): Olly: Overview still showed $809 after a hard refresh while Sales had the newest member. Cause: Overview read state.mrrRows, re-synced only on some actions. Fix: renderOverview() runs applyMembersToTabs() each draw (markDirty if changed). Added 3 Never rules (live source on every draw, hard refresh != stale KV data, live-computed tab is the truth). No rules overridden. -->
+
+<!-- Changelog 2026-11-29 (weekly reminder): Olly asked for a repeating Tuesday notification to follow up hot leads. Added the server-side virtual weekly reminder + same-id Hub copy pattern (rmWeekly, wk-hot-YYYY-MM-DD) and a Never rule: repeating reminders must not depend on the Hub being opened. Nothing overridden. -->

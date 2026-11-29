@@ -6985,7 +6985,20 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<button type="button" data-rm="in" data-days="7">+1 week</button><button type="button" data-rm="in" data-days="30">+1 month</button><button type="button" class="rmgo" data-rm="add">Add reminder</button></div>' +
       '<span class="hint" style="display:block">Your phone gets a notification at that time. It also shows at the top of Sales and Delivery until you tick Done.</span></div>';
   }
+  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Tuesday 09:00 a reminder to send the hot leads a Reel or a message.
+  // Same id scheme as functions/api/track/reminders.js (wk-hot-YYYY-MM-DD), so the server push and this copy never double up.
+  var RM_WK_TEXT = "Weekly follow-up: send your hot leads a Reel or a message to keep in touch";
+  function rmWeekly(){
+    var L = rmAll(), d = new Date(), add = (2 - d.getDay() + 7) % 7;
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add, 9, 0, 0), id = "wk-hot-" + rmIso(t);
+    var cut = Date.now() - 21 * 864e5, n = L.length;
+    state.reminders = L.filter(function(r){ return !(String(r.id).indexOf("wk-hot-") === 0 && r.done && Date.parse(r.at) < cut); });
+    var ch = state.reminders.length !== n;
+    if (!state.reminders.some(function(r){ return r.id === id; })){ state.reminders.push({ id:id, cid:"", name:"Hot leads", tab:"looms", at:t.toISOString(), text:RM_WK_TEXT, done:false, weekly:true, created:new Date().toISOString() }); ch = true; }
+    if (ch) markDirty();
+  }
   function rmBanner(){
+    rmWeekly();
     var open = rmAll().filter(function(r){ return !r.done; }).sort(function(p, q){ return p.at < q.at ? -1 : 1; });
     var due = open.filter(rmDue), soon = open.filter(function(r){ var t = Date.parse(r.at) - Date.now(); return t > 0 && t < 14 * 864e5; });
     return (due.length ? '<div class="rmbanner"><h5>🔔 Reminders due (' + due.length + ")</h5>" + due.map(function(r){ return rmRow(r, true); }).join("") + "</div>" : "") +

@@ -25,7 +25,7 @@ async function emailOlly(env, r, link) {
   const when = new Date(r.at).toLocaleString("en-GB", { timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1d1527">' +
     "<p><b>" + esc(r.name || "Reminder") + "</b></p><p>" + esc(r.text) + '</p><p style="color:#6b5f7d;font-size:14px">Set for ' + esc(when) + "</p>" +
-    '<p><a href="' + link + '" style="display:inline-block;background:#6b21a8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">' + (link.indexOf("#targets") > -1 ? "Open Targets in the Hub" : "Open their card in the Hub") + '</a></p></div>';
+    '<p><a href="' + link + '" style="display:inline-block;background:#6b21a8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">' + (link.indexOf("#targets") > -1 ? "Open Targets in the Hub" : r.cid ? "Open their card in the Hub" : "Open Sales in the Hub") + '</a></p></div>';
   const res = await fetch("https://services.leadconnectorhq.com/conversations/messages", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.GHL_WRITE_TOKEN, Version: "2021-07-28", Accept: "application/json", "Content-Type": "application/json" },
@@ -36,9 +36,17 @@ async function emailOlly(env, r, link) {
 
 async function run(env) {
   const rec = (await env.HUB_KV.get("record", "json")) || {};
-  const list = ((rec.state && rec.state.reminders) || []).filter((r) => r && r.id && r.at && !r.done);
+  const all = (rec.state && rec.state.reminders) || [];
+  const list = all.filter((r) => r && r.id && r.at && !r.done);
   const sent = (await env.HUB_KV.get("remind:sent", "json")) || {};
   const now = Date.now(), WEEK = 7 * 864e5;
+  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Tuesday 09:00 Cape Town (07:00 UTC), even if the Hub wasn't opened.
+  // The Hub adds the same reminder (same id) to its banner; ticking it Done there stops this one too.
+  const sa = new Date(now + 2 * 3600e3);
+  if (sa.getUTCDay() === 2) {
+    const ymd = sa.toISOString().slice(0, 10), wid = "wk-hot-" + ymd;
+    if (!all.some((r) => r && r.id === wid)) list.push({ id: wid, cid: "", name: "Hot leads", tab: "looms", at: ymd + "T07:00:00.000Z", text: "Weekly follow-up: send your hot leads a Reel or a message to keep in touch" });
+  }
   const due = list.filter((r) => {
     const t = Date.parse(r.at);
     return t <= now && t > now - 3 * 864e5 && !sent[r.id];   // older than 3 days = missed, it stays on the Hub banner only

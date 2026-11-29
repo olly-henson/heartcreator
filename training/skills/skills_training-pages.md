@@ -34,6 +34,7 @@ Standalone HTML pages used two ways: (1) Olly records Loom videos while scrollin
 | `how-to-anchor-your-state.html` | Image+text steps, purple | **2026-10-19, lesson 5.** 2 steps: Recall Your Symbol, then Feel Your Emotion ("Feel your intention and the emotion.", 2026-10-21). Images `anchoring your state images/Step 1.jpg`, `Step 2.jpg` (1024x1024). Preview Qh3j15gLyKaw6RLn4Coops |
 | `how-to-use-emotional-resonance.html` | Text slides, purple (copy of training 1's format) | **2026-10-23, free lead-magnet video training "How To Attract A Genuine And Committed Long-Term Relationship Using Emotional Resonance"** (title changed late 2026-10-23; the filename kept the old wording). Ending reworked: the how-to steps were removed, Sunday "picture this" moment, See Love Through This Lens, Inside The Heart Attractor Program, The Attraction Formula (Find It / Embody It), Small Shifts Every Day, final slide "find out more in the description" (no button). Photo frames scale with `vh`; images in `how to use emotional resonance images/` keep Olly's own file names. for The Heart Attractor Program, recorded for YouTube. 21 slides: the problem (from training 1, plus "they're not flawless" and "They Just Felt A Connection"), What Is Emotional Resonance, the science line, Wife photo, Find Your Resonance 1-3 (Sunday, 11 emotion tags, Peace picked), How To Use It (Slow Down / Focus / Feel), Bring It Back All Day, What To Expect, Doubt Is Normal, The Hard Part, Book A Free Call (CTA link `#ctaLink` still `#`). Reuses `how to attract a committed relationship images/`. Long title uses `data-lines` (hand-set pyramid lines, font shrunk to fit) inside `buildTitlePyramid()`. Preview Q4A6r8xPK7sGso3pfZ2UWS (base64 copy, images shrunk to 720-768px) |
 | `how-to-control-your-mental-attention.html` | **Teaching Slides for Google Vids** (square webcam top right, full-width board) | **2026-11-10, first member training in the new layout.** Exercise 1 (slides 2-8): stick-figure SVG steps, spot → whole wall → left → right → ceiling → space around you → eyes closed; then why attention matters, Intellectualization vs Emotional Resonance, Notice / Name / Bring It Back, Saturday-night walkthrough, practice. Still being edited slide by slide. Preview GLBY4zyN4gCBNrBJTDz8tj. `training-slides-template.html` = the earlier VSL-style template (superseded for teaching) |
+| `the-mirror-of-reality.html` | Teaching Slides for Google Vids, concept deck (no exercise), built by `build_reality_mirror.py` | **2026-11-29, member training "Why Your Person Hasn't Shown Up Yet".** The mirror principle from Reality Transurfing (Vadim Zeland): reality reflects the image you present, with a delay. 15 slides: cover, the book, mirror drawing, old reflection, old loop (red) vs new loop (green), 3 line graphs (the delay / give up just before / ups and downs), attention spans, your image = Emotional Resonance, the two mistakes, resistance, confirm don't observe, It's That Simple. Slideshow GBJEsetyBJcmVjjJ86yEfG |
 
 When asked for "another training like the others," these are the pattern to copy — don't design from a blank page.
 
@@ -644,6 +645,34 @@ Steps 9-11 (added 2026-11-12, after the eyes-closed recap): Sense The Space Comp
 - Never let a body line, the shirt fill or a glow cover the symbol. The symbol always sits on its white disc, drawn last.
 - Never add a closing "message me" slide to a bonus training.
 
+### Concept trainings built by a script: The Mirror Of Reality (2026-11-29)
+`training/build_reality_mirror.py` builds `the-mirror-of-reality.html` (15 slides) with the same frame and helpers as `build_bonus_trainings.py` (`slide`, `statement`, `rows`, `compare`), plus `full()` (a 1200x390 SVG board), `axes()`, `cycle()` (three cards and a loop-back arrow) and `person()` (standing stick figure). Use it as the pattern for any training that teaches an idea rather than an exercise.
+
+**Process**
+1. **Teach the outside idea, then land it on the program.** Olly brought a YouTube transcript (an online-business video) and asked for "the principle that's rooted in this video", not the superficial business stuff. Keep the principle and its source (book and author, named on a slide), drop the creator's story, clients and offers.
+2. **The key term of the outside idea = the program's own mechanism, said once in one big statement.** The "image you present to the mirror" became "Your image is your Emotional Resonance. You consistently show the mirror that you're already in this relationship." Why: Olly replaced a 4-point list with exactly that line.
+3. **Graphs: draw them in SVG on the full board.** Dashed violet = what you present, solid green = reality, red shaded zone = resistance. Label lines directly (no legend). Screenshot every graph slide, because labels collided with lines twice (fix by moving the label, e.g. under the axis or `anchor end` beside a drop).
+4. **Cover = a copy hook, not a description.** See the Example below.
+5. **When Olly gives several edits at once, apply only the ones he confirms.** He asked for fewer slides, then stopped the cut and said "just keep the number of slides". Copy edits first, structural cuts only once he confirms them.
+
+**Rules (with why)**
+- **No timeframes in anything about holding a state or waiting for results.** No "30 days", "two or three weeks", "first couple of weeks", no dates on graph axes (just "Time"). Use "at first", "for a while", "not straight away". Why: Olly, "people will latch onto that and think, if I just hold this image for 30 days I'm going to get what I want… if it doesn't work out, they'll fall by the wayside."
+- **Manifestation-style wording is allowed only when Olly says so for that training.** For this one he said "I don't care if it's slightly manifestation-y". The default science-first rule still applies everywhere else.
+- **Two problems shown side by side are both red.** `compare()` makes the right side green, so for "The Two Mistakes" swap it with `.replace('side sol', 'side prob')`. Green only ever means the fix.
+- No orphan words on the cover: shorten the sub line until it fits on one line.
+
+**Example (approved cover, 2026-11-29)**
+> Eyebrow: Member Training
+> Title: Why Your Person Hasn't **Shown Up Yet**
+> Sub: The hidden reason most people quit right before love arrives.
+> Statement: Reality is a mirror. **It shows you what you give it, with a delay.** / Why it feels easy at first, why resistance shows up and why that's the moment to keep going.
+Replaced "How To Hold The Feeling Until Reality Catches Up". Olly: "isn't exactly enticing. It needs to be more copy related… so people get more excited about it."
+
+**Never**
+- Never put a number of days, weeks or months on a slide or graph about the delay before results.
+- Never cut slides in the same pass as copy edits unless Olly has confirmed the cut.
+- Never keep the source video's creator, his story or his business examples in a member training.
+
 ## Variant: Stick-Figure Explainer Deck (no webcam) — "the master explanation", 2026-11-12
 
 **Use this to explain what we do** (the argument as a story). Approved file: `training/meet-your-person-simple.html`, built by `tools/build_simple_explainer.py` (which reuses all drawing helpers from `tools/build_argument_explainer.py`). Edit the builder, re-run, then publish the HTML (slideshow artifact SN4cagEnMgnHisy1yNrEyu) and `python tools/training_preview.py <html> <out>` (desktop+phone preview 7Y6ghuPPZHWDzLsRK2QjJR). Olly: "this will be like the template now of explaining everything that we do".
@@ -820,6 +849,8 @@ Square step images are 1024x1024 and show at 300px. Tall slide images (the emoti
 
 ---
 
+- **2026-11-29: a rejected Bash call still ran.** Olly rejected a python edit that cut 5 slides from the builder, but the file had already been rewritten (the rebuild showed 10 slides). After any rejected or interrupted edit, check the file (rebuild and count slides) before carrying on, and put back anything it removed.
+
 ## Changelog
 
 **2026-08-30 — Post-session feedback review (about-page-tiles.html — headline/image resize + real-screenshot swaps across all 5 tiles)**
@@ -979,3 +1010,8 @@ lessons he makes himself (overrides "1-4"). Two gotchas: Python % with CSS, arti
   - Never list and an approved post example.
 - Gotchas: `.furn` fill needs `style=`, glows get hidden under the shirt fill, and shot.js output goes to the scratchpad.
 - Overridden in this session (not left as rules): bare anatomy (replaced by the t-shirt), the side-on sofa (replaced by front-on), the explaining-the-steps post draft (replaced by benefit-led).
+
+### 2026-11-29: Skill review of "Why Your Person Hasn't Shown Up Yet" (the-mirror-of-reality.html)
+- New subsection "Concept trainings built by a script" under Teaching Slides: process (principle not the video's business story, outside term = Emotional Resonance in one statement, SVG graphs with direct labels, copy-hook cover, apply only confirmed edits), rules (no timeframes, manifestation wording only when Olly says so, two problems both red), approved cover example, Never list.
+- Added the training to the Existing Trainings table and a gotcha (a rejected edit had still run).
+- Overridden in this session (not left as rules): the descriptive "How To Hold The Feeling…" cover title, the 4-point "What You Show The Mirror" list, and the request to cut slides (Olly kept all 15).
