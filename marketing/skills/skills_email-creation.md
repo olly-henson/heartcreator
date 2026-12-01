@@ -1,3 +1,19 @@
+# ⚠️ READ FIRST: Olly's real voice (2026-12-01, from every email he sent in November 2026)
+
+Olly: "I want the generator to now start creating almost near on perfect matches to how I write and what I'm consistently writing about." He wrote most November emails himself; the older rules below "didn't really sound like me". Where anything further down disagrees with this section, this section wins.
+
+- **Source:** all 33 GHL emails sent 1-30 Nov (30 daily + 3 pitch), bodies + open rates + Hub calendar type: `marketing/email-voice/2026-11-sent-emails.md` (kept out of git: member quotes). Rebuild for a new month: `node tools/ghl-email-stats.mjs <scratch>/em.json`, Hub state (`npx wrangler kv key get --namespace-id f6ae5047d04c492d9409f74cdb3bb920 record --remote`) to `<scratch>/state.json`, then `node marketing/email-voice/pull_month.mjs <scratch>` (edit the November filter).
+- **In the generator:** `EMAIL_VOICE` (topics, build, sentence habits, 4 real example emails, pitch-email pattern) feeds `emailPrompt()`; the type rules in `POST_TYPES` "Email · ..." follow his real shapes; `EMAIL_SUBJECT_DATA` = Nov open rates. v264.
+- **What he writes about:** one story from new doors: intellectualization (overthinking, worrying, doubting, trying to "fix" yourself) → Emotional Resonance (feel the emotions of the relationship you want ahead of time, every day). Proof = friends who settled down doing far less and "just knew", and Olly meeting Jules. The 3 steps in Free value emails.
+- **Mix he actually sent:** Belief breaking 14, Free value 6, Personal story 3, Invitation (pitch) 3, Results share 2, Science 1, The vision 1, Ask them to reply 1.
+- **Open rates (same list size, 430-477):** best "i'm sorry" 56% (reply type, honest real-life reason), "bit random" 46% (about me). Middle 31-36%: "how to [outcome]" and "the moment" subjects. Worst: "motivation to find love in this email" 23%, "she did it" 25%, method words / slogans / single abstract words ~30%. Pitch-day dailies go to the cold half only (26 Nov 13%): never compare them (generator drops Thursdays from the live stats).
+- **Pitch emails** = that day's value email word for word + a 2-4 line close ("If you're ready to put this into action..." → apply [here] → "I'll be in touch with the next steps"). Warm list opens 73-92%.
+- **His " - " pause is IN (Olly 2026-12-01: "write them the way that I do"):** emails use a spaced hyphen mid-sentence, 1 to 4 per email, never an em dash. Emails only; other channels keep the no-hyphen rule.
+- **Pitch day option (v267, 2026-12-01):** email type "Pitch day" writes one value email + a separate `close`; the card shows a Pitch close box + Copy pitch / Copy daily (pitch day) buttons; `pitchEmail()` puts the close where "Talk soon," was, before "Olly". Add to calendar sends `pitch:true, pitchBody`; the Hub (`placePendingEmail`) fills the next pitch day whose pitch entry is empty and whose daily is missing or empty (never overwrites text).
+- **Live stats:** the Hub endpoint (functions/api/track/email-stats.js) leaves out "Daily email (pitch day)" campaigns since 2026-12-01 (deployed); the generator's Thursday filter was removed.
+
+---
+
 # Skill — Email Creation
 
 ## Metadata
@@ -69,6 +85,9 @@ Before writing, read:
 - Section 7 of this file (live nurture sequence) — for nurture emails, confirm you're not duplicating an existing email's angle
 - Section 8 of this file (Email Player Secrets) — for subject line technique and content-type variety, always, not just when asked
 
+- **Their feelings, from the Feeling Finder (2026-12-01, 38 best applicants: joined, rated Good or will invest $1k+):** the survival emotion they're in now = **Hopelessness** (18%), **Loneliness** (13%), **Anxiety** (11%); the emotion they want with their person = **Belonging** (24%), **Love** (18%), **Safety** (16%). Everyone else leads with Anxiety (22%): hopelessness is what marks the best ones. Strongest before/after: from alone to belonging. Doubt is a thought, not an emotion: never list it as one.
+- **Olly's own sent emails come first (2026-12-01):** read the top section of this file and `marketing/email-voice/<month>-sent-emails.md` before writing. Why: the general style rules alone "didn't really sound like me".
+
 ### Step 2 — Choose the email type
 Decide which type this email is and what single belief, emotion, or idea it will land. One email, one job.
 
@@ -86,6 +105,14 @@ Before finalising, ask:
 - Does it connect to the argument?
 - If there's a CTA, is it soft and conversational — never pushy?
 - Have I used a subject line technique from Section 8, and not repeated the same technique or content type as the last email?
+- Put it next to one of his real emails (top of this file): same openers, colon line + term on its own line, single-quoted key word, " - " pauses, his sign-off? If a line could be in anyone's newsletter, rewrite it in his words.
+
+### Step 6 — Judging which emails worked (2026-12-01)
+- Compare open rates only between emails sent to a similar list size (the list grew 27 to 477 in November; early tiny sends run high).
+- Never compare a "Daily email (pitch day)" send with normal days: it goes to part of the list only. The Hub stats endpoint leaves them out.
+- Pitch emails go to the warmest people (73-92% opens): judge them against each other and by clicks/applications, not against daily emails.
+- Replies count only for emails of type Ask them to reply (Olly: "only if the email asked for the reply"). Daily clicks are ~0 because most have no link: opens are the measure.
+- Use the Hub email calendar's `type` for each email (Belief breaking, Free value...) when grouping results.
 
 ---
 
@@ -105,15 +132,17 @@ Before finalising, ask:
 - **Manage expectations honestly** — "it is going to take learning and consistent practice" builds credibility.
 - **Specific losses and specific life events** outperform vague statements — name the wedding, the sport, the business.
 - **Write like you talk** — casual, personality-driven, imperfect beats polished and corporate (see Section 8).
+- **His " - " pause is welcome in emails (Olly 2026-12-01: "write them the way that I do")**: a spaced hyphen mid-sentence before the payoff, 1-4 per email ("What I'm going to take you through today - is the solution to this."). Emails only: other channels keep the no-hyphen rule. Never an em dash.
+- **His recurring moves** (full list at the top of this file): the reader's thought in quotes on its own line; "I hear this a lot"; friends who settled down and "just knew"; a colon line then the term alone ("The technical term for this is:" / "Intellectualization."); single quotes on the key word ('feel', 'fix'); groups of three; "Talk soon,".
 
 ### Subject lines
-- Short and personal, like a note from a friend: usually one to four words, lowercase (Olly, 2026-10-26). Odd, emotional or intriguing enough that they have to open it.
+- Two styles, from November's real open rates (2026-12-01, overrides the old "one to four words" and "how-to loses" rules): (1) the personal text, his standouts at 46-56% ("i'm sorry", "bit random", "tired", "the 5 year plan?"); (2) the outcome or the moment, his dependable 31-36% ("how to meet your person (and settle down)", "giving up on dating", "what did your married friends actually do?"). Pitch emails: the "how to [outcome]" line wins (73-78%).
 - **Real open rates decide, not taste (Olly, 2026-11-10: "it's quite clear that there's a pattern here").** November daily emails: "tired" 53%, "You know more about love than your married friends" 48%, "the day I met my wife" 43%, "why love isn't working" 40% vs "do you do this?" 20%, "she did it" 22%, "How to attract real love" 27%, "How to know if you'll find love" 27%.
   - Win: a feeling, a piece of Olly's own life, or a surprising claim about the reader.
-  - Lose: how-to / blog-style headlines (about half the opens) and subjects so vague they hint at no feeling or story.
+  - Lose: subjects about the email itself ("motivation to find love in this email" 23%), method words ("How to actually get into emotional resonance" 30%), slogans/equations ("This = marriage + children + love"), single abstract words ("believe"), vague ones ("she did it" 25%).
 - Plain language. No clickbait, no false urgency, never promise what the email doesn't pay off.
 - Always use one of the techniques in Section 8. Rotate, never the same technique twice in a row.
-- Examples (real winners): *"tired"* / *"the day I met my wife"* / *"You know more about love than your married friends"* / *"why love isn't working"*
+- Examples (real winners): *"i'm sorry"* 56% / *"bit random"* 46% / *"the 5 year plan?"* 46% / *"tired"* / *"how to meet your person (and settle down)"* (36% daily, 78% pitch)
 
 ### Preview text: none
 - Olly doesn't use preview text (2026-11-03): subject, then straight into the email. Never write one.
@@ -122,8 +151,8 @@ Before finalising, ask:
 - One CTA per email. If the email has a link, NO P.S. (two CTAs confuse). A P.S. only in an email with no link (2026-11-03).
 
 ### Length
-- **150–300 words** — every line earns its place
-- Longer only if a personal story or framework genuinely requires it (max 400 words)
+- **180–350 words** for most daily emails (his real November range); personal stories up to ~450; reply emails ~120
+- Every line earns its place
 - Ben Settle's sweet spot is 200–300 words, ideal around 250 — lean toward the shorter end for broadcast emails specifically
 
 ### Emoji usage
@@ -132,7 +161,7 @@ Before finalising, ask:
 - ✅ for Promised Land / positive outcomes only
 - ➡️ or ⏩ for symptom or problem lists
 - 1️⃣2️⃣3️⃣ for numbered frameworks only
-- 💚 occasionally at the end of a personal or mission email — sparingly
+- His own emoji (2026-12-01): 😎 playful win, 😂 laughing at himself, 😩 / 🫣 honest moment, ❌ for "what not to do" lists. (💚 never appeared in his emails: dropped.)
 - Never decorative
 
 ### Lists
@@ -197,7 +226,7 @@ Every channel gets its own UTM. Never copy an Instagram UTM into an email.
 ### Which GHL smart list gets which email (names renamed by Olly 2026-11-04: ALWAYS use these names)
 - **Daily email** = all subscribers who opened/clicked in the last 14 days (tag `engaged recently`). Normal days: the daily email goes here.
 - **Pitch** = Daily email people with score 6+, not applied, not members. Pitch days (every Thursday from 12 Nov 2026): the pitch goes here.
-- **Daily email (pitch day)** = the other Daily email people, applicants included. Pitch days: the normal email goes here.
+- **Daily email (pitch day)** = the other Daily email people, applicants included (filters fixed 2026-12-01, see Process 5 below). Check: Daily email = Pitch + Daily email (pitch day) + engaged members (486 = 165 + 320 + 1). Pitch days: the normal email goes here. The generator's **Email · Pitch day** type writes both versions; Add to calendar fills both Hub entries.
 - **Weekly email** = subscribers with no opens/clicks for 14+ days. Sundays: the week's best email goes here. Nothing else.
 - **All subscribers** = everyone with tag `daily email list`. Never send to it; it's only the total.
 - **Applicants**, **Members**, **Old Clients**: not part of the daily system. Never pitch Applicants.
@@ -222,7 +251,8 @@ Every channel gets its own UTM. Never copy an Instagram UTM into an email.
 2. Recency = a tag + a timer workflow. GHL smart-list date filters only offer is / is not / empty: never plan "within the last N days".
 3. Every workflow = one copy-ready AI builder prompt FIRST (never click-by-click), then a short check list, then Draft -> Publish + Save.
 4. Smart lists: one action per message ("step by step"), filters joined by AND go in ONE box (Add nested filter); separate boxes = OR.
-5. Count check after every list change: the lists must add up (e.g. Daily email = Pitch + Daily email (pitch day) + engaged members). Leave out Email DND / `unsubscribed` / `removed - not a fit` contacts when counting. Why: 2026-11-12 the Pitch smart list held 22 unsubscribers and looked bigger than it was.
+5. **Smart list filters as fixed 2026-12-01** (Olly: "I just want the numbers to work out"): Daily email = `daily email list` + `engaged recently`. Pitch = those + score 6+ + not applicant + not joined. Daily email (pitch day) = box 1: daily email list + not joined + score < 6 + engaged recently, OR box 2: daily email list + applicant + not joined + engaged recently, OR box 3: daily email list + engaged recently + not joined + Engagement Score is empty (new subscribers with no opens yet: GHL's 'less than 6' skips blanks, so 93 people were on NEITHER pitch-day list). A third box (daily email list + NOT engaged recently) was removed: quiet subscribers only get the Weekly email workflow. Check: 486 = 165 + 320 + 1 joined member.
+6. Count check after every list change: the lists must add up (e.g. Daily email = Pitch + Daily email (pitch day) + engaged members). Leave out Email DND / `unsubscribed` / `removed - not a fit` contacts when counting. Why: 2026-11-12 the Pitch smart list held 22 unsubscribers and looked bigger than it was.
 6. **After a bulk tag change, verify on the live contact records** (GET /contacts/{id}), not the search. Why: 2026-11-12 /contacts/search still showed removed tags minutes later.
 7. **Someone with `unsubscribed` but Email DND OFF = Olly turned them back on** (they got back in touch). Ask before touching their list tags. To finish a restore: DND off + remove `unsubscribed` (else they read as an unsubscriber in stats). Why: 2026-11-12 an applicant was restored this way and I nearly took them off the lists.
 
@@ -245,6 +275,8 @@ Every channel gets its own UTM. Never copy an Instagram UTM into an email.
 - Applications by email = HA UTM Source `email` (Medium `daily_email` + utm_content slug, or `feeling_finder_result`). Contact dateAdded is when they FIRST joined, not when they applied: never date an application by it (an applicant looked like 30 Oct but came from the 12 Nov pitch).
 
 ### Never (lists)
+- Never filter on a number field alone ("Engagement Score less than 6"): GHL skips blank values, so new subscribers with no opens fell through BOTH pitch-day lists (93 people, 2026-12-01). Pair it with an "is empty" box.
+- Never ask Olly to choose list design he hasn't asked about. When the documented intent is clear, fix to it (2026-12-01: asking "quiet subscribers or engaged only?" confused him: "I just want the numbers to work out"). Walk GHL fixes one click per message and say what count to expect after each step.
 - Never use the old list names (Engaged / Warm List / Cold List / Dormant / Daily Email List). Olly: "Use the new names please from now on."
 - Never remove a condition from an OR box by deleting only its filter: what's left can match everyone (2026-11-04: the leftover "daily email list + not joined" box would have sent pitch-day email to the whole list). Delete the WHOLE box (Remove Filter), then re-check every remaining box.
 - Never send to All subscribers.
@@ -984,3 +1016,5 @@ Why: subjects should follow what his list actually opens, and the old examples c
 <!-- 2026-11-15 skill review (session 2026-11-13): Never list + "perfect partner/relationship" (life-partner positioning); §9 adds Olly's own rewrite of the plan request bonus email as the model, with why it works. The Catrin avatar pointer + outcome line were already updated that day. -->
 
 <!-- 2026-11-18 skill review: added how to verify the weekly workflow (first 2 Sundays sent; 16 of 68 re-engaged), how to check a pitch email's tracked link, and that dateAdded is not the application date (Olly corrected an applicant's source). -->
+
+<!-- 2026-12-01 skill review: learnt Olly's real voice from all 33 November sent emails (top section; old style rules 'didn't really sound like me'). Subject rules rewritten from real open rates (old 'one to four words' + 'how-to loses' overridden: personal-text subjects win, how-to = dependable, best for pitch). Length 150-300 -> 180-350; his emoji set; ' - ' pause allowed in emails only (Olly: 'write them the way that I do'). Process: Step 6 judging results (same list size, no pitch-day dailies, replies only for reply emails, Hub types); Feeling Finder best-applicant emotions (hopelessness/loneliness -> belonging; doubt isn't an emotion). Lists: pitch-day smart list fixed (quiet-subscriber box removed, engaged rule added, blank-score box) + two Never rules (number filters skip blanks; don't make Olly choose list design). Why: emails must sound like him and the lists must add up. -->

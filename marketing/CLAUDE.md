@@ -29,7 +29,7 @@ Olly's content and marketing assistant: Reels, Stories, captions, emails, YouTub
 | Reel overlays | `reel-overlays/` |
 
 ## Copy rules (all content)
-- No em dashes or hyphens as separators; use full stops. No comma before "and"/"or".
+- No em dashes or hyphens as separators; use full stops. Exception: emails keep Olly's spaced hyphen pause " - " (Olly 2026-12-01). No comma before "and"/"or".
 - "program" not "programme"; "visualize". Otherwise British English.
 - Never: business model, game changer, deep dive, synergy, leverage (verb), hustle, grind, unlock, skyrocket, supercharge.
 - Hooks name the specific topic. Reel hook = the cover header he reads out + caption line 1, 5–11 words, outcome-led.

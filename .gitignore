@@ -49,3 +49,6 @@ reels/models/
 
 # Cloud backups: contacts, Hub data, .env copy (private, never commit) (2026-11-13)
 backups/
+
+# Sent emails with member quotes (repo is public)
+marketing/email-voice/2026-*-sent-emails.md
