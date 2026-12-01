@@ -40,10 +40,10 @@ async function run(env) {
   const list = all.filter((r) => r && r.id && r.at && !r.done);
   const sent = (await env.HUB_KV.get("remind:sent", "json")) || {};
   const now = Date.now(), WEEK = 7 * 864e5;
-  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Tuesday 09:00 Cape Town (07:00 UTC), even if the Hub wasn't opened.
+  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Wednesday 09:00 Cape Town (07:00 UTC; was Tuesday until 2026-12-01), even if the Hub wasn't opened.
   // The Hub adds the same reminder (same id) to its banner; ticking it Done there stops this one too.
   const sa = new Date(now + 2 * 3600e3);
-  if (sa.getUTCDay() === 2) {
+  if (sa.getUTCDay() === 3) {
     const ymd = sa.toISOString().slice(0, 10), wid = "wk-hot-" + ymd;
     if (!all.some((r) => r && r.id === wid)) list.push({ id: wid, cid: "", name: "Hot leads", tab: "looms", at: ymd + "T07:00:00.000Z", text: "Weekly follow-up: send your hot leads a Reel or a message to keep in touch" });
   }

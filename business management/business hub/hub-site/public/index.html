@@ -6985,11 +6985,11 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<button type="button" data-rm="in" data-days="7">+1 week</button><button type="button" data-rm="in" data-days="30">+1 month</button><button type="button" class="rmgo" data-rm="add">Add reminder</button></div>' +
       '<span class="hint" style="display:block">Your phone gets a notification at that time. It also shows at the top of Sales and Delivery until you tick Done.</span></div>';
   }
-  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Tuesday 09:00 a reminder to send the hot leads a Reel or a message.
+  // Weekly hot-leads follow-up (Olly, 2026-11-29): every Wednesday 09:00 (was Tuesday until 2026-12-01) a reminder to send the hot leads a Reel or a message.
   // Same id scheme as functions/api/track/reminders.js (wk-hot-YYYY-MM-DD), so the server push and this copy never double up.
   var RM_WK_TEXT = "Weekly follow-up: send your hot leads a Reel or a message to keep in touch";
   function rmWeekly(){
-    var L = rmAll(), d = new Date(), add = (2 - d.getDay() + 7) % 7;
+    var L = rmAll(), d = new Date(), add = (3 - d.getDay() + 7) % 7;
     var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add, 9, 0, 0), id = "wk-hot-" + rmIso(t);
     var cut = Date.now() - 21 * 864e5, n = L.length;
     state.reminders = L.filter(function(r){ return !(String(r.id).indexOf("wk-hot-") === 0 && r.done && Date.parse(r.at) < cut); });
@@ -9667,6 +9667,33 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function placePendingEmail(){
     if (!pendingEmail) return;
     var data = pendingEmail; pendingEmail = null;
+    // Pitch day (Olly, 2026-12-01): one email from the generator fills BOTH entries on the next free pitch day:
+    // the pitch entry (pitchBody = body + close, Pitch list) and that day's daily email (body, Daily email (pitch day) list).
+    // Free = the pitch entry still has no text and the day's daily is missing or empty. Nothing with text is overwritten.
+    if (data.pitch && data.pitchBody){
+      var t0 = todayISO();
+      var same = emList().filter(function(e){ return e.pitch && e.subject === data.subject && (e.body || "") === data.pitchBody; })[0];
+      var slot = same || emList().filter(function(e){
+        if (!e.pitch || !e.date || e.date < t0 || (e.body || "").trim()) return false;
+        return !emList().some(function(d){ return !d.pitch && d.date === e.date && (d.body || "").trim(); });
+      }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0];
+      if (slot){
+        if (!same){
+          slot.subject = data.subject; slot.body = data.pitchBody; slot.type = "Invitation"; slot.status = "draft";
+          var daily = emList().filter(function(d){ return !d.pitch && d.date === slot.date; })[0];
+          if (daily){ daily.subject = data.subject; daily.body = data.body || ""; if (data.type) daily.type = String(data.type); }
+          else { var nd = emAdd(data.subject, slot.date, data.body, data.preview); if (data.type) nd.type = String(data.type); }
+          markDirty(); saveNow();
+        }
+        emCalSel = slot.date;
+        var sd = new Date(slot.date + "T00:00:00"); emCalCursor = new Date(sd.getFullYear(), sd.getMonth(), 1);
+        goTab("content"); renderEmailCalendar();
+        setTimeout(function(){ var bx = document.getElementById("emCalDay"); if (bx) bx.scrollIntoView({ behavior:"smooth", block:"start" }); }, 300);
+        return;
+      }
+      alert("No free pitch day found (every upcoming pitch day already has a pitch email). Adding it as a normal email instead: move it and mark it Pitch by hand.");
+      data.body = data.pitchBody;
+    }
     var dup = emList().filter(function(e){ return e.subject === data.subject && (e.body || "") === (data.body || ""); })[0];
     var e = dup;
     if (!e){

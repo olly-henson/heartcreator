@@ -846,13 +846,15 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 - When two tabs show different values for the same thing, the live-computed one (Sales/Delivery KPIs) is the truth; fix the other tab to use the same source, never the other way round.
 
 ### Added 2026-11-29 (weekly recurring reminder: hot-leads follow-up)
-- Every Tuesday 09:00 Cape Town: push + email "Weekly follow-up: send your hot leads a Reel or a message to keep in touch", button "Open Sales in the Hub". Olly then sends hot leads a Reel or a message.
-- **A repeating reminder lives on the server, with a copy in the Hub.** `functions/api/track/reminders.js` adds a virtual reminder `wk-hot-YYYY-MM-DD` on Tuesdays (SAST = UTC+2, fires at 07:00 UTC), so it goes out even if the Hub isn't opened. `rmWeekly()` (called from `rmBanner()`) adds the same id to `state.reminders` for the next Tuesday, so it shows in the Sales banner until Done. Ticking Done in the Hub stops the server copy, since the server skips an id that is already in the record. Done weekly ones older than 3 weeks are pruned.
+- Every Wednesday 09:00 Cape Town (moved from Tuesday 2026-12-01): push + email "Weekly follow-up: send your hot leads a Reel or a message to keep in touch", button "Open Sales in the Hub". Olly then sends hot leads a Reel or a message.
+- **A repeating reminder lives on the server, with a copy in the Hub.** `functions/api/track/reminders.js` adds a virtual reminder `wk-hot-YYYY-MM-DD` on Wednesdays (`sa.getUTCDay() === 3`; SAST = UTC+2, fires at 07:00 UTC), so it goes out even if the Hub isn't opened. `rmWeekly()` (called from `rmBanner()`) adds the same id to `state.reminders` for the next Wednesday (`add = (3 - d.getDay() + 7) % 7`), so it shows in the Sales banner until Done. Ticking Done in the Hub stops the server copy, since the server skips an id that is already in the record. Done weekly ones older than 3 weeks are pruned.
 - Email button text: no `cid` means "Open Sales in the Hub", not "Open their card".
-- Why: Olly asked for "a notification… on repeat every Tuesday". The ad-level reminders only fire when the Hub is opened, which isn't good enough for a fixed weekly habit.
+- Why: Olly asked for "a notification… on repeat every Tuesday" (2026-11-29), then moved it to Wednesday (2026-12-01).
+- **Changing the weekly day = two numbers, both files, same day.** Server: `sa.getUTCDay() === N` in reminders.js. Hub: `add = (N - d.getDay() + 7) % 7` in rmWeekly() (0 = Sun … 3 = Wed). Then the day in this skill file and NEXT.md, then deploy. The old day's reminder already in the banner stays until ticked Done, so tell Olly to tick it. The ad-level reminders only fire when the Hub is opened, which isn't good enough for a fixed weekly habit.
 
 ### Never (added 2026-11-29)
 - Never build a repeating reminder that depends on the Hub being opened. Fire it from reminders.js (the cron) and give the Hub copy the same id so the two never double up.
+- Never change a weekly reminder's day in only one place (server or Hub): the push would come one day and the banner show another.
 
 ### Examples (Targets v4, mock data)
 - Good result box: "$7,962 a month by the end of December 2027 · Where you are now gets you $1,694 a month by then". Under the join slider: "On its own: 78% hits it".
@@ -867,3 +869,7 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 <!-- Changelog 2026-11-29 (weekly reminder): Olly asked for a repeating Tuesday notification to follow up hot leads. Added the server-side virtual weekly reminder + same-id Hub copy pattern (rmWeekly, wk-hot-YYYY-MM-DD) and a Never rule: repeating reminders must not depend on the Hub being opened. Nothing overridden. -->
 
 <!-- Changelog 2026-12-01 (Stripe payout check): Olly's first Stripe-checkout payout ($250 -> £180.26) was about £11 under the Hub's guess (~£191.54). Recorded that the 2.9% + $0.30 Stripe default is too low for his UK account charging USD (~8.7% real), added a process rule for reconciling a payout with the guess, and a Never rule (don't explain a Stripe payout with Skool fees). Nothing overridden. Training skill: no new feedback since the 2026-11-29 review, left unchanged. -->
+
+- **2026-12-01 — Pitch day emails from the generator:** `#addemail` payload with `pitch:true` + `pitchBody` fills the next upcoming pitch entry with empty body (and no daily with text that day): pitch entry gets subject/pitchBody/type Invitation, the day's daily gets the plain body (created with emAdd if missing). Nothing with text is overwritten; no free slot = alert + normal add. `functions/api/track/email-stats.js` now skips "pitch day" campaign names.
+
+<!-- Changelog 2026-12-01 (weekly reminder day): Olly: "change the hot leads follow up to Wednesday's" (the notification). Moved it Tuesday -> Wednesday in reminders.js + rmWeekly(). Lesson: the day is Olly's call and lives in two places, so added a process rule naming both numbers + the old-reminder cleanup, and a Never rule (never change only one side). Overridden: every "Tuesday" in the weekly reminder notes. -->
