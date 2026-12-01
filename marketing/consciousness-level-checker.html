@@ -282,7 +282,7 @@ aside hr{border:0;border-top:1px solid var(--line);margin:6px 0}
           <label class="f full" id="reelBestWrap" hidden><span class="row" style="gap:8px;align-items:center"><input type="checkbox" id="reelBest" style="width:auto;margin:0"><span><b>Aim at my best applicants</b> (life-partner professionals who've tried everything; core message, rules and CTA still apply)</span></span></label>
           <div class="f full" id="reelCtaWrap"><span>Call to action (on every Reel)</span><p class="ctabox" id="reelCta"></p></div>
           <label class="f full">Topic or angle <span class="hint">Optional. Something you want to talk about, a question you've been asked, or a word to build on.</span><input type="text" id="topic" placeholder="e.g. why the people you like won't commit"></label>
-          <label class="f" id="countWrap">How many ideas<select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+          <label class="f" id="countWrap">How many ideas<input type="number" id="count" min="1" max="7" step="1" value="3" inputmode="numeric" style="width:90px"><span class="hint" id="countHint" hidden>Reels: up to 60 (42 fills a week at 6 a day)</span></label>
         </div>
         <div class="row"><button class="btn primary" id="go">Generate Reel ideas</button><button class="btn" id="memeBlank" hidden>Make a meme from scratch</button><span class="status" id="st" role="status"></span></div>
       </section>
@@ -2264,6 +2264,9 @@ function setChannel(ch, keepType, keepFormat){
 
   $("storyCtaWrap").hidden = channel !== "stories";
   $("countWrap").hidden = channel === "stories";
+  // Olly, 2026-11-30: Reels in bulk like Stories ("bulk generate them, check them all through, then send them all to the calendar").
+  // Reels go up to 60; the other channels keep their old limit of 7 (each of their ideas is its own Claude call).
+  { const c = $("count"), mx = channel === "reels" ? 60 : 7; c.max = mx; if ((Number(c.value) || 0) > mx) c.value = mx; $("countHint").hidden = channel !== "reels"; }
   const ig = channel === "reels" || channel === "stories" || channel === "memes" || channel === "carousels";
   $("tab-instagram").setAttribute("aria-selected", String(ig));
   $("tab-skool").setAttribute("aria-selected", String(channel === "skool"));
@@ -3227,10 +3230,25 @@ Give ${n} hooks. For each: hook, stage (which part of the core message it leans 
 Reply as JSON: {"ideas":[{"hook":"","stage":""}]}`;
 }
 async function reelBatch(signal){
-  const n = Math.max(1, Number($("count").value) || 3), type = $("type").value, t = POST_TYPES[type];
+  const n = Math.min(60, Math.max(1, Math.round(Number($("count").value) || 3))), type = $("type").value, t = POST_TYPES[type];
+  // big batches are written 10 at a time; each round is told every hook already written so none repeat
+  if (n > 10){
+    const out = [], st = $("st");
+    while (out.length < n){
+      st.textContent = "Writing Reel ideas " + (out.length + 1) + " to " + Math.min(n, out.length + 10) + " of " + n + "…";
+      const got = await reelBatchOne(signal, Math.min(10, n - out.length), out.map(x => x.hook));
+      if (!got.length) break;
+      out.push(...got);
+    }
+    return out.slice(0, n);
+  }
+  return reelBatchOne(signal, n, []);
+}
+async function reelBatchOne(signal, n, done){
+  const type = $("type").value, t = POST_TYPES[type];
   const part = (PARTS.find(p => p[0] === $("part").value) || PARTS[0])[1], topic = $("topic").value.trim();
   const nAch = n >= 3 ? Math.max(1, Math.floor(n / 5)) : 0, nShape = n >= 3 ? Math.max(1, Math.round(n / 3)) : 0;
-  const ops = reelRotate("cig-reel-op", REEL_OPENERS, Math.max(1, n - nAch - nShape)), recent = recentReelHooks();
+  const ops = reelRotate("cig-reel-op", REEL_OPENERS, Math.max(1, n - nAch - nShape)), recent = done.concat(recentReelHooks());
   const shapes = nShape ? reelRotate("cig-reel-shape", REEL_SHAPES, nShape) : [];
   const r = await sampleFn.json(reelHookPrompt(type, t, n, part, topic, ops, recent, shapes, nAch) + reelVoiceBrief() + bestAudBrief("reels") + prospectBrief("reels") + outlierBrief() + rejectBrief() + calBrief(), {signal, cache:false});
   if (signal.aborted) throw new Error("aborted");
@@ -3893,6 +3911,8 @@ function memeEditor(i, onPanelEdit){
   };
   const cal = hubButton("story", () => ({title: (st.hook || st.texts.filter(Boolean).join(" / ") || st.key).replace(/\s+/g, " ").trim().slice(0, 120), type: "Meme", image: calImg(), join: false, music: songs}));
   cal.addEventListener("click", () => setTimeout(() => { if (window.cigMemeSongs) { songs = window.cigMemeSongs(); showSongs(); } }, 150));
+  // Olly, 2026-11-30: a meme made in the Story Image Maker can go into the bulk Stories batch (Save to batch / + Add)
+  box._batch = () => box._cv ? {img: calImg(), title: (st.hook || st.texts.filter(Boolean).join(" / ") || st.key).replace(/\s+/g, " ").trim().slice(0, 120), music: songs} : null;
   const calRow = el("div", "row"); calRow.append(cal, el("span", "hint", "Sends the image, title and song ideas to the Hub’s Stories calendar."));
   side.append(calRow, songBox); showSongs();
   tplSel = side.querySelector("select"); showUp();
@@ -7428,6 +7448,14 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     bar.append(el("span", "", "Editing " + shortDay(itD(ei)) + ", Story " + eNo + ". Change the text, size or position below, then:"), save, cancel);
     save.onclick = async function(){
       var idx = day.editing, it = day.items[idx];
+      // switched to Meme while editing (Olly, 2026-11-30): the meme takes this Story's place as a finished image
+      if (st.kind === "meme"){
+        var m = dayMemeOut();
+        if (!m){ dSt.className = "status err"; dSt.textContent = "Make the meme first (pick a template and fill it in), then press Save to batch."; return; }
+        day.items[idx] = { t:"own", own:true, title:m.title || "Meme", type:"Meme", img:m.img, thumb:m.img, music:m.music || [], d:it.d || "", sent:false };
+        day.editing = -1; daySave(); dayCards(); dSt.className = "status"; dSt.textContent = "✓ Meme saved to the batch in place of that Story";
+        dayBackTo(idx); return;
+      }
       it.f = dayRead(dayT(it.t)); if (st.kind === "science" && st.sciStyle === "heart") it.hrt = st.hrt; await render();
       it.img = calImage(); it.thumb = $("tsm-preview").src; it.sent = false;
       day.editing = -1; daySave(); dayCards(); dSt.className = "status"; dSt.textContent = "✓ Saved to the batch";
@@ -7435,6 +7463,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     };
     cancel.onclick = function(){ var idx = day.editing; day.editing = -1; dayCards(); dayBackTo(idx); };
   }
+  function dayMemeOut(){ var h = $("tsm-memeHost"), b = h && h.firstChild; return b && typeof b._batch === "function" ? b._batch() : null; }
   // back to the card you were editing, with a green flash so it's easy to see where you are
   function dayBackTo(idx){
     var ce = dGrid.querySelector('.daycard[data-n="' + idx + '"]'); if (!ce) return;
@@ -7499,15 +7528,37 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   };
   // replace = Delete & replace (Olly, 2026-11-06): the Story is dropped, the feedback is remembered as a dislike, and a
   // completely different Story (another template) takes its place
+  // Olly, 2026-11-30: "when I do delete and replace, it's probably five to seven that it keeps sending me ... all the way
+  // from the beginning ones to the most recent". Claude chose the new template itself and kept to a few favourites, so
+  // now the code picks it: the least-used template of all 51 (recent days + every earlier replacement counted), a random
+  // pick among the equally least-used, never the deleted one or one already used that day. A deleted Lead gen Story is
+  // replaced by another Lead gen design so the day keeps its one lead gen. intel / intelj / eres stay on their own cycle.
+  function dayRepLog(){ var l = store.get("dayRepLog"); return Array.isArray(l) ? l : []; }
+  function dayPickReplace(it){
+    var same = day.items.filter(function(x){ return x !== it && itD(x) === itD(it); }).map(function(x){ return x.t; });
+    var lead = (dayT(it.t) || {}).kind === "lead";
+    var pool = DAY_T.filter(function(t){
+      return t.id !== it.t && same.indexOf(t.id) < 0 && ["intel", "intelj", "eres"].indexOf(t.id) < 0 && ((t.kind === "lead") === lead);
+    });
+    if (!pool.length) return "";
+    var use = {};
+    dayHist().forEach(function(h){ (h.items || []).forEach(function(i){ use[i.t] = (use[i.t] || 0) + 1; }); });
+    day.items.forEach(function(i){ use[i.t] = (use[i.t] || 0) + 1; });
+    dayRepLog().forEach(function(id){ use[id] = (use[id] || 0) + 2; });
+    var low = Math.min.apply(null, pool.map(function(t){ return use[t.id] || 0; }));
+    var best = pool.filter(function(t){ return (use[t.id] || 0) === low; });
+    return best[Math.floor(Math.random() * best.length)].id;
+  }
   async function dayRedo(n, btn, replace){
     var it = day.items[n]; if (!it || day.busy) return;
+    var pick = replace ? dayPickReplace(it) : "";
     var fb = String(it.fb || "").trim();
     btn.disabled = true; day.busy = true; dSt.className = "status"; dSt.textContent = (replace ? "Replacing Story " : "Rewriting Story ") + (n + 1) + "…";
     if (replace){ it.thumb = ""; dayCards(); }
     try {
       var others = day.items.filter(function(x, k){ return k !== n && itD(x) === itD(it); }).map(function(x){ return "- " + x.t + ": " + x.title; }).join("\n");
       var extra = "\n\nREWRITE ONE STORY ONLY: one of the " + (others.split("\n").filter(Boolean).length + 1) + " Stories on " + niceDay(itD(it)) + ".\nCurrent version: " + JSON.stringify({ t:it.t, title:it.title, f:it.f })
-        + (replace ? "\nOlly DELETED this Story. Why: " + (fb || "no reason given") + "\nWrite a completely different Story in its place: a different template, topic and angle, never close to the deleted one, and never a template another Story that day already uses.\nThe other Stories that day (stay clearly different from them):\n" + others
+        + (replace ? "\nOlly DELETED this Story. Why: " + (fb || "no reason given") + "\nWrite a completely different Story in its place: a different topic and angle, never close to the deleted one." + (pick ? "\nUSE TEMPLATE " + pick + " (" + (DAY_LOOK[pick] || pick) + ") for it. This is required: \"t\" must be \"" + pick + "\"." : " Use a different template, never one another Story that day already uses.") + "\nThe other Stories that day (stay clearly different from them):\n" + others
         : "\nOlly's feedback on it: " + (fb || "none given: write a fresher, stronger version with a different angle")
         + "\nKeep the same template unless the feedback asks for something else, and never use a template another Story that day already uses.\nThe other Stories that day (stay clearly different from them):\n" + others)
         + "\nReturn exactly 1 story in the array.";
@@ -7515,7 +7566,8 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       if (!list.length) throw new Error("Claude didn't return a Story. Try again.");
       if (replace) dayFbAdd("Deleted a " + ((dayT(it.t) || {}).type || it.t) + " Story (" + it.t + ") titled \"" + it.title + "\"" + (fb ? " because: " + fb : ""));
       else if (fb) dayFbAdd(fb);
-      var s = list[0];
+      var s = (pick && list.filter(function(x){ return x.t === pick; })[0]) || list[0];
+      if (replace){ var rl = dayRepLog(); rl.unshift(s.t); store.set("dayRepLog", rl.slice(0, 60)); }
       day.items[n] = { t:s.t, title:String(s.title || "").trim(), f:s.f, fb:"", d:it.d || "" };
       daySave(); dayHistSave(itD(it));
       await dayRenderItem(day.items[n]); if (day.editing === n) day.editing = -1; daySave(); dayCards();
@@ -7530,6 +7582,14 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     if (day.busy) return;
     if (day.editing >= 0){ dSt.textContent = "Save or cancel the Story you're editing first."; return; }
     if (!day.items.length) day.date = dDate.value || isoLocal(new Date());
+    if (st.kind === "meme"){
+      var m = dayMemeOut();
+      if (!m){ dSt.className = "status err"; dSt.textContent = "Make the meme first (pick a template and fill it in), then press + Add."; return; }
+      day.items.push({ t:"own", own:true, title:m.title || "Meme", type:"Meme", img:m.img, thumb:m.img, music:m.music || [] });
+      daySave(); dayCards();
+      dSt.className = "status"; dSt.textContent = "✓ Added your meme to " + niceDay(day.date) + " (Story " + day.items.length + ")";
+      dGrid.scrollIntoView({ behavior:"smooth", block:"nearest" }); return;
+    }
     await render();
     var k = KINDS[st.kind] || {}, kk = ktKey(), kv = kk && !KT[kk].hook ? ktv(kk)[KT[kk].fields[0][0]] : "";
     var title = String(st.calTitle || kv || (k.text ? st[k.text] : st.kind === "belief" ? st.oldB : "") || "").replace(/\s+/g, " ").trim();

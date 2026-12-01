@@ -744,6 +744,12 @@ def drive_folder():
 
 def drive_watch():
     seen = {}   # name -> size at the last look; a file is taken only once its size stops changing (sync finished)
+    # Olly 2026-11-30 ("I don't think I uploaded them another time"): Google Drive for desktop sometimes puts a video
+    # back as "IMG_5810 (1).MOV" a minute after we moved IMG_5810.MOV out (it hadn't finished its own sync). A copy
+    # named "<name> (N)" with the same size as a video taken in the last 24 h is set aside in reels\drive-dupes\
+    # (kept, not deleted) instead of being edited twice.
+    taken = {}  # name -> (size, time) of videos moved in from Drive
+    dupes = os.path.join(os.path.dirname(INBOX), "drive-dupes")
     while True:
         folder = drive_folder()
         try:
@@ -759,6 +765,17 @@ def drive_watch():
             if size == 0 or seen.get(n) != size:
                 seen[n] = size
                 continue
+            m = re.match(r"^(.*?) \(\d+\)(\.[^.]+)$", n)
+            orig = taken.get(m.group(1) + m.group(2)) if m else None
+            if orig and orig[0] == size and time.time() - orig[1] < 86400:
+                try:
+                    os.makedirs(dupes, exist_ok=True)
+                    shutil.move(src, os.path.join(dupes, uuid.uuid4().hex[:6] + "-" + n))
+                    print("drive copy set aside (same video as " + m.group(1) + m.group(2) + "):", n)
+                except OSError as e:
+                    print("drive copy set-aside failed:", n, e)
+                seen.pop(n, None)
+                continue
             rid = uuid.uuid4().hex[:12]
             raw = os.path.join(INBOX, rid + os.path.splitext(n)[1].lower())
             try:
@@ -767,6 +784,7 @@ def drive_watch():
                 print("drive move failed:", rid, e)
                 continue
             seen.pop(n, None)
+            taken[n] = (size, time.time())
             with lock:
                 items = load()
                 items.append({"id": rid, "name": n, "raw": raw, "status": "queued", "uploaded": time.time(), "via": "drive"})

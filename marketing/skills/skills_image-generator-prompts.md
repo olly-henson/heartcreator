@@ -10,6 +10,7 @@ How to write prompts Olly pastes into Google Gemini (or another image generator)
 - Put the **file name above each block** (e.g. **1. Ordinary Sunday.jpg**) so he knows which is which.
 - Separate images = separate prompts. Never ask for several images in one prompt.
 - Say where to save them (the exact folder path) once, at the end.
+- **For any hard shot (POV, hands, a set size), also give a short fix-up prompt to paste into the SAME Gemini chat** ("Keep everything exactly the same, but..."). It fixes one thing without losing a good image. Olly re-ran the full POV prompt three times on 2026-11-30 before getting one.
 
 ## 2. Every prompt must end with these two lines
 
@@ -40,6 +41,7 @@ Style: photorealistic, natural candid photography, warm golden-hour light with a
 | Wide training frame (`.photo-frame--wide`, graphs) | Landscape 16:9 | 1920x1080 px |
 | Training step image (`.step-imgwrap`) | Square 1:1 | 1024x1024 px |
 | Tall slide image (e.g. the emotional scale) | Portrait 9:16 | 1080x1920 px |
+| Instagram Story | Portrait 9:16 | 1080x1920 px, and write "Vertical Instagram Story format" + keep the top 250 px and bottom 250 px free of anything important (profile bar, reply box) |
 | Skool classroom cover | 1460x752 | (now text-only, made in `program-cover-generator.html`, no image) |
 
 Always state the exact ratio AND pixel size in the prompt.
@@ -60,6 +62,19 @@ For slide images that carry text on purpose (like `Emotional Scale.jpg`):
 - "Before" images (the stuck state): thoughtful, a little deflated, never crying, mocked or pitiful. Never make fun of being single.
 - Write the scene concretely: who, where, what they're doing, the feeling, the light.
 - **Phones, books, signs and screens invite stray text.** "A phone with no reply" produced a "NO NEW MESSAGES" label (2026-10-23), and self-help books got readable titles. Either leave them out, or say "the phone screen is dark/blank" and "book covers have no visible writing".
+
+## 6b. First-person (POV) shots (Olly, 2026-11-30)
+
+Gemini kept drawing the couple from across the room (third person) and them not watching the TV. What worked:
+- **Whose eyes: the woman's by default** (the audience is mostly women; Olly asked for her POV). Put her lying back against him, so he's BEHIND her and only his arm shows. With no second face in front of the camera, Gemini stops pulling back.
+- **Open with the camera, then list only what her eyes would see**: "First-person POV photograph from a woman's own eyes... The camera is her eyes, looking straight ahead at the TV. Nobody's face is visible anywhere in the image." Then her legs/feet under the blanket at the bottom, her hands, his arm, the TV straight ahead, the fire beside it.
+- **Keep it short and literal.** Long scene-setting ("a man sitting on a deep, soft sofa... his girlfriend's half-smile") reads as a portrait of the couple.
+- **Never describe a face or expression** in a POV prompt (a half-smile invites her to face the camera).
+- Fallback if strict POV still fails: a close over-the-shoulder shot from just behind the sofa (backs of heads, TV and fire ahead).
+
+**Hands (2026-11-30, "why do they always mess hands up?"):** never write left/right for a person ("his right hand in her left"): the model can't tell whose left. Say where each hand sits IN THE FRAME ("his arm comes in from the right side of the frame, wraps across her waist, his hand ends on the left side where her hand on that side holds it, fingers interlaced"), say how many hands show ("exactly three hands: her two and one of his") and "natural, relaxed fingers, five on each hand". Tell Olly plainly why: the model copies patterns, it doesn't know anatomy.
+
+**Screens (TV, laptop):** "glows with a blurred film scene with no readable picture, words or logos".
 
 ## 7. Checking the result before it goes in
 
@@ -90,3 +105,5 @@ A couple in their late 30s having a slow Sunday breakfast together at home, stil
 - 2026-10-29: Carousel slides (content generator) get prompts built in the page: 3:4, 1080x1440, subject in the top half and the middle/lower part calm because white text boxes sit there; real-people mode keeps one woman across slides ("same woman as the earlier images in this chat", pasted in order in one Gemini chat); colour mode = brand purples with lilac/magenta glows, no objects.
 - **Meditation images: never the cross-legged meditation pose, cushions or yoga settings** (Olly, 2026-11-03: "It needs to feel doable for anyone and this might put them off"). Show an ordinary person sitting comfortably in an armchair, on a sofa or on the edge of the bed, feet on the floor, eyes closed, part of a normal morning.
 - **Age: default to early 30s, youthful** (Olly, 2026-11-03, replaces the earlier "mix early 30s to mid 40s" note). Write "a youthful woman in her early 30s" in every prompt.
+
+- **2026-11-30:** POV couple-by-the-fire prompt (3 rewrites). Added 6b: woman's POV by default with the partner behind her, camera first then only what her eyes see, short and literal, no faces; over-the-shoulder fallback; hands described by position in the frame + hand count, never left/right; screens blurred with no words. Added the Instagram Story size row (9:16, 1080x1920, top/bottom 250 px clear) and the same-chat fix-up prompt rule. Why: Gemini drew third person twice, Olly then needed her POV, Story size and his right hand in her left.

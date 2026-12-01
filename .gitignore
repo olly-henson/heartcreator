@@ -6,6 +6,7 @@ delivery/*.aup3
 # Reel editor: raw/finished videos and transcripts stay local
 reels/sample/
 reels/inbox/
+reels/drive-dupes/
 reels/ready/
 reels/reference/
 *.words.json
