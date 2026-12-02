@@ -7,11 +7,13 @@
 // Source: POST /social-media-posting/<loc>/posts/list (published, last 120 days). One Reel goes to Instagram, Facebook,
 //         TikTok and YouTube as separate posts: grouped back into one by the video file (same as tools/top-reels.mjs).
 //         Hook = first caption line that isn't the standard "💜 Attract…" Instagram opener. Link = Instagram first.
-// Cache: KV "reellibrary" for 6 hours.
+// Cache: KV "reellibrary2" for 6 hours.
+// Transcripts (2026-12-02, Olly: search Reels by what's SAID, e.g. "present moment"): KV "reeltexts" {media url: text}, pushed
+//   by the laptop (upload_server.push_texts -> POST /api/track/reels {transcripts}). Added to each Reel as `text` on every GET.
 
 const API = "https://services.leadconnectorhq.com";
 const LOCATION_ID = "LRqVZmxns8f3xcJLHzBK";
-const CACHE_KEY = "reellibrary";
+const CACHE_KEY = "reellibrary2";
 const CACHE_MS = 6 * 3600 * 1000;
 
 function json(body, status) {
@@ -36,7 +38,7 @@ async function pull(env) {
   for (const p of posts) {
     if (p.deleted) continue;
     const k = (p.media && p.media[0] && p.media[0].url) || p.parentPostId || p._id;
-    const g = by[k] || (by[k] = { date: p.publishedAt || p.displayDate, hook: "", links: {}, score: 0 });
+    const g = by[k] || (by[k] = { media: (p.media && p.media[0] && p.media[0].url) || "", date: p.publishedAt || p.displayDate, hook: "", links: {}, score: 0 });
     const i = p.insights || {};
     g.score += (+i.like || 0) + 3 * (+i.comment || 0) + 3 * (+i.share || 0);
     if (p.previewLink) g.links[p.platform] = p.previewLink;
@@ -44,9 +46,16 @@ async function pull(env) {
     if (first && !first.startsWith("💜") && !g.hook) g.hook = first;
   }
   return Object.values(by)
-    .map((g) => ({ hook: g.hook, url: g.links.instagram || g.links.facebook || g.links.tiktok || g.links.youtube || "", date: String(g.date || "").slice(0, 10), score: g.score }))
+    .map((g) => ({ media: g.media, hook: g.hook, url: g.links.instagram || g.links.facebook || g.links.tiktok || g.links.youtube || "", date: String(g.date || "").slice(0, 10), score: g.score }))
     .filter((r) => r.hook && r.url)
     .sort((a, b) => b.score - a.score);
+}
+
+async function withText(env, out) {
+  let t = {}, th = {};
+  try { t = JSON.parse((await env.HUB_KV.get("reeltexts")) || "{}") || {}; } catch (e) {}
+  try { th = JSON.parse((await env.HUB_KV.get("reelthumbs")) || "{}") || {}; } catch (e) {}   // cover thumbnails (2026-12-02)
+  return { ...out, reels: out.reels.map((r) => ({ ...r, text: t[r.media] || "", thumb: th[r.media] ? "/api/image/" + th[r.media] : "" })) };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -54,13 +63,13 @@ export async function onRequestGet({ request, env }) {
   if (!fresh) {
     try {
       const c = JSON.parse((await env.HUB_KV.get(CACHE_KEY)) || "null");
-      if (c && Date.now() - c.at < CACHE_MS) return json(c);
+      if (c && Date.now() - c.at < CACHE_MS) return json(await withText(env, c));
     } catch (e) {}
   }
   try {
     const out = { ok: true, at: Date.now(), reels: await pull(env) };
     await env.HUB_KV.put(CACHE_KEY, JSON.stringify(out));
-    return json(out);
+    return json(await withText(env, out));
   } catch (e) {
     return json({ ok: false, error: String(e.message || e) }, 502);
   }

@@ -39,13 +39,34 @@ export async function onRequestGet({ request, env }) {
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // per-day Reel numbers Olly sets in the day panel (unset = 4); the laptop tops up days below their number
   const targets = (rec.state && rec.state.reelDayTarget) || {};
-  return json({ ok: true, reels, captions, targets, defaultTarget: 4 });
+  return json({ ok: true, reels, captions, targets, defaultTarget: 6 });
 }
 
 export async function onRequestPost({ request, env }) {
   if (!authed(request, env)) return json({ ok: false }, 401);
   let b = {};
   try { b = await request.json(); } catch (e) { b = {}; }
+  // transcripts (2026-12-02): { transcripts: { "<GHL media url>": "what he says" } } merged into KV "reeltexts" for Reel search
+  if (b.transcripts && typeof b.transcripts === "object") {
+    const t = await getJSON(env, "reeltexts", {});
+    for (const [m, x] of Object.entries(b.transcripts)) if (/^https:\/\//.test(m) && typeof x === "string") t[m] = x.slice(0, 5000);
+    await env.HUB_KV.put("reeltexts", JSON.stringify(t));
+    return json({ ok: true, n: Object.keys(t).length });
+  }
+  // cover thumbnails (2026-12-02, Olly: "see a preview thumbnail of each reel"): { thumbs: { "<media url>": {id, b64} } }
+  // -> KV "img:reel-<id>" (served by /api/image/reel-<id>) + map "reelthumbs" {media url: "reel-<id>"}
+  if (b.thumbs && typeof b.thumbs === "object") {
+    const map = await getJSON(env, "reelthumbs", {});
+    for (const [m, x] of Object.entries(b.thumbs)) {
+      if (!/^https:\/\//.test(m) || !x || !/^[a-z0-9]{6,32}$/.test(x.id || "") || typeof x.b64 !== "string") continue;
+      const bin = Uint8Array.from(atob(x.b64), (c) => c.charCodeAt(0));
+      if (bin.length > 400000) continue;
+      await env.HUB_KV.put("img:reel-" + x.id, bin, { metadata: { type: "image/jpeg" } });
+      map[m] = "reel-" + x.id;
+    }
+    await env.HUB_KV.put("reelthumbs", JSON.stringify(map));
+    return json({ ok: true, n: Object.keys(map).length });
+  }
   const k = reelKey(b.title);
   const stage = ["edited", "scheduled", "posted", ""].includes(b.stage) ? b.stage : null;
   if (!k || stage === null) return json({ ok: false, error: "title and stage needed" }, 400);

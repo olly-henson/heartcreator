@@ -5852,13 +5852,59 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       LM_REEL_THEMES.forEach(function(th){ if (th[0].test(t) && th[1].test(hk)){ pts += th[2]; ww.push([th[2], th[3]]); } });
       if (pro && /career|smart|great job/.test(hk)){ pts += 5; ww.push([5, "career"]); }
       var why = ww.sort(function(x, y){ return y[0] - x[0]; }).map(function(x){ return x[1]; });
-      return { hook:r.hook, url:r.url, why:why, pts:pts + Math.min(2, Math.log(1 + (r.score || 0)) / Math.LN10) };
+      return { hook:r.hook, url:r.url, thumb:r.thumb || "", why:why, pts:pts + Math.min(2, Math.log(1 + (r.score || 0)) / Math.LN10) };
     }).filter(function(x){ return x.why.length; }).sort(function(x, y){ return y.pts - x.pts; });
     var seen = {}, picks = [];
     list.forEach(function(x){ var k = x.why.slice(0, 2).join("|"); if (picks.length < 3 && !seen[k]){ seen[k] = 1; picks.push(x); } });
     var hookOf = {}; lmReels.forEach(function(r){ hookOf[r.url] = r.hook; });
-    return { picks:picks, sent:sent.map(function(x){ return { u:x.u, at:x.at, hook:hookOf[x.u] || "" }; }) };
+    return { picks:picks, sentU:sentU, sent:sent.map(function(x){ return { u:x.u, at:x.at, hook:hookOf[x.u] || "" }; }) };
   }
+  // Reel search on the card (2026-12-02): every word counts, in the hook (x5) or what he says (x1 each, max 3); the exact phrase
+  // said = +8. Up to 6 results, best first, with the bit of the Reel where it comes up.
+  var lmReelQ = {};
+  var LM_STOP = /^(the|and|for|with|you|your|are|was|but|not|have|has|that|this|them|they|her|his|she|him|who|what|how|why|more|being|want|wants|into|from|than|then|just|about)$/;
+  function lmReelSearch(q, sentU){
+    q = String(q || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").trim();
+    var terms = q.split(/\s+/).filter(function(w){ return w.length > 2 && !LM_STOP.test(w); }).map(function(w){ var b = w.replace(/(ing|ed|ly|s)$/, ""); return b.length >= 4 ? b : w; });
+    if (!terms.length) terms = q.split(/\s+/).filter(Boolean);
+    return (lmReels || []).map(function(r){
+      var hk = r.hook.toLowerCase(), tx = String(r.text || "").toLowerCase(), pts = 0, hit = 0, first = -1;
+      terms.forEach(function(t){
+        var inH = hk.indexOf(t) >= 0, n = tx.split(t).length - 1;
+        if (inH || n) hit++;
+        pts += (inH ? 5 : 0) + Math.min(3, n);
+        var at = tx.indexOf(t); if (at >= 0 && (first < 0 || at < first)) first = at;
+      });
+      if (q.length > 4 && tx.indexOf(q) >= 0){ pts += 8; first = tx.indexOf(q); }
+      if (!hit) return null;
+      pts += hit * 4 + Math.min(2, Math.log(1 + (r.score || 0)) / Math.LN10);
+      var snip = first >= 0 ? String(r.text).slice(Math.max(0, first - 70), first + 110).replace(/^\S*\s/, "").replace(/\s\S*$/, "") : "";
+      return { hook:r.hook, url:r.url, thumb:r.thumb || "", why:[], pts:pts, snip:snip, sent:!!(sentU && sentU[r.url]) };
+    }).filter(Boolean).sort(function(x, y){ return y.pts - x.pts; }).slice(0, 6);
+  }
+  // full-size cover on tap (2026-12-02): dark overlay, tap anywhere or Esc to close; "Watch the Reel" opens it
+  window.lmThumbBig = function(img){
+    var o = document.createElement("div");
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-label", img.alt || "Reel cover");
+    o.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;cursor:zoom-out";
+    o.innerHTML = '<img src="' + img.dataset.big + '" alt="" style="max-height:82vh;max-width:92vw;border-radius:12px">'
+      + '<span style="color:#fff;opacity:.8;font-size:14px">Tap anywhere to close</span>';
+    function close(){ o.remove(); document.removeEventListener("keydown", esc); }
+    function esc(e){ if (e.key === "Escape") close(); }
+    o.addEventListener("click", function(e){ e.stopPropagation(); close(); });
+    document.addEventListener("keydown", esc);
+    document.body.appendChild(o);
+  };
+  var lmReelQT = null;
+  document.addEventListener("input", function(e){
+    var el = e.target; if (!el || !el.classList || !el.classList.contains("lmreelq")) return;
+    lmReelQ[el.dataset.id] = el.value;
+    clearTimeout(lmReelQT);
+    lmReelQT = setTimeout(function(){
+      var id = el.dataset.id, pos = el.selectionStart; renderLooms();
+      var n = document.querySelector('.lmreelq[data-id="' + id + '"]'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(x){} }
+    }, 350);
+  });
   window.lmPHOpen = window.lmPHOpen || {}; var lmPHOpen = window.lmPHOpen;
   // the plan's pages in order (public/plan-view.html), for the page-by-page heat map
   var LM_PLAN_PAGES = ["Your plan of action", "Intellectualization", "Emotional resonance", "The process", "You'll get access to the program",
@@ -6294,19 +6340,75 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         "someone who stays":"attract someone who stays", "fun":"attract someone who’s committed and fun", "tried manifesting":"go beyond visualising",
         "attachment styles":"move past attachment styles", "inner work":"stop trying to fix yourself", "career":"stop approaching love like a problem to solve",
         "safety":"feel safe in love" };
+      // 2026-12-02 (Olly): informal, "I remember in your application you said…", and each follow-up brings up a DIFFERENT
+      // part of their answers that fits the Reel's topic (no "you've been looking for 3 years" every time). The detail used
+      // is saved on the send (reelsSent[].d) so the next one picks another; opener, want line, middle and sign-off rotate.
+      var rYou = function(x){ return String(x || "").trim().replace(/[.!\s]+$/, "").replace(/\bI'm\b/g, "you're").replace(/\bI am\b/g, "you are")
+        .replace(/\bI've\b/g, "you've").replace(/\bI'll\b/g, "you'll").replace(/\bI'd\b/g, "you'd").replace(/\bI\b/g, "you")
+        .replace(/\bmyself\b/gi, "yourself").replace(/\bmy\b/gi, "your").replace(/\bme\b/gi, "you").replace(/\bam\b/g, "are"); };
+      var rShort = function(x){ x = String(x || "").trim().split(/(?<=[.!?])\s+/)[0] || ""; return x.split(/\s+/).length <= 18 ? x : ""; };
+      var rDet = {};
+      (function(){
+        var fl = rShort(lmAns(a, /^HA Feelings About Love/i));
+        if (fl) rDet.feel = /^(i|i'm|it|it's|my|love|dating)\b/i.test(fl) ? "you said " + rYou(fl.charAt(0).toLowerCase() === "i" && !/^it/i.test(fl) ? fl : fl.charAt(0).toLowerCase() + fl.slice(1)) : "you described love and dating as “" + fl.replace(/[.!\s]+$/, "").toLowerCase() + "”";
+        var on = rShort(lmAns(a, /^HA Meet Right Person Once/i));
+        if (on) rDet.once = "you said you'd meet the right person once you " + rYou(on.replace(/^(once\s+)?i\s+/i, "")).replace(/^you\s+/, "");
+        var nh = rShort(lmAns(a, /^HA Not Happening/i));
+        if (nh) rDet.nothap = "you said " + rYou(nh.charAt(0).toLowerCase() + nh.slice(1)) + " still isn't happening";
+        if (rT.length) rDet.tried = "you'd tried " + rAnd(rT);
+        if (rEmo && rEmo.split(/\s+/).length <= 3) rDet.emo = "love was bringing up a lot of " + lmEmoNoun(rEmo);
+        if (rLong) rDet.long = "you'd been looking for " + rLong.toLowerCase();
+      })();
+      var RPREF = { "worried about time":["long", "feel"], "feels like giving up":["feel", "emo", "long"], "hopeless":["feel", "emo"],
+        "tired of it":["feel", "long", "emo"], "frustrated":["feel", "nothap", "emo"], "worry":["emo", "feel"], "doubt":["feel", "emo"],
+        "not good enough":["once", "feel"], "inner work":["tried", "once"], "tried manifesting":["tried", "once"], "attachment styles":["tried", "once"],
+        "overthinking":["tried", "feel"], "overwhelmed":["tried", "feel"], "career":["once", "tried"], "comparing to friends":["feel", "nothap"],
+        "someone who stays":["feel", "emo"], "fun":["feel"], "safety":["emo", "feel"] };
+      var rSentL = lmStore(a.id).reelsSent || [], rN = rSentL.length, rLastD = rN ? rSentL[rN - 1].d || "" : "";
+      var rPickD = function(r){ var order = [];
+        (r.why || []).forEach(function(w){ (RPREF[w] || []).forEach(function(k){ if (order.indexOf(k) < 0) order.push(k); }); });
+        ["feel", "emo", "once", "tried", "long", "nothap"].forEach(function(k){ if (order.indexOf(k) < 0) order.push(k); });
+        var ok = order.filter(function(k){ return rDet[k] && k !== rLastD; });
+        return ok[0] || order.filter(function(k){ return rDet[k]; })[0] || ""; };
       var rMsg = function(r){ var d = ""; for (var i = 0; i < r.why.length && !d; i++) d = RDEAL[r.why[i]] || "";
-        return "Hey " + nm + ",\n\n" + (rSaid.length ? "You mentioned " + rAnd(rSaid) + ".\n\n" : "")
-          + "This Reel I posted recently takes you through " + (d ? "how to " + d + ", so you can " : "how to ") + rGoal + ".\n\n" + r.url; };
-      var rBtns = function(r){ var tag = ' data-reel="' + lmEsc(r.url) + '" data-k=';
+        var k = rPickD(r), x = rDet[k] || "", v = rN % 4, p1;
+        if (x) p1 = [
+          "I remember in your application " + (/^you (said|described)/.test(x) ? x : "you said " + x) + ". And that you really want to " + rGoal + ".",
+          "I was thinking about what you said in your application, that " + x.replace(/^you said /, "") + ", when what you really want is to " + rGoal + ".",
+          "You mentioned when you applied that " + x.replace(/^you said /, "") + ". I know how much you want to " + rGoal + ".",
+          "Something you said in your application stuck with me: " + x.replace(/^you said /, "") + ". And what you really want is to " + rGoal + "."][v];
+        else p1 = "I know how much you want to " + rGoal + ".";
+        var p2 = d ? ["In this Reel I take you through how to " + d + ", so you can meet them feeling calm and sure of yourself.",
+          "This Reel is about how to " + d + ".", "In this one I talk about how to " + d + ".", "I made this Reel on how to " + d + " and I think it'll really help."][v]
+          : ["I think this Reel will really help with that.", "This one should really help with that.", "I think this one will help.", "I made this one with that in mind."][v];
+        var p3 = ["Hope this helps!", "Have a watch when you get a sec.", "Let me know what you think.", "Hope it helps!"][v];
+        return "Hey " + nm + ",\n\n" + p1 + "\n\n" + p2 + "\n\n" + p3 + "\n\n" + r.url; };
+      var rBtns = function(r){ var tag = ' data-reel="' + lmEsc(r.url) + '" data-rd="' + rPickD(r) + '" data-k=';
         return lmWa(rMsg(r), "reelSent").replace(" data-k=", tag) + lmMail("thought of you", rMsg(r) + "\n\nOlly", "reelSent").replace(" data-k=", tag)
           + '<a href="' + lmEsc(r.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="background:#3f3a48">👀 Watch</a>'; };
+      // cover thumbnail next to each Reel (Olly 2026-12-02); tap = full-size cover (lmThumbBig), no need to open the Reel
+      var rT2 = function(r, inner){ if (!r.thumb) return inner;
+        return '<div style="display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;width:100%;flex-basis:100%">'
+          + '<img class="lmreelthumb" src="' + lmEsc(r.thumb) + '" data-big="' + lmEsc(r.thumb) + '" alt="Cover: ' + lmEsc(r.hook) + '" loading="lazy" onclick="event.stopPropagation();lmThumbBig(this)" style="width:84px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#2a2433">'
+          + "<div>" + inner + "</div></div>"; };
       var rWhy = function(r){ return '<small style="flex-basis:100%;opacity:.75">' + lmEsc(r.hook) + (r.why.length ? " · matches: " + lmEsc(r.why.join(", ")) : "") + "</small>"; };
       if (rp.picks.length){
         var r0 = rp.picks[0];
-        h += '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(rMsg(r0)) + '">🎬 Helpful Reel</button>' + rBtns(r0) + rWhy(r0) + "</div>";
+        h += rT2(r0, '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(rMsg(r0)) + '">🎬 Helpful Reel</button>' + rBtns(r0) + rWhy(r0) + "</div>");
         if (rp.picks.length > 1) h += '<details class="lmvn" onclick="event.stopPropagation()" style="flex-basis:100%;width:100%"><summary style="cursor:pointer;opacity:.8">Other good matches</summary>'
-          + rp.picks.slice(1).map(function(r){ return '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(rMsg(r)) + '">🎬 Copy</button>' + rBtns(r) + rWhy(r) + "</div>"; }).join("") + "</details>";
+          + rp.picks.slice(1).map(function(r){ return rT2(r, '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(rMsg(r)) + '">🎬 Copy</button>' + rBtns(r) + rWhy(r) + "</div>"); }).join("") + "</details>";
       } else h += '<div class="lmcon lmmsg"><small style="flex-basis:100%;opacity:.75">You’ve sent them every Reel that fits. Post more and new ones show up here.</small></div>';
+      // 🔍 Search (Olly 2026-12-02: "put in my own terms and see what reels come up", e.g. Amanda wants to be present with
+      // the people she dates). Searches the hook AND what he says (full transcripts, /api/reel-library `text`). Best first.
+      var rq = lmReelQ[a.id] || "";
+      h += '<div class="lmcon lmmsg" onclick="event.stopPropagation()"><input type="search" class="lmreelq" data-id="' + lmEsc(a.id) + '" value="' + lmEsc(rq)
+        + '" placeholder="🔍 Search your Reels, e.g. present moment" autocomplete="off" style="flex:1 1 100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-soft);background:transparent;color:inherit;font:inherit;font-size:15px"></div>';
+      if (rq.trim()){
+        var rs = lmReelSearch(rq, rp.sentU);
+        if (!rs.length) h += '<div class="lmcon lmmsg"><small style="flex-basis:100%;opacity:.75">No Reels mention that. Try a different word.</small></div>';
+        h += rs.map(function(r){ return rT2(r, '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(rMsg(r)) + '">🎬 Copy</button>' + rBtns(r)
+          + '<small style="flex-basis:100%;opacity:.85"><b>' + lmEsc(r.hook) + "</b>" + (r.sent ? " · already sent" : "") + (r.snip ? "<br>“…" + lmEsc(r.snip) + "…”" : "") + "</small></div>"); }).join("");
+      }
       if (rp.sent.length) h += '<div class="lmcon lmmsg"><small style="flex-basis:100%;opacity:.75">Already sent: ' + rp.sent.map(function(x){ return lmEsc(x.hook || x.u) + " (" + String(x.at || "").slice(5, 10).split("-").reverse().join("/") + ")"; }).join(" · ") + "</small></div>";
     }
     if (false && !LM_OLD_FLOW && tUrl){   // 2026-11-26 (Olly): no PDF plans for now, gone cold plan follow-up hidden
@@ -6334,7 +6436,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         if (d && d.ok){ lmGV[sid] = Object.assign(lmGV[sid] || {}, { code:d.code, sent:d.sent }); setTimeout(renderLooms, 300); } }).catch(function(){});
       if (gs.tagName === "A") return; }
     var l = e.target.closest && e.target.closest(".lmcon a");
-    if (l){ var a3 = lmById(l.getAttribute("data-id")); if (a3){ l.getAttribute("data-k").split(",").forEach(function(k){ lmStore(a3.id)[k] = true; }); lmStore(a3.id).lastContact = new Date().toISOString(); var ru = l.getAttribute("data-reel"); if (ru){ var s3 = lmStore(a3.id); s3.reelsSent = (s3.reelsSent || []).filter(function(x){ return x.u !== ru; }).concat([{ u:ru, at:new Date().toISOString() }]); } markDirty(); if (lmFilter !== "board") lmFilter = lmStage(a3); setTimeout(renderLooms, 300); } return; }
+    if (l){ var a3 = lmById(l.getAttribute("data-id")); if (a3){ l.getAttribute("data-k").split(",").forEach(function(k){ lmStore(a3.id)[k] = true; }); lmStore(a3.id).lastContact = new Date().toISOString(); var ru = l.getAttribute("data-reel"); if (ru){ var s3 = lmStore(a3.id); s3.reelsSent = (s3.reelsSent || []).filter(function(x){ return x.u !== ru; }).concat([{ u:ru, at:new Date().toISOString(), d:l.getAttribute("data-rd") || "" }]); } markDirty(); if (lmFilter !== "board") lmFilter = lmStage(a3); setTimeout(renderLooms, 300); } return; }
     var gm = e.target.closest && e.target.closest(".lmguidemake");
     if (gm){ e.stopPropagation(); var gid = gm.getAttribute("data-id"); gm.textContent = "Making their link…";
       fetch("/api/guideviews?id=" + encodeURIComponent(gid), { method:"POST" }).then(function(r){ return r.json(); }).then(function(d){
@@ -6607,9 +6709,18 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Also counts: how much of a priority it is, how well the daily practice fits, "stuck in my head", and Olly's own rating.
   var lmRank = false;
   // Follow-up filters (Olly, 2026-11-25: "filter by email engagement score, video percentage, job title, quality, country").
-  // Remembered on this device only (localStorage), never saved to KV.
+  // 2026-12-02 (Olly: "whatever's on desktop ... available in the phone app"): filters + sort are SHARED across devices in
+  // state.lmPrefs {rf, sort} (KV). Was per-device localStorage, so the phone showed Best score while the laptop showed 🔥 Warmest.
   var lmRF = (function(){ try { return JSON.parse(localStorage.getItem("hub-lmRF") || "{}") || {}; } catch(e){ return {}; } })();
-  function lmRFsave(){ try { localStorage.setItem("hub-lmRF", JSON.stringify(lmRF)); } catch(e){} }
+  function lmRFsave(){ try { localStorage.setItem("hub-lmRF", JSON.stringify(lmRF)); } catch(e){}
+    if (typeof state === "object" && state){ state.lmPrefs = { rf:lmRF, sort:lmSort }; markDirty(); } }
+  function lmPrefsSync(){
+    if (!state || typeof state !== "object") return;
+    if (state.lmPrefs && typeof state.lmPrefs === "object"){ lmRF = state.lmPrefs.rf || {}; lmSort = state.lmPrefs.sort || ""; return; }
+    // first run: this device's own choice (laptop = 🔥 Warmest), else Warmest by default
+    if (!lmSort) lmSort = "warm";
+    state.lmPrefs = { rf:lmRF, sort:lmSort }; markDirty();
+  }
   function lmInv(a){ var inv = String(lmAns(a, /^HA Willing To Invest/i) || "");
     return /5,?000 or more/i.test(inv) ? 5000 : /2,?500 to/i.test(inv) ? 2500 : /1,?000 to/i.test(inv) ? 1000 : /500 to/i.test(inv) ? 500 : 0; }
   function lmRFpass(a, fit){
@@ -6791,6 +6902,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // everyone who applied (members and Not a fit included, removed left out), one list, best first, same score and
   // filters as 📅 Follow-up but no follow-up groups or contact timing.
   function lmQualityHtml(){
+    lmPrefsSync();
     var rows = lmData.filter(function(a){ return !lmRemoved(a); }).map(function(a){
       var f = lmScore(a), e = lmEngage(a), st = lmStage(a);
       var lab = st === "joined" ? "Joined" : st === "nofit" ? "Not a fit" : "";
@@ -6809,6 +6921,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     }).join("") + "</div>";
   }
   function lmRankHtml(){
+    lmPrefsSync();
     var rows = lmData.filter(function(a){ var st = lmStage(a); return !lmRemoved(a) && st !== "joined" && st !== "nofit"; })
       .map(function(a){
         var s = lmStore(a.id), f = lmScore(a), e = lmEngage(a), last = lmLastContact(s);
@@ -6818,13 +6931,15 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         var applied = Date.parse(a.dateAdded || "") || 0, appDays = applied ? Math.floor((Date.now() - applied) / 864e5) : null;
         var since = days !== null ? days : appDays;
         var w = lmSort === "warm" ? lmWarm(a) : null;
-        return { a:a, f:f, sc: w ? { pts:w.pts, why:w.why, warm:true } : { pts:f.pts + e.pts, why:e.why.concat(f.why) }, grp: !first ? 1 : (since !== null && since < 3 ? 2 : 0), days:days, appDays:appDays };
+        // ⏭ Skip 7 days (Olly 2026-12-02: "if I get the general vibe I should probably not message this person"): state.looms[id].skipUntil
+        var skip = s.skipUntil && s.skipUntil > lmToday() ? s.skipUntil : "";
+        return { a:a, f:f, sc: w ? { pts:w.pts, why:w.why, warm:true } : { pts:f.pts + e.pts, why:e.why.concat(f.why) }, grp: skip ? 2 : !first ? 1 : (since !== null && since < 3 ? 2 : 0), days:days, appDays:appDays, skip:skip };
       })
       .sort(function(x, y){ return y.sc.pts - x.sc.pts || String(y.a.dateAdded || "").localeCompare(String(x.a.dateAdded || "")); });
     var lmRFtotal = rows.length; rows = rows.filter(function(x){ return lmRFpass(x.a, x.f); });
     var G = [["📅 Follow up today", "Had their first message and nothing from you for 3+ days. Best first: send each one their Helpful Reel."],
       ["✉️ Send their first message", "Applied but haven’t had their video message yet. Do this first, from their card."],
-      ["✅ Contacted or applied in the last 3 days", "Covered for now. They move back up 3 days after your last message (or after they applied, if no message is dated)."]];
+      ["✅ Contacted, applied in the last 3 days or skipped", "Covered for now. They move back up 3 days after your last message (or after they applied, if no message is dated), or when a skip runs out."]];
     var html = lmSort === "warm" ? '<p class="hint" style="margin:0 0 10px">🔥 Warmest right now, hottest first in each group: Join click, how much of the video they watched, replies and email score, counting more the more recent it is (last video watch, last email open, when they applied), plus their job and how much they can invest. The rest of fit only breaks ties. Joined, Not a fit and removed applicants are left out.</p>' : '<p class="hint" style="margin:0 0 10px">Ranked by how likely they are to join: how they engaged (clicked Join, how much of the video they watched, rewatching, replying, their email score and opening an email in the last 3 days) plus fit (investment, job, marriage, children, settling down, your Good rating, high-income country). Joined, Not a fit and removed applicants are left out.</p>';
     html += lmRFhtml(rows.length, lmRFtotal);
     G.forEach(function(g, gi){
@@ -6835,9 +6950,13 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       html += '<div class="lmrank">' + list.map(function(x, i){
         var ago = function(d){ return d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
         var lc = gi === 1 ? "" : (x.days !== null ? "Last contact " + ago(x.days) : x.appDays !== null ? "Applied " + ago(x.appDays) + " (last contact not recorded)" : "Last contact: not recorded");
+        if (x.skip) lc = "⏭ Skipped until " + new Date(x.skip + "T12:00:00").toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" });
         var why = (lc ? [lc] : []).concat(x.sc.why);
+        var sk = x.skip ? '<button type="button" class="copybtn" data-unskip="' + lmEsc(x.a.id) + '">Undo skip</button>'
+          : gi !== 2 ? '<button type="button" class="copybtn" data-skip="' + lmEsc(x.a.id) + '">⏭ Skip 7 days</button>' : "";
         return '<div class="lmrankrow"><div class="lmrankn"><b>' + (i + 1) + "</b><span>" + (x.sc.warm ? "🔥 " : "") + x.sc.pts + " pts</span></div>" + lmCardHtml(x.a)
-          + (why.length ? '<div class="lmrankwhy">' + why.map(function(w, wi){ return "<span" + (wi === 0 && lc ? ' style="font-weight:700"' : "") + ">" + lmEsc(w) + "</span>"; }).join("") + "</div>" : "") + "</div>";
+          + (why.length ? '<div class="lmrankwhy">' + why.map(function(w, wi){ return "<span" + (wi === 0 && lc ? ' style="font-weight:700"' : "") + ">" + lmEsc(w) + "</span>"; }).join("") + "</div>" : "")
+          + (sk ? '<div style="grid-column:2">' + sk + "</div>" : "") + "</div>";
       }).join("") + "</div>";
     });
     return html;
@@ -6904,7 +7023,13 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         lmRF.job = rfj.value; lmRFsave(); var pos = rfj.selectionStart; renderLooms();
         var j2 = document.getElementById("lmRFjob"); if (j2){ j2.focus(); try { j2.setSelectionRange(pos, pos); } catch(e){} }
       });
-      var srt = document.getElementById("lmSortSel"); if (srt) srt.addEventListener("change", function(){ lmSort = srt.value; try { localStorage.setItem("hub-lmSort", lmSort); } catch(e){} renderLooms(); });
+      var srt = document.getElementById("lmSortSel"); if (srt) srt.addEventListener("change", function(){ lmSort = srt.value; try { localStorage.setItem("hub-lmSort", lmSort); } catch(e){} lmRFsave(); renderLooms(); });
+      host.querySelectorAll("[data-skip]").forEach(function(b){ b.addEventListener("click", function(ev){ ev.stopPropagation();
+        var d = new Date(); d.setDate(d.getDate() + 7);
+        lmStore(b.dataset.skip).skipUntil = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+        markDirty(); renderLooms(); }); });
+      host.querySelectorAll("[data-unskip]").forEach(function(b){ b.addEventListener("click", function(ev){ ev.stopPropagation();
+        delete lmStore(b.dataset.unskip).skipUntil; markDirty(); renderLooms(); }); });
       var rfc = document.getElementById("lmRFclear"); if (rfc) rfc.addEventListener("click", function(){ lmRF = {}; lmRFsave(); renderLooms(); });
     }
     // board: tap to open, drag to move

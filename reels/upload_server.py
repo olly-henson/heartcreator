@@ -8,7 +8,7 @@ Then on the phone (same Wi-Fi) open the address it prints, e.g. http://192.168.0
 - Standard library only. State lives in reels\\ready\\reels.json, so a restart keeps the list
   and re-queues anything that was mid-edit.
 """
-import difflib, json, os, re, shutil, socket, subprocess, sys, threading, time, uuid
+import difflib, io, json, os, re, shutil, socket, subprocess, sys, threading, time, uuid
 import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote
@@ -634,6 +634,71 @@ def rebalance():
     return moved
 
 
+TEXTS_STATE = os.path.join(READY, "texts_pushed.json")
+
+
+def push_texts():
+    """2026-12-02 (Olly: search for Reels to send by what's said, e.g. "present moment"): sends each posted Reel's full
+    transcript to the Hub (KV "reeltexts", keyed by the GHL media url the Reel library groups on). Only new ones."""
+    try:
+        done = set(json.load(open(TEXTS_STATE, encoding="utf-8")))
+    except Exception:
+        done = set()
+    with lock:
+        items = load()
+    out = {}
+    for it in items:
+        m = it.get("media_url", "")
+        if it["status"] != "posted" or not m or m in done:
+            continue
+        wj = os.path.splitext(it.get("raw", ""))[0] + ".words.json"
+        try:
+            out[m] = " ".join(w["w"] for w in json.load(open(wj, encoding="utf-8")))
+        except Exception:
+            continue
+    if not out:
+        return 0
+    req = urllib.request.Request(HUB_URL + "?key=" + hub_key(), data=json.dumps({"transcripts": out}).encode(),
+                                 headers={"content-type": "application/json", **UA}, method="POST")
+    urllib.request.urlopen(req, timeout=60).read()
+    json.dump(sorted(done | set(out)), open(TEXTS_STATE, "w", encoding="utf-8"))
+    return len(out)
+
+
+THUMBS_STATE = os.path.join(READY, "thumbs_pushed.json")
+
+
+def push_thumbs():
+    """2026-12-02 (Olly: "see a preview thumbnail of each reel ... the hook cover photo" on the Sales card Reel search):
+    each posted Reel's cover, shrunk to 540px wide (~50 KB), sent to the Hub (KV img:reel-<id>, map reelthumbs). Only new ones."""
+    import base64
+    from PIL import Image
+    try:
+        done = set(json.load(open(THUMBS_STATE, encoding="utf-8")))
+    except Exception:
+        done = set()
+    with lock:
+        items = load()
+    todo = [it for it in items if it["status"] == "posted" and it.get("media_url") and it["media_url"] not in done
+            and os.path.exists(os.path.join(READY, it["id"] + ".mp4.cover.jpg"))]
+    sent = 0
+    for i in range(0, len(todo), 20):
+        batch = {}
+        for it in todo[i:i + 20]:
+            im = Image.open(os.path.join(READY, it["id"] + ".mp4.cover.jpg")).convert("RGB")
+            im.thumbnail((540, 960))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=72, optimize=True)
+            batch[it["media_url"]] = {"id": it["id"], "b64": base64.b64encode(buf.getvalue()).decode()}
+        req = urllib.request.Request(HUB_URL + "?key=" + hub_key(), data=json.dumps({"thumbs": batch}).encode(),
+                                     headers={"content-type": "application/json", **UA}, method="POST")
+        urllib.request.urlopen(req, timeout=120).read()
+        done |= set(batch)
+        json.dump(sorted(done), open(THUMBS_STATE, "w", encoding="utf-8"))
+        sent += len(batch)
+    return sent
+
+
 MIX_STATE = os.path.join(READY, "mix.json")
 
 
@@ -694,6 +759,14 @@ def poster():
                 remix()   # a new batch fully booked? mix it so neighbours differ (2026-11-19)
             except Exception as e:
                 print("remix failed:", e)
+            try:
+                push_texts()   # posted Reels' transcripts -> Hub Reel search (2026-12-02)
+            except Exception as e:
+                print("push_texts failed:", e)
+            try:
+                push_thumbs()   # posted Reels' covers -> Sales card thumbnails (2026-12-02)
+            except Exception as e:
+                print("push_thumbs failed:", e)
         with lock:
             items = load()
             # soonest slot first (2026-11-11: a Reel due at 1am waited behind ones for Saturday; each upload is ~300 MB)
