@@ -4,8 +4,8 @@ Olly approves a finished Reel on the upload page -> this books the next free pos
 media library, and creates one scheduled Social Planner post per platform with that platform's own caption.
 
 - Slots (Windhoek time, UTC+2, no daylight saving), filled in this order each day: 18:00, 19:30, 21:00 (his audience's
-  peak), 08:00, then 23:30, 11:00, 13:30, 16:00, 05:00, 02:00. Max 6 a day (MAX_A_DAY); a matched Reel goes on its calendar date
-  first (or the next day with a free slot). Never sooner than 20 minutes from now.
+  peak), 08:00, then 23:30, 11:00, 13:30, 16:00, 05:00, 02:00. Max 6 a day (MAX_A_DAY); every Reel takes the next free slot from today
+  (2026-12-01: no longer its calendar date). Never sooner than 20 minutes from now.
 - Captions exactly as the Hub's per-platform templates (Olly: keep the layout). YouTube title = the hook.
 - Key: GHL_PIT_TOKEN + GHL_LOCATION_ID in marketing\\.env ('Claude agent' Private Integration: socialplanner post +
   account, medias). userId = Olly's GHL user (the createdBy on files he uploads himself; the key can't list users).
@@ -111,8 +111,10 @@ def next_slot(taken, want_date=None, now=None, targets=None, counts=None, start=
     now = now or datetime.now(WH)
     targets, counts = targets or {}, counts or {}
     today = (now - timedelta(hours=6)).date()
-    on_time = bool(want_date) and date.fromisoformat(want_date) >= today
-    d = date.fromisoformat(want_date) if on_time else today
+    # 2026-12-01 (Olly): "it should always be the next" slot to fill. A hook planned for later in the week used to book
+    # its own calendar day (d4a1f1e2566d went to Fri while Mon/Tue had room). want_date is now ignored: every Reel
+    # tops up the first day from today that has room. 3+ days out is held for Olly's OK in upload_server.poster().
+    on_time, d = False, today
     if start:
         on_time, d = False, max(today, date.fromisoformat(start))
     per_day = {}

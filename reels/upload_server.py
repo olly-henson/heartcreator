@@ -135,12 +135,20 @@ def match_score(hook, spoken):
 
 
 def taken_titles(items, skip_id=None):
-    return {it.get("match", "").lower() for it in items if it.get("match") and it["id"] != skip_id and it["status"] != "failed"}
+    """(title, calendar date) pairs already claimed. 2026-12-02: a hook planned again (posted 9 Nov, back on 2 Dec)
+    couldn't match its new take because the old posted Reel still held the title, so the video went to a look-alike
+    hook. A POSTED Reel only holds its own calendar date now; anything not yet posted holds the title on any date."""
+    out = set()
+    for it in items:
+        if it.get("match") and it["id"] != skip_id and it["status"] != "failed":
+            out.add((it["match"].lower(), it.get("date", "") if it["status"] == "posted" else "*"))
+    return out
 
 
 def candidates(hub, items, skip_id=None):
     taken = taken_titles(items, skip_id)
-    return [r for r in (hub or {}).get("reels", []) if r["stage"] in ("", "edited") and r["title"].lower() not in taken]
+    return [r for r in (hub or {}).get("reels", []) if r["stage"] in ("", "edited")
+            and (r["title"].lower(), "*") not in taken and (r["title"].lower(), r["date"]) not in taken]
 
 
 def best_match(spoken, cands):
@@ -373,8 +381,8 @@ async function refresh(){let items;try{items=await (await fetch('/list')).json()
    ${hasCaps?`<div class="plats" id="plats-${it.id}">${Object.keys(PL).map(k=>`<button data-p="${k}" class="${k===pl?'':'ghost'}" onclick="showPlat('${it.id}','${k}')">${PL[k]}</button>`).join('')}</div>`:''}
    <textarea id="cap-${it.id}" onfocus="editing.add('${it.id}')" onblur="editing.delete('${it.id}');saveCap('${it.id}',this.value)">${esc(hasCaps?it.captions[pl]:it.caption)}</textarea>
    ${it.length>179.5?`<div class="err">This Reel is ${Math.floor(it.length/60)}:${String(Math.round(it.length%60)).padStart(2,'0')} long. YouTube only counts it as a Short at 3:00 or under, so it would go up there as a normal video.</div>`:''}
-   <div class="row"><button class="approve" onclick="approve('${it.id}',this)">✓ Approve and schedule</button></div>
-   <div class="tip">Approve books the next free slot (your calendar day first) and schedules it on Instagram, Facebook, TikTok and YouTube with each platform's caption.</div>
+   ${it.post_error?`<div class="err">${esc(it.post_error)}</div>`:''}<div class="row"><button class="approve" onclick="approve('${it.id}',this)">✓ Approve and schedule</button></div>
+   <div class="tip">Approve books the next free slot from today and schedules it on Instagram, Facebook, TikTok and YouTube with each platform's caption.</div>
    <div class="row"><button class="ghost" onclick="saveVid('${it.id}','${it.file}',this)">Save to Photos</button><button class="ghost" onclick="copyCap('${it.id}',this)">Copy caption</button><button class="ghost" onclick="delReel('${it.id}',this)">Delete</button></div></div>`);}
   else if(it.status==='scheduled')s.push(`<div class="card"><div class="when">${whenTxt(it.slot)}</div><div class="hook">${esc(it.hook||it.name)}</div>
    <div class="res">${Object.keys(it.ghl||{}).map(k=>PL[k]).join(' · ')}</div>${it.post_error?`<div class="err">${esc(it.post_error)}</div>`:''}
@@ -536,7 +544,7 @@ class H(BaseHTTPRequestHandler):
             if left:
                 update(rid, ghl=left, post_error="Some posts had already gone out: " + ", ".join(left))
             else:  # back to ready; keeps the uploaded media so a re-approve doesn't upload again
-                update(rid, status="ready", slot="", ghl={}, post_error="")
+                update(rid, status="ready", slot="", ghl={}, post_error="", far_ok=False)
                 hub_stage(cur.get("match"), "edited")
         elif a == "posted":
             update(rid, status="posted", posted=time.time())
@@ -699,7 +707,19 @@ def poster():
                 counts = {}
                 for r in hub.get("reels", []):
                     counts[r["date"]] = counts.get(r["date"], 0) + 1
-                out = gp.schedule(job, os.path.join(READY, job["file"]), taken_slots(items, job["id"]), hub.get("targets"), counts)
+                taken = taken_slots(items, job["id"])
+                if not job.get("slot") and not job.get("far_ok"):
+                    # 2026-12-01 (Olly): "if there's some random one that you're pushing 3 days down the line, just
+                    # check with me". Hold it on the page; a second Approve books it anyway.
+                    slot = gp.next_slot(taken, targets=hub.get("targets"), counts=counts)
+                    today = (gp.datetime.now(gp.WH) - gp.timedelta(hours=6)).date()
+                    if (gp.day_of(slot) - today).days >= 3:
+                        update(job["id"], status="ready", far_ok=True,
+                               post_error=f"Not booked yet: the next free slot is {gp.nice_slot(slot)}, 3+ days away. "
+                                          "Check your calendar's day numbers, or tap Approve again to book it there.")
+                        continue
+                    job["slot"] = slot
+                out = gp.schedule(job, os.path.join(READY, job["file"]), taken, hub.get("targets"), counts)
                 update(job["id"], status="scheduled", post_error="", **out)
                 hub_stage(job.get("match"), "scheduled", out.get("slot"))
             except Exception as e:

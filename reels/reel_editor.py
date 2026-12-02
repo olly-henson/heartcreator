@@ -100,9 +100,24 @@ def speech_onset(audio, sr, near):
     noise, peak = np.percentile(rms, 20), rms.max()
     thr = max(0.02, noise * 3, noise + (peak - noise) * 0.25)
     above = rms > thr
-    for k in range(len(above) - 6):
+    k = 0
+    while k < len(above) - 6:
         if above[k:k + 6].all():
+            # 2026-12-01: a rustle/tap just before he speaks (404f5fda4234: noise 2.8-3.4s, voice 4.28s) was taken
+            # for speech, leaving ~1s of silence before the hook (Olly: "it needs to be the first word, literally as
+            # the video starts"). A burst that goes quiet for 0.35s+ within its first 0.7s, with sound after, is noise.
+            win = above[k:k + 70]
+            quiet, gap_end = 0, None
+            for j, v in enumerate(win):
+                quiet = 0 if v else quiet + 1
+                if quiet >= 35:
+                    gap_end = j
+                    break
+            if gap_end is not None and above[k + gap_end:].any():
+                k += gap_end
+                continue
             return max(0.0, a / sr + k * 0.01 - 0.05)
+        k += 1
     return max(0.0, near - 0.1)
 
 
@@ -407,6 +422,18 @@ def remap(t, keep, speed):
     return out / speed
 
 
+def brackets(words, cal):
+    """2026-12-02: calendar "(and you still want love)", he said "but": the spoken "but" replaced "(and" and the hook
+    showed "...find love)" with no opening bracket. A calendar bracket at either end of a swapped run carries over."""
+    words = list(words)
+    if words and cal:
+        if cal[0].startswith("(") and not words[0].startswith("("):
+            words[0] = "(" + words[0]
+        if cal[-1].rstrip(",.;:!?").endswith(")") and ")" not in words[-1]:
+            words[-1] = words[-1] + ")"
+    return words
+
+
 def merge_hook(spoken, calendar):
     """On-screen hook = the words he actually said (he sometimes skips or adds a word), but each word the transcript
     heard slightly differently ("While" for "Why") takes the calendar's spelling, and the calendar's end emoji is kept.
@@ -424,11 +451,15 @@ def merge_hook(spoken, calendar):
         if op == "equal":
             out += cw[j1:j2]
         elif op == "replace" and i2 - i1 == j2 - j1:
-            out += [c if difflib.SequenceMatcher(None, key(s), key(c)).ratio() >= 0.5 else s for s, c in zip(sw[i1:i2], cw[j1:j2])]
-        elif op in ("replace", "delete"):
-            out += sw[i1:i2]   # extra / different words he said stay ("delete" = only in the spoken words)
+            out += brackets([c if difflib.SequenceMatcher(None, key(s), key(c)).ratio() >= 0.5 else s for s, c in zip(sw[i1:i2], cw[j1:j2])], cw[j1:j2])
+        elif op == "replace":
+            out += brackets(sw[i1:i2], cw[j1:j2])
+        elif op == "delete":
+            out += sw[i1:i2]   # extra words he said stay (only in the spoken words)
         # "insert" = calendar words he didn't say: left out
     text = " ".join(out).strip().rstrip(",;:.-–— ")
+    if text.count("(") != text.count(")"):   # never leave a lone bracket on screen
+        text = text.replace("(", "").replace(")", "")
     # a filler he says straight after the hook ("...won't work, okay") is not part of it (2026-11-16)
     text = re.sub(r"(?:[\s,]+(?:okay|ok|so|right|um|uh|yeah|alright))+$", "", text, flags=re.I).rstrip(",;:.-–— ")
     text = num_range(text)
