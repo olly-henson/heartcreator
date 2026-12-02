@@ -257,7 +257,7 @@ export async function onRequest({ request, env, params }) {
     const esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     const title = esc((nm ? nm + ", here's" : "Here's") + " your video");
     const desc = "How to get started with The Heart Attractor Program, from Olly Henson";
-    const img = new URL("/p/" + code + "/video-og-3.jpg", request.url).href, url = new URL("/p/" + code + "/video", request.url).href;
+    const img = new URL("/p/" + code + "/video-og-4.jpg", request.url).href, url = new URL("/p/" + code + "/video", request.url).href;
     let html = await page.text();
     html = html.replace(/<meta (property|name)="(og|twitter):[^"]*"[^>]*>/g, "").replace("</head>",
       '<meta name="description" content="' + desc + '">' +

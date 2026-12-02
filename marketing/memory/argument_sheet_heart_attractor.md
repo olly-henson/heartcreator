@@ -6,7 +6,26 @@
 
 ---
 
-## ⚠️ CURRENT: v6, THE RIGHT EMOTIONAL STATE (2026-10-18)
+## ⚠️⚠️ CURRENT: v7, THE SUBCONSCIOUS BELIEF (Olly, 2026-12-02). Wins over v6 and the 14 points where they differ.
+
+Source of truth: Messaging Center Core message tab (https://claude.ai/artifact/QPbzwHtvFExE8qqZKbB8ea). Olly's own wording is in "The argument in short (Olly's words, 2 Dec 2026)".
+
+- **One line:** "Part of you doesn't believe it can happen for you. Change that belief, and everything you do changes."
+- **Who:** people who want to settle down, get married, have children and build a life with their life partner. Looking for over a year. Tried therapy, inner child work, healing trauma and past wounds, manifestation, attachment styles, dating rules, books and courses, dating apps, meditation, breathwork.
+- **Pain:** survival emotions whenever they think about relationships: doubt, anxiety, hopelessness, despair, frustration, impatience.
+- **Symptom:** intellectualization (the psychiatrist's term): overthinking, stressing, doubting, worrying, feeling they need to fix themselves or learn more. Nothing changes.
+- **Root cause:** a subconscious belief that it can't happen for them. The way in: they half know it ("part of me doesn't believe this is possible").
+- **Why nothing has worked:** if it doesn't change the belief you get more knowledge and understanding, not the relationship, and the discomfort stays. Never knock the work.
+- **Crack:** friends and family didn't do any of this work and still met someone and built a life together. You don't need to do all this work.
+- **Solution:** emotional resonance: consciously teaching your body, ahead of time, to feel the emotions of the relationship you've written down and defined, as if you're already in it.
+- **Why it works:** the body is the subconscious mind, a record of your experiences so far. When it feels it's already in the relationship, it believes it's living that future. Intellectualizing stops, brainwaves leave the high-beta stress state, you return to your grounded, calm, authentic self.
+- **What changes:** what you naturally think, feel, do and decide leads to meeting someone. No overthinking, worrying or sabotage; time wasters spotted quicker; with someone awesome, no worry about messing it up or being too much or not enough; present, building the emotional connection friends and family have.
+- **3 steps:** get clear (write it down), define the emotions, embody them every day.
+- **Proof:** "I worked on my emotional state every day, met Jules, and we both knew."
+
+---
+
+## ⚠️ (was current) v6, THE RIGHT EMOTIONAL STATE (2026-10-18)
 
 > Built with Olly on 2026-10-18. **This replaces v5 below.** The live source of truth is the Core message tab of the Messaging Center (https://claude.ai/artifact/QPbzwHtvFExE8qqZKbB8ea, file `marketing\messaging-center.html`). If the two differ, the Messaging Center wins; update this sheet to match. Tool links and upkeep: `marketing\messaging-tools\`.
 

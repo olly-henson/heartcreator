@@ -429,7 +429,7 @@ Email: subject "Your plan of action", same text + "Olly" (both Claude's wording,
 - **Page:** white, title "Let's Help You Find Your Person", "Hey <first name>", native player + Full screen button (top-LEFT, so it never covers Olly's webcam, which is top-right in the video), Join button under the video + over it at the end → https://ollyhenson.com/join.
 - **Video seeking:** Pages ignores Range for assets, so the function slices bytes itself (iPhones need 206). Tested 2026-11-10.
 - **Replacing a video:** copy the new mp4 over `hub-site/public/vsl/vsl-men.mp4` / `vsl-women.mp4`, bump the number in `v.src = base + "/vsl-2.mp4"` (public/vsl-view.html) so Cloudflare's cache can't serve the old file, deploy. A deploy takes ~50 s to reach hub.ollyhenson.com: test after that, not straight away (2026-11-10 I chased a "bug" that was just the old version still live).
-- Both videos LIVE 2026-11-10: women 4:34 (21 MB), men 3:36 (17 MB). Originals in marketing/assets/sales-video/recordings/.
+- **Live now (2026-12-02): v4, ONE video for both (4:47, 20.6 MB, vsl-6.mp4), recorded over the short deck `vsl/vsl-short.html`.** History: Both videos LIVE 2026-11-10: women 4:34 (21 MB), men 3:36 (17 MB). Originals in marketing/assets/sales-video/recordings/.
 - Slides: men J8ScpxcRzJsdGcg1kJzft1, women UEZE3B1m5Pp6MRcxGnGLC5 (marketing/assets/sales-video/vsl/).
 
 ## Sales video (VSL) v2 (2026-11-10, recorded + LIVE)
@@ -551,10 +551,8 @@ diagnosis plan built per applicant. Plan v3.1's template pages are overridden fo
 
 ## Sales video v3 (2026-11-16, ONE generic video, recorded + LIVE) - overrides the per-gender rules above
 - **One video for men and women:** `vsl-women.html` = `vsl-men.html` (identical; edit one, copy over the other). `hub-site/public/vsl/vsl-men.mp4` = `vsl-women.mp4`. Why (Olly): "just use the women's one… let's just do one generic one". Chats and images say "them/they"; the outcome picture is the hands with rings (`plan-img/hands-rings.jpg`), the intellectualization box opens with the woman image.
-- **Messaging = the plan's:** problem "You operate from survival-based emotions: worrying, doubting and stressing about meeting someone. You think something might be wrong with you, so you try to fix yourself and control the outcome. It's what keeps people single." → solution The Emotional Resonance Method → 5 steps ending "Watch the magic happen as you meet your person".
 - **Order:** the Timeline comes BEFORE the Investment (overrides "after the price"). Price: "$2,500 for the year, or $497 a month for 12 months if you'd like to split it. It's a one-year program."
 - **Slide 8:** "Click Start The Heart Attractor Program Under This Video"; the page button says "Start The Heart Attractor Program" (not Join). **Slide 12:** "I'll Give You Access To The Materials".
-- **"What you'll get" (for the next recording, Olly 2026-11-16):** **The confidence, energy and belief** you need to meet someone · **Constant support and guidance** to make sure it turns into a long-term, high-quality relationship · The Emotional Resonance Method trainings, the daily meditation, private DM support from me and access to all bonus materials.
 - **Deploy:** recordings come out ~34 MB; Pages refuses files over 25 MiB → 2-pass x264 at ~380k video bitrate (23 MB). Poster + link preview from the FIRST slide (poster-<n>.jpg, video-og-<n>.jpg); bump <n> in vsl-view.html and [[path]].js together so caches can't serve the old one.
 
 ### Never (VSL v3)
@@ -566,21 +564,48 @@ diagnosis plan built per applicant. Plan v3.1's template pages are overridden fo
 
 ### Process
 - Slides: marketing/assets/sales-video/vsl/vsl-women.html (= vsl-men.html, copy one over the other). Show Olly the slides as a click-through slideshow: `python -I tools/slides_artifact.py <slides.html> <out.html>` then publish (artifact VuogCg1sq2smJqj3qq9FDj). Not tools/vsl_preview.py (desktop + phone rows) any more.
-- Replace the video: put the raw file in marketing/assets/sales-video/recordings/ (e.g. "Sales Video v2.mp4") → ffmpeg 2-pass to under 25 MB (video kbps ≈ 25 MB × 8 ÷ seconds − 96 audio: 7:09 → 300k = 21.7 MB, 9:32 → 235k = 24.3 MB, both sharp) → copy over hub-site/public/vsl/vsl-women.mp4 AND vsl-men.mp4 → bump vsl-N.mp4 in public/vsl-view.html → deploy-hub → transcribe (tools/transcribe.py on a scratch folder) into funnel/sales-video-women-transcript.md.
+- Replace the video: put the raw file in marketing/assets/sales-video/recordings/ (e.g. "Sales Video v2.mp4") → ffmpeg 2-pass to under 25 MB (video kbps ≈ 25 MB × 8 ÷ seconds − 96 audio: 7:09 → 300k = 21.7 MB, 9:32 → 235k = 24.3 MB, both sharp) → copy over hub-site/public/vsl/vsl-women.mp4 AND vsl-men.mp4 → bump vsl-N.mp4 in public/vsl-view.html → **re-make the thumbnails from the new video** (see v5) → deploy-hub → transcribe (tools/transcribe.py on a scratch folder) into funnel/sales-video-women-transcript.md.
 
 ### Rules
 - Keep the recorded slides exactly as they are; change only what Olly names. Why: "I want the exact same slides that I recorded", after I had rewritten the timeline, payment step and added slides.
 - Price slide (2026-11-21, overrides the annual-first $497 version): **Monthly $250 a month, cancel anytime** is the main card on top; **Annual $2,500 for the year** under it with a "Save $500" tag, "That's $208 a month. 2 months free."; a line under both: "The price goes up over time as more people join, so today's price is the lowest it will be." Right side unchanged: "For This You'll Get" (3 points) + green 30-Day Guarantee. Why: Olly, "497… it's putting people off. It's too much"; the high monthly meant to push people to annual backfired.
-- Timeline slide = **stages, not weeks** (2026-11-21): eyebrow "The Stages", "Here's how it unfolds, stage by stage." Stage 1: Get Clear (get into the materials, confirm your Emotional Resonance, start the daily meditation) / Stage 2: Embody It (feel the shift inside) / Stage 3: Watch It Unfold (make the right decisions, I guide you to build a long-term relationship). Why: Olly asked for stages; no "First 2 Weeks / 12 Weeks / Nine-Month Mentorship".
 - Slideshow for recording: one slide at a time, arrows / space / click; ONLY the Full screen button on screen (no Back/Next bar, no slide number). Why: Olly while recording, "remove that completely", then "I still need the full screen button, I just wanted to get rid of the middle thing".
 - A price change touches: Hub (MRR_PRICE_MONTHLY / SALES_PRICE_MONTHLY + every "$X" label), the price slide, the Skool screenshot images in the slides (vsl/img join-desktop, join-phone-tall, pay-desktop, pay-phone-tall: repaint with vsl/img/_497-originals/reprice.py, set the boxes per image), the transcript, and Olly's real Skool join page / checkout (he does that). List the ones I didn't do.
 - The 30-day "do the work" guarantee is part of the offer for every buyer (meditation daily, all trainings, message Olly weekly → full refund).
-- Step 2 of "How it works" = "Learn to embody your Emotional Resonance"; step 5 = "Have meeting someone unfold naturally".
 - Pricing advice: base it on researched comparables with sources and say which parts are guesses. Why: Olly asked what my numbers were based on.
 
 ### Never
 - Never split "what you get" onto its own slide away from the price.
 - Never add deliverables (weekly live calls, onboarding call, price lock) that Olly hasn't confirmed.
+
+## Sales video v5 (2026-12-02, SHORT deck, recorded + LIVE) - overrides the v3/v4 slide wording
+
+### Process
+1. **Slides:** `marketing/assets/sales-video/vsl/vsl-short.html` (12 slides) is the one Olly recorded. The full 16-slide `vsl-women.html` (= `vsl-men.html`, artifact VuogCg1sq2smJqj3qq9FDj) is kept as the long version. Short slideshow: artifact MRf79CyCQHxTk5BfqhjLQR (slug a5681b75-e1cf-4de0-a7b2-277ed3a8da8a), built with `tools/slides_artifact.py`.
+2. **Short deck order:** 1 Let's Help You Find Your Person · 2 The Problem (belief → what it causes → why nothing has worked, in one layers box) · 3 Emotional Resonance (hand-on-heart image) · 4 The End Result timeline · 5 The Exact Steps (3 steps + "All it takes" line) · 6 Price · 7-11 the full deck's ORIGINAL how-to-start and you're-in slides, untouched · 12 Inside The Program (laptop with the course + phone with the DM support chat).
+3. **Check every slide before showing it:** puppeteer + Edge screenshot at `?cam&s=N` with the webcam box drawn at 910,98 (318x180), printing overflow + page errors. Read the screenshot, not just the overflow list: on 2026-12-02 the phone covered the lesson list and only the picture showed it.
+4. **Replacing the video (adds to v4's steps):** if the file is already under 25 MB, don't re-encode, just `ffmpeg -c copy -movflags +faststart`. Then **always re-make both thumbnails from the new video's first slide**: grab a frame at ~2 s, paint over the mouse pointer, save as `public/vsl/poster-women.jpg` + `poster-men.jpg` (1280x720) and `og-women.jpg` + `og-men.jpg` (1200x630, purple play button on the photo, not the headline), bump `poster-<n>.jpg` in vsl-view.html and `video-og-<n>.jpg` in functions/p/[[path]].js, deploy, wait ~60 s, curl both.
+5. **Test with the example link, never an applicant's:** https://hub.ollyhenson.com/p/examplevid/video (KV `plan:example-preview` + `share:examplevid`, name Olly, not on the Sales board). Check a men's and a women's code with `curl -H "Range: bytes=0-1" .../p/<code>/vsl-<n>.mp4` → 206 and the new file size.
+
+### Rules
+- **Core message order on the slides (v7, Olly 2026-12-02):** the subconscious belief that it can't happen for them comes FIRST ("the first core thing"), then what it causes (intellectualization: overthinking, worrying, feeling they must fix themselves), then why everything they've tried hasn't worked (it gives knowledge, not the belief: "a lot of knowledge and nothing to show for it"). Why: the belief is the root cause and they'll admit it.
+- **"What you've tried" always lists:** therapy, inner child work, healing past wounds, manifestation, attachment styles, dating rules, books and courses, dating apps, meditation, breathwork (Olly added the last four on 2026-12-02, also in the Messaging Center).
+- **Emotional resonance definition, Olly's words:** "You consciously choose to feel the emotions of the relationship you want to be in, ahead of time. This reprograms your subconscious mind to believe you're already in the relationship you want." Image = the Story Maker's woman with her hand on her heart (`vsl/img/er-heart.jpg`, object-position 22%).
+- **The outcome goes past meeting someone:** meet someone perfect for you → no self-sabotage, overthinking or worrying (they fear it won't go past 2 or 3 dates) → a natural emotional connection → build your life together. Why: Olly, "it's not just the meeting someone. They're worried that they're going to sabotage."
+- **Say "someone perfect for you"**, not just "someone".
+- **Never let it look like they pay for a meditation.** The method step says "Use The Emotional Resonance Meditation **and specific exercises** to reprogram your subconscious mind with the belief that attracts your person". Why: Olly, "it just seems like they're paying $250 a month for a meditation, which it's not."
+- **Price slide first tick:** "**The deep subconscious belief** you need to attract and build a life with your perfect partner" (replaces "the confidence, energy and belief").
+- **Condensing = merge the story slides, keep the proof slides.** Problem/cause/tried merge into one; solution + why it works into one; end result + stages into one; "works for you if" becomes one line under the steps. The how-to-start slides stay as the originals (laptop AND phone per step) and the email + message slide stays. Why: Olly replaced my 3-phones-on-one-slide version, "so they can see the desktop and the phone".
+- **Show what's inside, so it looks real:** the last slide shows the real course on a laptop plus the DM support chat on a phone, with "the step-by-step trainings, the daily meditation and the exercises. Plus private DM support from me". Why: Olly, "so they know there's something in there and it looks real", then "add in the DM support image".
+
+### Examples
+- Good short-deck problem slide: layers box "The Belief: 'It can't happen for me.' ↓ What It Causes: Overthinking, worrying, doubting and trying to fix yourself ↓ Why Nothing Has Worked: Therapy, healing, books, courses, dating apps and meditation give you knowledge. They don't change the belief." Title "A Subconscious Belief That It Can't Happen For You", line "So you end up with lots of knowledge and nothing to show for it."
+
+### Never
+- Never rebuild the how-to-start screens to save slides (one slide with 3 phone crops was rejected). Keep the original laptop + phone slides.
+- Never replace the sales video without replacing the thumbnail (2026-12-02: Olly spotted the old video's frame on the page).
+- Never test the video page on a real applicant's link: use the examplevid link.
+- Never drop a "what's inside" proof slide (materials, DM support) when condensing.
 
 <!-- 2026-11-20 skill review: new CURRENT APPLICANT PROCESS at the top (Olly's editor wording: confirm intellectualization -> "I completely get it" + template plan -> video; one route per card; gone cold follow-up + tag; ranking; hesitant-buyer guarantee). Removed the overridden 2026-11-15 FIRST MESSAGE block and the 2026-11-20 interim notes (plan in first message, "Does that sound like where you are right now?", 1d offer message). Nevers: no 🙏, no invented deliverables, no Love Scale, monthly is 12 payments, ask before removing card features. -->
 
@@ -592,3 +617,5 @@ diagnosis plan built per applicant. Plan v3.1's template pages are overridden fo
 <!-- 2026-11-26 skill review: CURRENT PROCESS replaced with flow v6 (voice note first -> short follow-up message -> 'Application status: pending' email -> voice notes until excited -> video link only). Added email-only voice note route (Voice Memos share to Gmail), board columns (leave New only when message AND email done), rules on exact dictated casing, example names = merge field, tight cards, plain phone how-tos. Removed/overridden: one personalised video message rule + example, PDF plan / gone cold plan follow-up, follow-up idea, 'Your application status: pending' subject. -->
 
 <!-- 2026-11-28 skill review: step 10 added (Stripe joiner = Hub record + route Stripe + GHL tag joined heart attractor program + remove daily email list + let them into Skool free) and moved after step 9; Rules: Stripe joiners get the welcome workflow, repeat Join clicks = stuck at checkout; Never: no fixed term for Stripe joiners unless agreed. -->
+
+<!-- 2026-12-02 skill review: new 'Sales video v5' section (short 12-slide deck, recorded + LIVE). Lessons from Olly's edits: belief first -> intellectualization -> why nothing worked; tried list + books/courses, dating apps, meditation, breathwork; ER definition + hand-on-heart image; outcome past meeting (no self-sabotage, build a life); 'someone perfect for you'; 'meditation and specific exercises' so it never looks like $250 for a meditation; price tick 'deep subconscious belief'; condense the story slides but keep the original laptop+phone start slides and add a real 'inside the program' + DM support slide; thumbnails re-made with every new video; examplevid test link. Removed as overridden: v3 survival-emotions problem line, v3 'What you'll get' first tick, v4 stages wording, v4 How-it-works step 2/5 wording. -->
