@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Note Conversation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical playbook for Olly; plain English, one idea per bubble.
+   IDEA: the page behaves like the WhatsApp thread itself, with a margin note on each message.
+   PICTURE: the conversation, voice note bubbles with waveforms, their replies in their own words.
+   COLOUR and TYPE: chat wallpaper, Olly's green bubbles, white replies, one coral accent for "new". Inter.
+   LAYOUT: thread left, "what they just admitted" notes right; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efeae2,#0b141a);--ink:light-dark(#111b21,#e9edef);--mute:light-dark(#54656f,#8696a0);
+--me:light-dark(#d9fdd3,#005c4b);--them:light-dark(#ffffff,#202c33);--card:light-dark(#ffffff,#111b21);
+--line:light-dark(#d1d7db,#2a3942);--acc:light-dark(#c2410c,#fb923c);--accbg:light-dark(#fff1e8,#3a2216);--wave:light-dark(#3b8a5a,#9fe3c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+.lede{font-size:17px;max-width:62ch;color:var(--mute);margin:0}
+.lede b{color:var(--ink)}
+.rule{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.rule span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--accbg);color:var(--acc)}
+.tag.old{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.sep{text-align:center;margin:34px 0 18px}
+.sep span{background:var(--card);border-radius:8px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;margin-bottom:22px}
+.thread{display:flex;flex-direction:column;gap:8px}
+.b{max-width:560px;border-radius:10px;padding:10px 14px 8px;box-shadow:0 1px 1px rgba(0,0,0,.1);position:relative}
+.b.me{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.b.them{align-self:flex-start;background:var(--them);border-top-left-radius:2px}
+.b.txt{font-size:15px}
+.vn{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.play{width:34px;height:34px;border-radius:50%;background:var(--wave);flex:none;display:grid;place-items:center}
+.play svg{width:14px;height:14px;fill:var(--me)}
+.wave{flex:1;height:28px;display:flex;align-items:center;gap:2px}
+.wave i{display:block;flex:1;max-width:3px;border-radius:2px;background:var(--wave);opacity:.75}
+.dur{font-size:12px;color:var(--mute)}
+.beats{margin:0;padding:0;list-style:none}
+.beats li{padding:5px 0;border-top:1px dashed color-mix(in srgb,var(--mute) 35%,transparent);font-size:15px}
+.beats li:first-child{border-top:0}
+.beats em{font-style:normal;font-weight:600}
+.ask{margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--card) 70%,transparent);font-weight:600;font-size:15px}
+.ask small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.who{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px}
+.note h3{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.note .say{font-size:17px;font-weight:700;line-height:1.3;margin:0 0 10px}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
+.note .src{font-size:13px;color:var(--mute)}
+.teeth{margin-top:6px;font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel ul{margin:0;padding-left:20px}.panel li{margin:6px 0}
+.ladder{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;counter-reset:n}
+.ladder div{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;flex:1 1 150px}
+.ladder div::before{content:counter(n);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--wave);color:var(--card);font-weight:700;font-size:12px;margin-right:8px}
+foot,footer{display:block;color:var(--mute);font-size:13px;padding-bottom:40px}
+@media(max-width:860px){.step{grid-template-columns:minmax(0,1fr);gap:10px}.grid2{grid-template-columns:minmax(0,1fr)}.b{max-width:94%}}
+@media(prefers-reduced-motion:no-preference){.b{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>The voice note conversation</h1>
+  <p class="lede">Every voice note ends on <b>one question</b>. They answer by text or voice, whichever they like. Each answer is something they've now <b>said themselves</b>, so by the time the video link arrives they've already talked themselves into it. Hormozi: <b>"they have to say it, they have to own it."</b></p>
+  <div class="ladder" id="ladder"></div>
+  <div class="key"><span><span class="tag">New</span> added from Hormozi</span><span><span class="tag old">Now</span> what you already do</span><span>Sample applicant: Jane (made up)</span></div>
+</header>
+
+<main class="band" id="flow" style="padding-top:0"></main>
+
+<section class="band">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Rules for every voice note</h2>
+      <ul>
+        <li>Only three things: <b>questions</b>, <b>their words said back</b> and <b>a short story</b> that breaks a belief.</li>
+        <li>One question at the end. Don't stack two.</li>
+        <li>Say back their exact words, not your version.</li>
+        <li>Don't move to the next voice note until they've said it. Vague answer = "Tell me more about that" or "Can you give me an example?"</li>
+        <li>No pitch, no price, no program details before the recap's "yes, show me".</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>What changes on the Sales card</h2>
+      <ul>
+        <li>Steps 1 to 4 stay the same (contact, voice note, follow-up message, "Application status: pending" email).</li>
+        <li>Voice note 1 stays exactly as it is. "Makes sense" = move on to Want. Don't repeat it back.</li>
+        <li>Step 5 "voice notes until they're excited" becomes the fixed order on this page: Want → Tried → Recap → video link.</li>
+        <li>New step after the video: the three yeses, then the checkout link.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0">Built from Alex Hormozi's ACQ Discovery training (Current, Desired, Obstacle, Reason, Pull teeth, Recap, Label, Confirm) and his CLOSER closing framework. Preview only: nothing on the Hub has changed yet.</footer>
+
+<script>
+{
+const ladder=["The problem is a belief (voice note 1)","The life they want","What they tried didn't change it","\"That's exactly it, show me\"","Yes to it, you and the price","Their real worry, out loud"];
+document.getElementById('ladder').innerHTML=ladder.map(t=>`<div>${t}</div>`).join('');
+
+const wave=(n)=>{let s='';for(let i=0;i<n;i++){const h=6+Math.round(22*Math.abs(Math.sin(i*1.7)*Math.cos(i*.45)));s+=`<i style="height:${h}px"></i>`}return s};
+const vn=(dur,beats,ask,sub,isNew)=>`<div class="b me"><div class="who">Olly · voice note ${isNew?'<span class="tag">New</span>':'<span class="tag old">Now</span>'}</div>
+<div class="vn"><div class="play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></div><div class="wave">${wave(46)}</div><span class="dur">${dur}</span></div>
+<ul class="beats">${beats.map(b=>`<li>${b}</li>`).join('')}</ul>
+<div class="ask">${ask}${sub?`<small>${sub}</small>`:''}</div></div>`;
+const them=t=>`<div class="b them"><div class="who">Jane</div>${t}</div>`;
+const txt=(t,tag)=>`<div class="b me txt"><div class="who">Olly · text ${tag}</div>${t}</div>`;
+const note=(h,say,ps,src)=>`<aside class="note"><h3>${h}</h3><p class="say">${say}</p>${ps.map(p=>`<p>${p}</p>`).join('')}<p class="src">${src}</p></aside>`;
+
+const steps=[
+{sep:"After they apply"},
+{thread:vn("2:10",[
+ "<em>Where they're at, in their words:</em> \"You said you've been looking for three years, you've done therapy and read the books and when you think about love right now you feel tired.\"",
+ "<em>What's really going on:</em> \"You understand love really well. But there's a subconscious belief that it can't happen for you. Understanding lives in your head. That belief lives in your body, so no amount of understanding has shifted it.\""],
+ "\"Does this make sense to you?\"","Same as now. Your voice note already went through their whole application, so a \"makes sense\" means step 1 is done.",false)
+ +txt("\"Hey Jane, it's Olly Henson. My voice note above will explain what's going on with your situation right now and what you need to change to meet your life partner.\" + the \"Application status: pending\" email",'<span class="tag old">Now</span>')
+ +them("\"Hi Olly, that all makes sense. Thanks for the voice note.\""),
+ note:note("What they just admitted","\"Yes, that's my situation.\"",["Your voice note already did Hormozi's Recap → Label → Confirm. Don't repeat it back to them. Move straight on to where they want to be."],"Only if your voice note was short or they sound unsure: \"Which part of that felt most like you?\"")},
+{sep:"When they reply"},
+{thread:vn("1:30",[
+ "<em>Keep it short:</em> \"As promised. Before I show you how we change this, I want to know where you're heading.\""],
+ "\"Picture it's happened and you've met them. What does an ordinary Sunday look like and how do you feel?\"","Hormozi's Desired step: the gap between now and what they want.",true)
+ +them("\"Waking up next to someone who's my best friend. Kids running around eventually. Feeling safe and not second-guessing everything.\""),
+ note:note("What they just admitted","\"This is the life I want.\"",["They paint the picture, so they own it. Their feelings words (safe, not second-guessing) are the emotions they'll practice in the program. Save them for the recap."],"Hormozi: \"If you don't know where someone wants to go, how can you give them directions?\"")},
+{thread:vn("1:45",[
+ "<em>Bring up what they ticked:</em> \"You mentioned therapy and books.\""],
+ "\"How long did you do those for and did they change how you feel deep down about whether it'll happen?\"","Then: \"What else have you tried?\" Keep going until they've run out.",true)
+ +them("\"Two years of therapy. I understand myself so much better. But no, deep down I still don't believe it'll happen.\"")
+ +vn("0:50",[
+ "<em>Not their fault:</em> \"Nothing's wrong with you. Every one of those works on the head. None of them works on the belief in your body.\"",
+ "<em>Short story:</em> \"That's what changed for me. I worked on my emotional state every day, met Jules and we both knew.\""],
+ "\"Does that make sense of why nothing's shifted it so far?\"","",true)
+ +them("\"Yes. That actually makes so much sense.\""),
+ note:note("What they just admitted","\"What I've tried didn't fix it.\"",["Hormozi's Obstacle + Reason + \"what else have you tried\" loop. Every failed attempt is another reason to buy, and it comes from them, not you.","The story breaks the belief that nothing works."],"Hormozi: keep asking until they've \"exhausted all options.\"")},
+{thread:vn("1:20",[
+ "<em>Stack it all back, in their words:</em> \"So let me make sure I've got this right. You've been looking three years. You want someone who's your best friend, a family and to feel safe and not second-guess everything. You've done two years of therapy and read the books. You understand it all. But deep down there's a belief it won't happen for you and that's what's been deciding who you notice and how you show up.\""],
+ "\"Is that right? And do you want me to show you how we change that?\"","Confirm the recap, then ask permission. Only send the video after both yeses.",true)
+ +them("\"That's exactly it. Yes, please.\"")
+ +txt("Video link only, e.g. hub.ollyhenson.com/p/…/video",'<span class="tag old">Now</span>'),
+ note:note("What they just admitted","\"That's exactly it, show me.\"",["Hormozi's Final Recap (stacking the pain). When they agree with the full recap, it's time for the offer.","\"Can I show you how we'd fix it?\" means they've asked for the video."],"Hormozi: the prospect restates their own problems and is primed for the offer.")},
+{sep:"After they've watched the video"},
+{thread:vn("1:00",[
+ "<em>Three short yes or no questions, one after the other:</em>",
+ "\"Do you feel like this can change that belief for you?\"",
+ "\"Does the way I work with people feel right for you?\"",
+ "\"Is $250 a month or $2,500 for the year something you can do right now?\""],
+ "Three yeses → send the checkout link.","",true)
+ +them("\"Yes, yes and yes. Monthly works.\"")
+ +txt("Checkout link",'<span class="tag old">Now</span>'),
+ note:note("What they just admitted","\"I like it, I like you and I can afford it.\"",["Hormozi's three things to make a decision: \"Do you like the product, do you like us and do you have the money. That's it.\""],"If one is a no, you know exactly which one to talk about.")},
+{thread:vn("0:40",["<em>If they stall</em> (\"I need to think about it\")"],
+ "\"Totally fine. What's your main concern?\"","Then: \"What are you most afraid of happening?\"",true)
+ +them("\"That I'll do it and it won't work for me, like everything else.\"")
+ +txt("Answer the real worry. If still hesitant: the informal written guarantee (first month back if they do the work).",'<span class="tag old">Now</span>'),
+ note:note("What they just admitted","\"Here's what's really stopping me.\"",["Hormozi: stalls come from fear of making a mistake. Once it's said, you answer that worry, not a vague one.","They've already said the problem is real and they don't want it, so a new objection goes against their own words."],"Hormozi: \"Why would they be against fixing a problem they already don't approve of?\"")}
+];
+document.getElementById('flow').innerHTML=steps.map(s=>s.sep?`<div class="sep"><span>${s.sep}</span></div>`:`<div class="step"><div class="thread">${s.thread}</div>${s.note}</div>`).join('');
+}
+</script>
+</body>
+</html>

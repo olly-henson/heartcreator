@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reply Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick phone tool for Olly mid-conversation; plain words, big targets.
+   IDEA: a WhatsApp chat you drop their reply into; your next message comes back as a green bubble.
+   PICTURE: the drop zone of screenshots, then the suggested voice note + text as chat bubbles.
+   COLOUR and TYPE: chat wallpaper, green "you" bubbles, one coral accent for the stage. Inter.
+   LAYOUT: one column, 640px max, input on top, answer below; nothing side by side on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efeae2,#0b141a);--ink:light-dark(#111b21,#e9edef);--mute:light-dark(#54656f,#8696a0);
+--me:light-dark(#d9fdd3,#005c4b);--card:light-dark(#ffffff,#1f2c33);--line:light-dark(#d1d7db,#2a3942);
+--btn:light-dark(#128c4a,#21c063);--btnink:light-dark(#ffffff,#0b141a);--acc:light-dark(#c2410c,#fb923c);--accbg:light-dark(#fff1e8,#3a2216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:32px;line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+label.h{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+label.h small{font-weight:400;color:var(--mute)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;min-height:110px}
+.drop.on{border-color:var(--btn)}
+.drop b{font-size:17px}.drop span{color:var(--mute);font-size:14px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{position:relative;width:76px;height:120px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;cursor:pointer}
+textarea,input[type=text]{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+details{margin-top:4px}summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--btn);color:var(--btnink);font:700 17px Inter,sans-serif;cursor:pointer;margin:6px 0 4px}
+.go:disabled{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.status{color:var(--mute);font-size:15px;text-align:center;min-height:24px;margin:6px 0}
+#out[hidden]{display:none}
+.stage{display:inline-block;background:var(--accbg);color:var(--acc);font-weight:700;font-size:14px;border-radius:8px;padding:4px 10px;margin-bottom:8px}
+.said{font-size:17px;font-weight:600;margin:4px 0 8px;line-height:1.35}
+.miss{font-size:15px;color:var(--mute);margin:0}
+.b{background:var(--me);border-radius:12px;border-top-right-radius:3px;padding:12px 14px;margin:10px 0 0 auto;max-width:96%;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.who{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.b ul{margin:0;padding-left:18px}.b li{margin:5px 0}
+.q{margin-top:8px;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--card) 70%,transparent);font-weight:700}
+.txt{white-space:pre-wrap}
+.copy{margin-top:10px;min-height:40px;border:0;border-radius:10px;padding:0 16px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.watch{font-size:15px;margin-top:12px;color:var(--mute)}
+.watch b{color:var(--ink)}
+.flags{margin:10px 0 0;padding-left:18px;color:var(--acc);font-size:14px}
+.foot{color:var(--mute);font-size:13px;margin-top:18px}
+.off{background:var(--accbg);color:var(--acc);border-radius:12px;padding:12px 14px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Reply helper</h1>
+  <p class="sub">Drop in their reply. Get your next voice note and a text you can send, following the voice note order.</p>
+
+  <div class="card">
+    <label class="h">Their reply <small>(screenshots)</small></label>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add screenshots">
+      <b>Tap to add screenshots</b><span>or paste / drag them here</span>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="off" id="noimg" hidden>Screenshots can't be sent from this view. Paste or type their reply below instead.</p>
+  </div>
+
+  <div class="card">
+    <label class="h" for="reply">Or type / paste it <small>(for a voice note, jot what they said)</small></label>
+    <textarea id="reply" placeholder="e.g. Voice note: said the head vs body bit is exactly her, cried a bit, wants kids…"></textarea>
+  </div>
+
+  <div class="card">
+    <label class="h">Where are you up to? <small>(leave on Work it out if unsure)</small></label>
+    <div class="chips" id="stages"></div>
+    <details>
+      <summary>Their application (optional, helps the recap)</summary>
+      <input type="text" id="name" placeholder="First name" style="margin:8px 0">
+      <textarea id="app" placeholder="Paste anything useful: how long looking, what they've tried, the relationship they want…"></textarea>
+    </details>
+  </div>
+
+  <button class="go" id="go">Get my next response</button>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <div id="out" hidden>
+    <div class="card">
+      <span class="stage" id="oStage"></span>
+      <p class="said" id="oSaid"></p>
+      <p class="miss" id="oMiss"></p>
+      <ul class="flags" id="oFlags"></ul>
+    </div>
+    <div class="b"><div class="who">Your voice note: talking points</div><ul id="oBeats"></ul><div class="q" id="oQ"></div></div>
+    <div class="b"><div class="who">Or send this as a text</div><div class="txt" id="oText"></div>
+      <button class="copy" id="copy">Copy text</button></div>
+    <p class="watch" id="oWatch"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="again">Try another version</button>
+      <button class="ghost" id="clear">Start a new person</button>
+    </div>
+  </div>
+
+  <p class="foot">Screenshots go to Claude on your own account to write the suggestion. Nothing is saved on this page. Never paste the suggestion without reading it first.</p>
+</div>
+
+<script>
+{
+const STAGES=[
+ ["auto","Work it out"],["vn1","Replied to voice note 1"],["want","Told me what they want"],
+ ["tried","Told me what they tried"],["recap","Replied to my recap"],["video","Watched the video"],["stall","Stalling / unsure"]];
+const RULES=`You help Olly Henson reply to applicants for The Heart Attractor Program (a private coaching community for single people who want to meet a life partner: marry, have children, build a life). Olly sends WhatsApp voice notes; the applicant replies (by text or voice). Your job: read their latest reply (screenshots and/or notes), work out where they are in the sequence below, and write Olly's NEXT message.
+
+THE SEQUENCE (Alex Hormozi's discovery and closing method: the prospect must SAY each thing themselves, so they believe it). One question at the end of each message. Never skip ahead until they've said the current thing.
+1. vn1 – Olly's first voice note summed up where they're at and named the real issue: a subconscious belief that it can't happen for them. It went through their whole application and ended "Does this make sense to you?". A reply like "that all makes sense" = step 1 DONE: go straight to step 2 (want). Never repeat back or re-summarise what voice note 1 covered. Only ask "Which part of that felt most like you?" if they sound unsure.
+2. want – Say back what they said, then ask: "Picture it's happened and you've met them. What does an ordinary Sunday look like and how do you feel?" Goal: they describe the life they want and the feelings.
+3. tried – Ask how long they did the things they've tried and whether those changed how they feel deep down about whether it'll happen; then "What else have you tried?" until they run out. Then: not their fault, everything they tried works on the head, not the belief in the body; Olly's only story: "I worked on my emotional state every day, met Jules and we both knew." End: "Does that make sense of why nothing's shifted it so far?"
+4. recap – Stack everything back in THEIR words (how long, the life they want, what they tried, the belief underneath deciding who they notice and how they show up). End: "Is that right? And do you want me to show you how we change that?" When they say yes to both, Olly sends the video LINK only (no message around it).
+5. video – After the video: three yes/no questions: "Do you feel like this can change that belief for you?" "Does the way I work with people feel right for you?" "Is $250 a month or $2,500 for the year something you can do right now?" Three yeses = send the checkout link.
+6. stall – "What's your main concern?" then "What are you most afraid of happening?" Answer the real worry. If still hesitant: Olly can offer an informal written guarantee (first month back if they do the work). Monthly is cancel anytime.
+If an answer is vague, don't move on: "Tell me more about that" or "Can you give me an example?" (pull teeth).
+Holding messages ("I'll get back to you later") end on the next question, not a promise. Allowed in a message: questions, their words said back, one short story. No pitch, price or program details before they say yes to the recap.
+
+HOW OLLY WRITES (follow exactly): warm, plain English, short sentences, like a friend. Spell "program", "practice", "visualize". No comma before "and"/"or". No em dashes. Never the 🙏 emoji. Never a timeframe for results or holding the state (no "30 days", "weeks"). Never dating tactics (texting, apps, red flags, first dates). Never say the right partner feels boring or calm-but-flat. Never list deliverables beyond: the daily meditation (The Attraction Formula Meditation), the trainings, the community and Olly in their corner. Never mention weekly live calls, The Love Scale, an onboarding call or a price lock. The cause is always the subconscious belief it can't happen; understanding/intellectualizing is the symptom; the fix is emotional resonance (feeling it in the body daily). Use their first name if known. The text version is 2-5 short lines, no sign-off needed.`;
+
+let stage="auto",files=[],imgOk=false,maxImgs=4,sample=null,busy=null,last=null;
+const $=id=>document.getElementById(id);
+$('stages').innerHTML=STAGES.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k==='auto'}">${l}</button>`).join('');
+$('stages').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;stage=b.dataset.k;
+ for(const c of $('stages').children)c.setAttribute('aria-pressed',c===b)};
+
+const drawThumbs=()=>{const t=$('thumbs');t.innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');
+ const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Screenshot '+(i+1);
+ const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove screenshot '+(i+1));
+ x.onclick=()=>{files.splice(i,1);drawThumbs()};d.append(im,x);t.append(d)})};
+const addFiles=list=>{for(const f of list){if(f.type&&f.type.startsWith('image/')&&files.length<maxImgs)files.push(f)}
+ drawThumbs();if(files.length>=maxImgs)$('status').textContent=`Up to ${maxImgs} screenshots at a time.`};
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};
+$('drop').ondragleave=()=>$('drop').classList.remove('on');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');addFiles(e.dataTransfer.files)};
+document.addEventListener('paste',e=>{const imgs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(imgs.length&&imgOk){e.preventDefault();addFiles(imgs)}});
+
+const say=t=>$('status').textContent=t;
+const errCopy=c=>({not_granted:"Claude wasn't allowed for this page. Reload and tap Allow to use it.",sampling_disabled:"Claude isn't available on this account.",
+ rate_limited:"Too many requests just now. Wait a minute and try again.",session_expired:"Sign in to Claude again, then retry.",
+ image_rejected:"One of the screenshots couldn't be read. Try a different one.",invalid_json:"The answer came back muddled. Tap again.",
+ refused:"Claude wouldn't answer that one. Try typing the reply instead."}[c]||"Something went wrong. Tap again.");
+
+const build=()=>{const st=STAGES.find(s=>s[0]===stage)[1];const nm=$('name').value.trim(),app=$('app').value.trim(),rep=$('reply').value.trim();
+ return RULES+`
+
+NOW:
+Olly says the stage is: ${stage==='auto'?'not sure, work it out from the reply':st+' ('+stage+')'}.
+${nm?'First name: '+nm+'\n':''}${app?'Their application notes:\n'+app.slice(0,4000)+'\n':''}${files.length?'Their reply is in the '+files.length+' attached screenshot(s) of the chat (Olly\'s messages are on the right/green, theirs on the left). Read the latest messages from them.\n':''}${rep?'Their reply / Olly\'s notes:\n'+rep.slice(0,4000)+'\n':''}
+Reply with ONLY one JSON object:
+{"stage":"vn1|want|tried|recap|video|stall","stage_label":"short plain label of where they are now","they_said":"the key thing they admitted, in their own words, one line","missing":"what they haven't said yet that this step needs, or empty","pull_teeth":true/false,"beats":["2-4 short talking points for Olly's next voice note, in his voice"],"question":"the ONE question to end the voice note on","text":"the same thing as a text message he can send","watch_for":"what to listen for in their next reply","flags":["anything Olly should know: a red flag, not a fit, already ready to buy, etc. Empty array if none"]}`};
+
+const show=r=>{$('out').hidden=false;
+ $('oStage').textContent=(r.stage_label||r.stage||'Next step');
+ $('oSaid').textContent=r.they_said?'They said: "'+String(r.they_said).replace(/^"|"$/g,'')+'"':'';
+ $('oMiss').textContent=r.missing?(r.pull_teeth?'Pull teeth: ':'Still to get: ')+r.missing:'';
+ const fl=Array.isArray(r.flags)?r.flags.filter(Boolean):[];$('oFlags').innerHTML='';fl.forEach(f=>{const li=document.createElement('li');li.textContent=String(f);$('oFlags').append(li)});
+ const bl=$('oBeats');bl.innerHTML='';(Array.isArray(r.beats)?r.beats:[]).forEach(b=>{const li=document.createElement('li');li.textContent=String(b);bl.append(li)});
+ $('oQ').textContent=r.question?'End on: '+r.question:'';
+ $('oText').textContent=r.text||'';
+ $('oWatch').innerHTML='';if(r.watch_for){const b=document.createElement('b');b.textContent='Listen for: ';$('oWatch').append(b,String(r.watch_for))}
+ $('out').scrollIntoView({behavior:'smooth',block:'start'})};
+
+const run=async fresh=>{if(!sample){say("Claude isn't available in this view. Open the page in the Claude app or claude.ai.");return}
+ if(!files.length&&!$('reply').value.trim()){say('Add a screenshot or type their reply first.');return}
+ busy?.abort();busy=new AbortController();$('go').disabled=true;$('again').disabled=true;say('Reading their reply… this can take up to a minute.');
+ try{const opts={signal:busy.signal,cache:fresh?false:undefined};if(fresh===false)delete opts.cache;
+  if(files.length)opts.images=files;
+  const r=await sample.json(build(),opts);if(!r||typeof r!=='object')throw{code:'invalid_json'};
+  last=r;show(r);say('')}
+ catch(e){if(e&&e.code!=='cancelled')say(errCopy(e&&e.code))}
+ finally{$('go').disabled=false;$('again').disabled=false}};
+$('go').onclick=()=>run(false);
+$('again').onclick=()=>run(true);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('oText').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select and copy it'}setTimeout(()=>$('copy').textContent='Copy text',1800)};
+$('clear').onclick=()=>{files=[];drawThumbs();$('reply').value='';$('name').value='';$('app').value='';$('out').hidden=true;stage='auto';
+ for(const c of $('stages').children)c.setAttribute('aria-pressed',c.dataset.k==='auto');say('');window.scrollTo({top:0,behavior:'smooth'})};
+
+(async()=>{try{sample=await window.claude?.use('sample')}catch{sample=null}
+ if(!sample){$('go').disabled=true;say("Claude isn't available in this view. Open the page in the Claude app or claude.ai.");return}
+ try{const lim=await sample.limits();imgOk=!!lim.images;if(lim.images)maxImgs=Math.min(lim.images.maxCount||4,6)}catch{imgOk=false}
+ if(!imgOk){$('drop').hidden=true;$('noimg').hidden=false}})();
+}
+</script>
+</body>
+</html>
