@@ -6,7 +6,7 @@
 - The Reel keeps its own "comment FEELING" ending: comments still drive engagement. Olly replies to FEELING comments by hand and sends that Reel's `comment-<reel short name>` paid link (table in section 9) so comment leads are tracked as ad leads too. Ad vs organic comments can't be fully split; the Reel can.
 - Meta optimises for sign-ups, so expect fewer comments than a boost. Fine: sign-ups are the goal.
 - **First job: Pixel + Conversions API through GHL with a Lead event on the Feeling Finder opt-in** (verify ollyhenson.com, fire a test event). Without it the Leads objective has nothing to optimise for. Then: check the ad account, connect Page + Instagram, pick the Reel, build.
-- **Budget = Hub Targets 'Ad budget levels' (Olly, 2026-11-28):** start at $5/day once income reaches ~£1,235/mo (costs + ads inside 19% Expenses), then $10 / $20 / $40 as each level unlocks. Kill rules and the under $8 per sign-up target below still apply. Pixel already set up (Olly).
+- **Budget = Hub Targets 'Ad budget levels' (Olly, 2026-11-28):** start at $5/day once Level 1 unlocks in the Hub (costs + ads inside 19% Expenses), then $10 / $20 / $40 as each level unlocks. Kill rules and the under $8 per sign-up target below still apply. Pixel already set up (Olly).
 
 Drafted 2026-11-10. **Changed the same day (Olly):** ads are now ManyChat comment/DM ads for the Feeling Finder, replacing the 2026-11-02 plan of click ads to /training. Still fixed from 2026-11-02: Pixel + CAPI via GHL, CAC/LTV in the Hub, LTV at least 3x CAC.
 

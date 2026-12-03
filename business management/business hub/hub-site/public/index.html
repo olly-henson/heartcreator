@@ -11984,7 +11984,8 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var f = state.finance;
     if (!f.pct) f.pct = { invest:10, salary:30, expenses:25, tax:25 };
     if (f.cashPct === undefined) f.cashPct = Math.max(0, 100 - f.pct.invest - f.pct.salary - f.pct.expenses - f.pct.tax);
-    if (f.profitPct === undefined) f.profitPct = 5; // Olly 2026-11-28: Profit fixed at 5%, Salary takes the rest
+    if (f.profitPct === undefined) f.profitPct = 5; // Olly 2026-11-28: Profit fixed at 5%
+    if (f.salPct === undefined) f.salPct = 40; // Olly 2026-12-03: Salary fixed too; Cash flow keeps the rest
     if (f.salShare === undefined) f.salShare = (f.pct.salary + f.pct.invest) ? Math.round(f.pct.salary / (f.pct.salary + f.pct.invest) * 100) : 75;
     if (!f.rate) f.rate = 0.79;
     if (!f.splits) f.splits = [];
@@ -12018,10 +12019,11 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function fnIsAuto(){ return fnState().expAuto !== false; }
   function fnPct(){
     var f = fnState(); if (!fnIsAuto()) return f.pct;
-    var a = fnAuto(), tax = Number(f.pct.tax) || 0, cash = Number(f.cashPct) || 0, room = Math.max(0, 100 - tax - cash);
+    // Olly 2026-12-03: Salary is a fixed % too (salPct). Cash flow keeps whatever is left after the four pockets.
+    var a = fnAuto(), tax = Number(f.pct.tax) || 0, room = Math.max(0, 100 - tax);
     var exp = a.income > 0 ? Math.min(room, Math.ceil(a.cost / a.income * 100 - 1e-9)) : (Number(f.pct.expenses) || 0);
     exp = Math.min(room, Math.max(0, exp));
-    var rest = room - exp, prof = Math.min(rest, Math.max(0, Number(f.profitPct) || 0)), sal = rest - prof;
+    var rest = room - exp, prof = Math.min(rest, Math.max(0, Number(f.profitPct) || 0)), sal = Math.min(rest - prof, Math.max(0, Number(f.salPct) || 0));
     return { invest:prof, salary:sal, expenses:exp, tax:tax };
   }
   function fnPctSum(){ var p = fnPct(); return FN_BUCKETS.reduce(function(a, b){ return a + (Number(p[b.k]) || 0); }, 0); }
@@ -12156,7 +12158,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (!fnIsAuto()) return "";
     var a = fnAuto(), p = fnPct();
     if (!(a.income > 0)) return '<p class="hint" style="margin:-6px 0 14px">No paying members yet, so Expenses uses your fixed ' + p.expenses + '%.</p>';
-    return '<p class="hint" style="margin:-6px 0 14px">Expenses is ' + p.expenses + '% because your costs this month are ' + fnGBP(a.cost) + ' and about ' + fnGBP(a.income) + ' comes in a month from ' + a.members + (a.members === 1 ? " member" : " members") + ' (after fees). Profit stays at ' + p.invest + '% and Salary gets the rest.</p>';
+    return '<p class="hint" style="margin:-6px 0 14px">Expenses is ' + p.expenses + '% because your costs this month are ' + fnGBP(a.cost) + ' and about ' + fnGBP(a.income) + ' comes in a month from ' + a.members + (a.members === 1 ? " member" : " members") + ' (after fees). Profit ' + p.invest + '% and Salary ' + p.salary + '% are fixed, and Cash flow keeps the rest.</p>';
   }
   // ===== Targets tab (Olly, 2026-11-28): "when can we realistically get to $40,000 a month", month by month, with churn.
   // v2 same day: the whole chain, from content. Reels a month x views per Reel = views; views x opt-ins per 1,000 views
@@ -12743,9 +12745,9 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<div class="fnmode"><button type="button" class="fnmodebtn' + (auto ? " on" : "") + '" data-fnauto="1">Expenses % from my costs</button><button type="button" class="fnmodebtn' + (!auto ? " on" : "") + '" data-fnauto="0">Fixed percentages</button></div>';
     if (auto){
       sp += '<div class="fnform"><label>Tax %<input type="number" inputmode="decimal" min="0" max="100" step="1" data-fnpct="tax" value="' + (Number(f.pct.tax) || 0) + '"></label>' +
-        '<label>Cash flow %<input type="number" inputmode="decimal" min="0" max="100" step="1" data-fncfg="cashPct" value="' + (Number(f.cashPct) || 0) + '"></label>' +
+        '<label>Salary %<input type="number" inputmode="decimal" min="0" max="100" step="1" data-fncfg="salPct" value="' + (Number(f.salPct) || 0) + '"></label>' +
         '<label>Profit %<input type="number" inputmode="decimal" min="0" max="100" step="1" data-fncfg="profitPct" value="' + (Number(f.profitPct) || 0) + '"></label></div>' +
-        '<p id="fnPctMsg" class="hint">Right now: ' + FN_BUCKETS.map(function(b){ return b.name + " " + ep[b.k] + "%"; }).join(" · ") + " · Cash flow " + Math.max(0, 100 - sum) + "%. Salary gets whatever is left.</p>" + fnAutoLine();
+        '<p id="fnPctMsg" class="' + (100 - sum < 5 ? "fnwarn" : "hint") + '">Right now: ' + FN_BUCKETS.map(function(b){ return b.name + " " + ep[b.k] + "%"; }).join(" · ") + " · Cash flow " + Math.max(0, 100 - sum) + "%. Cash flow keeps whatever is left" + (100 - sum < 5 ? ". That's under 5%: your costs have gone up, so lower Salary or cut a cost." : ".") + "</p>" + fnAutoLine();
     } else {
       sp += '<div class="fnform">';
       FN_BUCKETS.forEach(function(b){ sp += '<label>' + b.name + ' %<input type="number" inputmode="decimal" min="0" max="100" step="1" data-fnpct="' + b.k + '" value="' + (Number(f.pct[b.k]) || 0) + '"></label>'; });
