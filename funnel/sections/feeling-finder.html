@@ -203,21 +203,20 @@
         <p class="ohc-gap" id="ohc_gap"></p>
       </div>
 
-      <div class="ohc-sec"><h3>Who you want to be with</h3>
+      <div class="ohc-sec" hidden><!-- removed from view (Olly, 2026-11-16); kept so the script still finds ohc_rwho --><h3>Who you want to be with</h3>
         <ul class="ohc-who" id="ohc_rwho"></ul>
       </div>
 
-      <div class="ohc-sec"><h3>Now the important part</h3>
-        <p><b style="color:var(--text)">Knowing your emotion isn't enough. You have to embody it.</b></p>
+      <div class="ohc-sec"><h3>How To Change This</h3>
         <p id="ohc_rembody"></p>
+        <p><b style="color:var(--text)">Knowing your emotion isn't enough. You have to embody it daily.</b></p>
       </div>
 
       <div class="ohc-formula"><div class="ohc-sec" style="margin:0">
-        <h3>This is called The Attraction Formula</h3>
-        <p class="ohc-mech">Getting clear on who you want and the emotion you'll feel with them is step 1. Embodying that emotion every single day is step 2.</p>
-        <p>If you'd like to put this into practice and get things moving, you can find out more about The Heart Attractor Program.</p>
+        <h3>Start Using <b>Emotional Resonance</b></h3>
+        <p>If you'd like to use <b>Emotional Resonance</b> to build the belief you need to meet your perfect partner and build a life together, apply for The Heart Attractor Program.</p>
         <p>♥️ It's how I met my wife.</p>
-        <a class="ohc-btn" id="ohc_apply" href="#" target="_blank" rel="noopener">Find Out More</a>
+        <a class="ohc-btn" id="ohc_apply" href="#" target="_blank" rel="noopener">Apply Now</a>
       </div></div>
       <button class="ohc-restart" type="button" id="ohc_again">Do it again</button>
     </section>
@@ -308,7 +307,12 @@
     $("ohc_rname").textContent = name ? name + ", your emotion is" : "Your emotion is";
     $("ohc_rfeel").textContent = top.join(" + ");
     
-    $("ohc_rembody").textContent = "Practise feeling and embodying " + list(top).toLowerCase() + " every day, until it becomes your normal. When this is how you feel, you stop waiting for someone to make you feel it, and you attract the person who matches it.";
+    // How To Change This (Olly's words, 2026-11-16); their feeling is escaped before innerHTML
+    var esc0 = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); };
+    $("ohc_rembody").innerHTML = "When you choose to embody the emotions of the relationship that you want to be in every day (for you, this is " + esc0(list(top).toLowerCase()) + ") you move out of intellectualization."
+      + "<br><br>You stop worrying, doubting and catastrophizing."
+      + "<br><br>You build the deep subconscious belief you need to meet someone special and build an amazing life together."
+      + "<br><br>This process is called <b>Emotional Resonance</b>.";
     // where they are (average of the feelings under their thoughts) vs where they want to be (their chosen feelings)
     var nowWord = picks.now[0] || "Worry";
     var nowAvg = nowLevel(nowWord);
@@ -326,9 +330,12 @@
     var pos = function(L){ return (SCALE.length - 1 - L) / (SCALE.length - 1) * 100 + "%"; };
     $("ohc_mnow").style.top = pos(Math.round(nowAvg)); $("ohc_mwant").style.top = pos(Math.round(wantAvg));
     var feel = list(top).toLowerCase();
-    $("ohc_gap").textContent = nowAvg < 10.5
-      ? "Right now you feel " + nowWord.toLowerCase() + ", below the line in the survival-based emotions. " + feel.charAt(0).toUpperCase() + feel.slice(1) + ", the emotion you'll feel with your life partner, sits above it. Closing that gap is what changes who you attract."
-      : "Right now you feel " + nowWord.toLowerCase() + ", already above the line. The emotion you'll feel with your life partner is " + feel + ". The key is making that your everyday state.";
+    // below the line: name the cost + intellectualization (Olly, 2026-11-16). innerHTML for the bold word, so their words are escaped first.
+    var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); };
+    $("ohc_gap").innerHTML = nowAvg < 10.5
+      ? "Right now you feel " + esc(nowWord.toLowerCase()) + ", below the line in the survival-based emotions.<br><br>This is reflecting the deep subconscious belief you have right now that meeting someone to build your life with is not possible.<br><br>This emotional state is what keeps you worrying, doubting and stressing about meeting someone and it's what keeps people single."
+        + "<br><br>It leads to what psychiatrists call <b>Intellectualization</b>, where you try to fix yourself and control the outcome, because right now love feels uncomfortable emotionally.<br><br>As you've probably noticed this way of being doesn't create any results in your world."
+      : esc("Right now you feel " + nowWord.toLowerCase() + ", already above the line. The emotion you'll feel with your life partner is " + feel + ". The key is making that your everyday state.");
     var ul = $("ohc_rwho"); ul.innerHTML = ""; picks.who.filter(function(x){ return x; }).forEach(function(w){ var li = document.createElement("li"); li.textContent = w; ul.appendChild(li); });
     $("ohc_apply").href = APPLY_URL;
     return top;
