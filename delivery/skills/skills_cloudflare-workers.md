@@ -103,6 +103,7 @@ Any `*-worker.js` file in `delivery/` deployed to Cloudflare Workers to handle a
 - **Never** say a new program is "the same as" an existing one without saying what differs (days, length); Olly reads it as the same schedule.
 - **Never** remove a page control (e.g. the date picker) as a side effect of a code fix that already solves the problem: offer it as a separate choice.
 - **Never** change a shared Worker for a one-off request (a single client link); give Olly the working link instead.
+- **Never** say a Cloudflare feature is free without checking the plan limits: KV allows 1,000 writes/day free vs 1M/month on Workers Paid ($5). Estimate writes (users x taps x days) before building anything that saves on every tap.
 - **Never** write files outside `AI OS/` (e.g. to the Desktop) for convenience — keep all output inside the project unless Olly asks otherwise.
 
 ## Process / Steps
@@ -201,4 +202,9 @@ All built with `encodeURIComponent` in named constants/helpers at the top of the
 **2026-10-21 — Post-session review (share-worker.js `type=intro` copy change)**
 - Process: added step 16 (copy-only edit to a live page Worker: curl before to confirm which Worker serves the page, put the code on Olly's clipboard, curl after deploy with a cache-buster). Why: Olly asked for "the link to the code" meaning something to paste, and asked "is it the share worker?" which the before-curl answered with evidence.
 - Examples: added the current live `type=intro` unlock-page copy (offer renamed from "The Attraction Formula Meditation" to "The Attraction Formula").
+- Removed: nothing; no earlier rule was overridden.
+
+**2026-12-04 — Post-session review (Daily Practice app, Cloudflare Pages + KV)**
+- Scope note: Pages projects with Pages Functions + KV (e.g. `daily-practice-app`) are deployed by me with `wrangler pages deploy`, unlike the dashboard paste-in flow for Workers above; their rules live in `skills_daily-practice-app.md`.
+- Never: added the KV free-vs-paid write limit check. Why: Olly asked whether $5/month covers ~100 members; the free plan's 1,000 writes/day would not.
 - Removed: nothing; no earlier rule was overridden.
