@@ -35,6 +35,7 @@ Standalone HTML pages used two ways: (1) Olly records Loom videos while scrollin
 | `how-to-use-emotional-resonance.html` | Text slides, purple (copy of training 1's format) | **2026-10-23, free lead-magnet video training "How To Attract A Genuine And Committed Long-Term Relationship Using Emotional Resonance"** (title changed late 2026-10-23; the filename kept the old wording). Ending reworked: the how-to steps were removed, Sunday "picture this" moment, See Love Through This Lens, Inside The Heart Attractor Program, The Attraction Formula (Find It / Embody It), Small Shifts Every Day, final slide "find out more in the description" (no button). Photo frames scale with `vh`; images in `how to use emotional resonance images/` keep Olly's own file names. for The Heart Attractor Program, recorded for YouTube. 21 slides: the problem (from training 1, plus "they're not flawless" and "They Just Felt A Connection"), What Is Emotional Resonance, the science line, Wife photo, Find Your Resonance 1-3 (Sunday, 11 emotion tags, Peace picked), How To Use It (Slow Down / Focus / Feel), Bring It Back All Day, What To Expect, Doubt Is Normal, The Hard Part, Book A Free Call (CTA link `#ctaLink` still `#`). Reuses `how to attract a committed relationship images/`. Long title uses `data-lines` (hand-set pyramid lines, font shrunk to fit) inside `buildTitlePyramid()`. Preview Q4A6r8xPK7sGso3pfZ2UWS (base64 copy, images shrunk to 720-768px) |
 | `how-to-control-your-mental-attention.html` | **Teaching Slides for Google Vids** (square webcam top right, full-width board) | **2026-11-10, first member training in the new layout.** Exercise 1 (slides 2-8): stick-figure SVG steps, spot → whole wall → left → right → ceiling → space around you → eyes closed; then why attention matters, Intellectualization vs Emotional Resonance, Notice / Name / Bring It Back, Saturday-night walkthrough, practice. Still being edited slide by slide. Preview GLBY4zyN4gCBNrBJTDz8tj. `training-slides-template.html` = the earlier VSL-style template (superseded for teaching) |
 | `the-mirror-of-reality.html` | Teaching Slides for Google Vids, concept deck (no exercise), built by `build_reality_mirror.py` | **2026-11-29, member training "Why Your Person Hasn't Shown Up Yet".** The mirror principle from Reality Transurfing (Vadim Zeland): reality reflects the image you present, with a delay. 15 slides: cover, the book, mirror drawing, old reflection, old loop (red) vs new loop (green), 3 line graphs (the delay / give up just before / ups and downs), attention spans, your image = Emotional Resonance, the two mistakes, resistance, confirm don't observe, It's That Simple. Slideshow GBJEsetyBJcmVjjJ86yEfG |
+| `deep-subconscious-release.html` | Teaching Slides for Google Vids, body-release exercise deck, built by `build_deep_subconscious_release.py` | **2026-12-03, member training "Deep Subconscious Release (DSR)"** (approved, recorded 2026-12-04). 20 slides: 1-10 the idea (body = subconscious, absorbed over a lifetime, feel/store/believe/repeat, the car moment, body map, emotional memory, think-it-away loop, mind vs body, what DSR does), 11-19 Olly's exercise (cue, notice where, stay with the tension, don't fix it, full attention, release graph, what it feels like, what the breath means, summary), 20 use it throughout your day. Slideshow NNtVtYFqipqjXbmSMMoECU |
 
 When asked for "another training like the others," these are the pattern to copy — don't design from a blank page.
 
@@ -673,6 +674,33 @@ Replaced "How To Hold The Feeling Until Reality Catches Up". Olly: "isn't exactl
 - Never cut slides in the same pass as copy edits unless Olly has confirmed the cut.
 - Never keep the source video's creator, his story or his business examples in a member training.
 
+### Body-release exercise trainings built by a script: Deep Subconscious Release (2026-12-03)
+`training/build_deep_subconscious_release.py` builds `deep-subconscious-release.html` (20 slides) with the mirror deck's helpers. `person()` now also takes `face='closed'` (eyes shut, calm mouth), knots (red dots on `ZONES`: forehead, throat, chest, plexus, gut) and `glow`. Use it as the pattern for any exercise that works through a feeling in the body.
+
+**Process**
+1. **Idea first, then the exercise.** Olly explains the idea in his first message. Build those slides from his own examples (the car moment, the body areas), then the exercise. Slides 1-6 were approved on the first pass.
+2. **If he hasn't given the steps yet, don't guess quietly.** Build the how-to slides as placeholders, mark them DRAFT in the build-script comments and in the reply, and ask for his real steps. Why: Olly gave the real exercise next, and it replaced every guessed step (my "breathe into that spot" was the opposite of his method).
+3. **When his steps arrive, rebuild everything after the approved slides around them.** Don't patch the guessed slides. Order that worked: the cue (when to do it) → Step 1 where → Step 2 the action → what NOT to do (red/green compare) → the conditions (full attention, drawn as a scene) → how you know it's working (SVG graph) → what it feels like → what it means → summary.
+4. **The step where the person does the thing is a drawing of them doing it, not a text statement.** Stay With The Tension = a stick figure with eyes closed, a violet glow, pulsing rings and four focus brackets around the red knot on the chest, plus three short lines beside it. Why: Olly asked for it ("show them that person placing their attention… a focus around it with their eyes closed… I think that will help") and approved it ("that looks really good").
+5. **End with daily use when Olly asks for it.** Here the last slide after the summary is "Use This Throughout Your Day" (his words: whenever an old emotional state or old part of you comes up, release it and let it go).
+6. Screenshot every SVG slide before publishing (see the `?all` gotcha), then crop to the slides you changed.
+
+**Rules (with why)**
+- **Use Olly's exact verbs for the exercise and keep every other slide consistent with them.** DSR is "stay with the tension". The mind-vs-body slide first said "Feel It And Let It Go" and was changed to "Feel It And Stay With It", because he said "you don't try and … let it go or get angry at it".
+- **No effort added to a release:** no breathing technique, no "let it go", no pushing it out, unless Olly says so. The release happens on its own and shows as the parasympathetic breath (one or two breaths in, then a release out).
+- **How long a release takes is OK to say in Olly's own words** ("sometimes a couple of seconds, sometimes a few minutes, it's different every time"). The no-timeframes rule is about holding a state or waiting for results, not about one release.
+- **Keep the body areas to his list:** forehead, throat, centre of the chest, solar plexus, gut, and "sometimes somewhere else too".
+
+**Example (approved slide 13, 2026-12-03)**
+> Eyebrow: Step 2 / Title: Stay With **The Tension** / Sub: Bring your attention to that spot and feel the tension.
+> Board: eyes-closed stick figure, focus rings + brackets on the chest knot, dashed line to: "Eyes closed." / **"Attention on the tension."** / "Just stay with it."
+Replaced a text-only statement ("Then just stay with it.").
+
+**Never**
+- Never invent the steps of one of Olly's exercises and present them as finished.
+- Never show the main action step as text only when it can be drawn as the stick figure doing it.
+- Never add breathing or "letting go" instructions to DSR.
+
 ## Variant: Stick-Figure Explainer Deck (no webcam) — "the master explanation", 2026-11-12
 
 **Use this to explain what we do** (the argument as a story). Approved file: `training/meet-your-person-simple.html`, built by `tools/build_simple_explainer.py` (which reuses all drawing helpers from `tools/build_argument_explainer.py`). Edit the builder, re-run, then publish the HTML (slideshow artifact SN4cagEnMgnHisy1yNrEyu) and `python tools/training_preview.py <html> <out>` (desktop+phone preview 7Y6ghuPPZHWDzLsRK2QjJR). Olly: "this will be like the template now of explaining everything that we do".
@@ -847,6 +875,7 @@ Square step images are 1024x1024 and show at 300px. Tall slide images (the emoti
 - **Republishing a slideshow to an artifact made in an earlier conversation is refused until it has been read.** A refused publish counts as the read. Diff the live version against yours, then resend the same file (2026-11-23: two resends were needed).
 - **"Text is cut off" may be browser zoom.** The 2026-10-05 report turned out to be Olly zoomed in. Ask whether the page is zoomed (Ctrl+0 resets it) before changing layout for a clipping report.
 
+- **2026-12-03: `shot.js PAGE?all` fails on a local file** (path.resolve turns the query into part of the path). Make a copy with `<script>window.VSL_Q="?all"</script>` after `<head>` in the scratchpad and shoot that with `FULL=1`, then crop the tall PNG to the slides you need.
 ---
 
 - **2026-11-29: a rejected Bash call still ran.** Olly rejected a python edit that cut 5 slides from the builder, but the file had already been rewritten (the rebuild showed 10 slides). After any rejected or interrupted edit, check the file (rebuild and count slides) before carrying on, and put back anything it removed.
@@ -1015,3 +1044,8 @@ lessons he makes himself (overrides "1-4"). Two gotchas: Python % with CSS, arti
 - New subsection "Concept trainings built by a script" under Teaching Slides: process (principle not the video's business story, outside term = Emotional Resonance in one statement, SVG graphs with direct labels, copy-hook cover, apply only confirmed edits), rules (no timeframes, manifestation wording only when Olly says so, two problems both red), approved cover example, Never list.
 - Added the training to the Existing Trainings table and a gotcha (a rejected edit had still run).
 - Overridden in this session (not left as rules): the descriptive "How To Hold The Feeling…" cover title, the 4-point "What You Show The Mirror" list, and the request to cut slides (Olly kept all 15).
+
+### 2026-12-04: Skill review of "Deep Subconscious Release (DSR)" (deep-subconscious-release.html)
+- New subsection "Body-release exercise trainings built by a script": process (idea first from Olly's examples, guessed steps marked DRAFT and replaced, rebuild after the approved slides in the cue → where → action → don't → conditions → how you know → feels like → means → summary order, the action step drawn as the figure doing it, daily-use closing slide), rules (Olly's exact verbs everywhere, no effort added to a release, release duration in his words is OK, his body-area list), approved slide 13 example, Never list.
+- Added the training to the Existing Trainings table and a gotcha (`?all` with shot.js on a local file).
+- Overridden in this session (not left as rules): my guessed how-to steps and "what you might notice" chips, "Feel It And Let It Go", the text-only Stay With The Tension slide.
