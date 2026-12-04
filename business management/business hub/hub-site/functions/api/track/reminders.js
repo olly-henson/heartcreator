@@ -11,6 +11,7 @@
 // Anyone calling this can only make Olly's own due reminders arrive once each; it returns counts only.
 
 import { pushAll } from "../../../lib/webpush.js";
+import { membersWithEngagement } from "../../../lib/members.js";
 
 const OLLY_CONTACT = "zhqYccezHlN50cCBBezk";   // Olly's own GHL contact (an id, not personal data)
 const HUB = "https://hub.ollyhenson.com";
@@ -25,7 +26,7 @@ async function emailOlly(env, r, link) {
   const when = new Date(r.at).toLocaleString("en-GB", { timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1d1527">' +
     "<p><b>" + esc(r.name || "Reminder") + "</b></p><p>" + esc(r.text) + '</p><p style="color:#6b5f7d;font-size:14px">Set for ' + esc(when) + "</p>" +
-    '<p><a href="' + link + '" style="display:inline-block;background:#6b21a8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">' + (link.indexOf("#targets") > -1 ? "Open Targets in the Hub" : r.cid ? "Open their card in the Hub" : "Open Sales in the Hub") + '</a></p></div>';
+    '<p><a href="' + link + '" style="display:inline-block;background:#6b21a8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">' + (link.indexOf("#targets") > -1 ? "Open Targets in the Hub" : link.indexOf("#finance") > -1 ? "Open Finance in the Hub" : r.cid ? "Open their card in the Hub" : "Open Sales in the Hub") + '</a></p></div>';
   const res = await fetch("https://services.leadconnectorhq.com/conversations/messages", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.GHL_WRITE_TOKEN, Version: "2021-07-28", Accept: "application/json", "Content-Type": "application/json" },
@@ -54,8 +55,8 @@ async function run(env) {
   let devices = 0, emailed = 0;
   const emailErrors = [];
   for (const r of due) {
-    const tab = r.tab === "delivery" ? "delivery" : r.tab === "targets" ? "targets" : "looms";   // targets = ad budget levels (2026-11-28)
-    const hash = "#" + tab + (r.cid && tab !== "targets" ? "=" + String(r.cid).replace(/[^A-Za-z0-9_-]/g, "") : "");
+    const tab = r.tab === "delivery" ? "delivery" : r.tab === "targets" ? "targets" : r.tab === "finance" ? "finance" : "looms";   // targets = ad budget levels (2026-11-28)
+    const hash = "#" + tab + (r.cid && tab !== "targets" && tab !== "finance" ? "=" + String(r.cid).replace(/[^A-Za-z0-9_-]/g, "") : "");
     const res = await pushAll(env, { title: "🔔 " + (r.name ? r.name : "Reminder"), body: String(r.text || "Reminder").slice(0, 180), url: "/" + hash, tag: "rm-" + r.id });
     devices = res.devices || devices;
     let err = "";
@@ -66,7 +67,35 @@ async function run(env) {
   let pruned = false;
   Object.keys(sent).forEach((k) => { if (sent[k] < now - 5 * WEEK) { delete sent[k]; pruned = true; } });
   if (due.length || pruned) await env.HUB_KV.put("remind:sent", JSON.stringify(sent));
-  return json({ ok: true, sent: due.length, devices, emailed, emailErrors });
+  // Quiet members (Olly 2026-12-04): once a day from 09:00 Cape Town, a push for each member who has done nothing
+  // in the Daily Practice app for QUIET_DAYS (or never practised since joining). One alert per quiet spell:
+  // quiet:sent remembers each member's last active day at the time of the alert. 2 KV writes a day.
+  let quiet = 0;
+  try { quiet = await quietCheck(env, now); } catch (e) {}
+  return json({ ok: true, sent: due.length, devices, emailed, emailErrors, quiet });
+}
+
+async function quietCheck(env, now) {
+  if (!env.DP_KV || !env.GHL_TOKEN) return 0;
+  const cape = new Date(now + 2 * 3600e3), ymd = cape.toISOString().slice(0, 10);
+  if (cape.getUTCHours() < 9 || (await env.HUB_KV.get("quiet:day")) === ymd) return 0;
+  await env.HUB_KV.put("quiet:day", ymd);
+  const { members } = await membersWithEngagement(env);
+  const was = (await env.HUB_KV.get("quiet:sent", "json")) || {}, next = {};
+  let n = 0;
+  for (const m of members) {
+    if (!m.isQuiet) continue;
+    const mark = m.last || "never";
+    next[m.id] = mark;
+    if (was[m.id] === mark) continue;
+    const body = !m.signedIn ? m.first + " hasn't opened the Daily Practice app yet (joined " + m.quiet + " days ago)"
+      : !m.last ? m.first + " signed in to the app but hasn't practised yet"
+      : m.first + " hasn't practised for " + m.quiet + " days";
+    await pushAll(env, { title: "💤 Quiet member", body, url: "/#delivery=" + m.id, tag: "quiet-" + m.id });
+    n++;
+  }
+  await env.HUB_KV.put("quiet:sent", JSON.stringify(next));
+  return n;
 }
 
 export async function onRequestGet({ env }) { return run(env); }

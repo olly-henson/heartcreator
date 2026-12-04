@@ -175,6 +175,29 @@
   .rmbanner.soon{ border-color:var(--border-soft); background:var(--surface); }
   .rmbanner.soon summary{ cursor:pointer; font-size:13px; }
   .dvbtns{ display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  /* Daily Practice engagement + leaving (2026-12-04) */
+  .lmtag.eng-ok{ background:rgba(74,222,128,.18); color:#4ade80; }
+  .lmtag.eng-mid{ background:rgba(251,191,36,.18); color:#fbbf24; }
+  .lmtag.eng-quiet{ background:rgba(248,113,113,.18); color:#f87171; }
+  .lmtag.eng-none{ background:rgba(148,163,184,.18); color:#cbd5e1; }
+  .dveng{ border:1px solid var(--border-soft); border-radius:10px; padding:10px 12px; margin-top:7px; background:var(--surface); }
+  .dveng .dvengtiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
+  .dveng .dvengtiles div{ border:1px solid var(--border-soft); border-radius:8px; padding:6px 8px; }
+  .dveng .dvengtiles b{ display:block; font-size:18px; }
+  .dveng .dvengtiles span{ font-size:11.5px; opacity:.8; }
+  .dvdots{ display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:3px; margin-top:10px; }
+  .dvdots i{ display:flex; flex-direction:column; align-items:center; gap:3px; font-style:normal; font-size:10px; opacity:.85; }
+  .dvdots i b{ width:14px; height:14px; border-radius:50%; border:1.5px solid rgba(148,163,184,.5); display:block; }
+  .dvdots i b.med{ background:#4ade80; border-color:#4ade80; }
+  .dvdots i b.some{ background:#c084fc; border-color:#c084fc; width:10px; height:10px; margin:2px; }
+  .dveng input[type=email]{ width:100%; box-sizing:border-box; font-size:16px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-soft); background:transparent; color:inherit; margin-top:6px; }
+  .qtbanner{ border-color:rgba(251,191,36,.55); background:rgba(251,191,36,.08); }
+  .qtbanner h5{ color:#fbbf24; }
+  .dvleave .lmsheet{ max-width:460px; }
+  .dvleave ul{ margin:8px 0 12px; padding-left:20px; font-size:14px; line-height:1.55; }
+  .dvleave input{ width:100%; box-sizing:border-box; font-size:16px; padding:9px 11px; border-radius:8px; border:1px solid var(--border-soft); background:transparent; color:inherit; }
+  .dvleave .dvgo{ background:#f87171; border-color:#f87171; color:#fff; font-weight:700; }
+  .dvleave .dvgo:disabled{ opacity:.4; cursor:not-allowed; }
   .dvfield{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:7px; font-size:13px; }
   .dvkpis{ grid-template-columns:repeat(4, minmax(0,1fr)); }
   @media (max-width:520px){ .lmkpis.dvkpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
@@ -2743,6 +2766,7 @@ https://www.instagram.com/attractwitholly
       <span class="hint" id="ovGhlStatus">A summary of the other tabs. Pull from GHL updates page views, leads, applicants and the email list; everything else comes from what you log in the other tabs.</span>
     </div>
 
+    <div id="ovQuiet"></div>
     <div id="ovBody"></div>
 
   </div>
@@ -6476,6 +6500,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (!lmLoading) lmLoad();
   }
   function loomsFromHash(){
+    if (/^#finance$/.test(location.hash || "")){ try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} goTab("finance"); return; }
     var dm = /^#delivery(?:=([A-Za-z0-9_-]+))?$/.exec(location.hash || "");
     if (dm){ try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} dvOpen = dm[1] || null; goTab("delivery"); renderDeliveryBoard("tab"); return; }
     var m = /^#looms(?:=([A-Za-z0-9_-]+))?$/.exec(location.hash || "");
@@ -7099,7 +7124,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   }
   function rmRow(r, withName){
     return '<div class="rmrow' + (rmDue(r) ? " due" : "") + '"><span class="rmwhen">' + lmEsc(rmWhen(r.at)) + '</span><span class="rmtxt">' + (withName ? "<b>" + lmEsc(r.name || "") + "</b> · " : "") + lmEsc(r.text) + "</span>" +
-      (withName ? '<button type="button" data-rm="open" data-rid="' + r.id + '">Open card</button>' : "") + '<button type="button" data-rm="done" data-rid="' + r.id + '">✓ Done</button>' +
+      (withName ? '<button type="button" data-rm="open" data-rid="' + r.id + '">' + (r.tab === "finance" ? "Open Finance" : r.tab === "targets" ? "Open Targets" : "Open card") + '</button>' : "") + '<button type="button" data-rm="done" data-rid="' + r.id + '">✓ Done</button>' +
       (withName ? "" : '<button type="button" data-rm="del" data-rid="' + r.id + '" aria-label="Delete reminder">✕</button>') + "</div>";
   }
   function rmIso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -7129,7 +7154,12 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     return (due.length ? '<div class="rmbanner"><h5>🔔 Reminders due (' + due.length + ")</h5>" + due.map(function(r){ return rmRow(r, true); }).join("") + "</div>" : "") +
       (soon.length ? '<details class="rmbanner soon"><summary><b>🔔 Coming up</b> (' + soon.length + " in the next 2 weeks)</summary>" + soon.map(function(r){ return rmRow(r, true); }).join("") + "</details>" : "");
   }
-  function rmRefresh(){ renderLooms(); renderDeliveryBoard("force"); }
+  // Finance reminders (Olly 2026-12-04: money borrowed from Cash flow, pay it back from the next payout) show at the top of Finance too.
+  function rmFinBanner(){
+    var open = rmAll().filter(function(r){ return !r.done && r.tab === "finance"; }).sort(function(p, q){ return p.at < q.at ? -1 : 1; });
+    return open.length ? '<div class="rmbanner"><h5>🔔 ' + (open.some(rmDue) ? "Reminders due" : "Coming up") + "</h5>" + open.map(function(r){ return rmRow(r, false); }).join("") + "</div>" : "";
+  }
+  function rmRefresh(){ renderLooms(); renderDeliveryBoard("force"); var tf = document.getElementById("tab-finance"); if (tf && !tf.hidden) renderFinance(); }
   document.addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("[data-rm]") : null; if (!b) return;
     var k = b.dataset.rm, box = b.closest(".rmbox");
@@ -7146,6 +7176,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (k === "del"){ if (!window.confirm("Delete this reminder?")) return; state.reminders = rmAll().filter(function(x){ return x !== r; }); markDirty(); saveNow(); rmRefresh(); return; }
     if (k === "open"){
       if (r.tab === "targets"){ goTab("targets"); }
+      else if (r.tab === "finance"){ goTab("finance"); }
       else if (r.tab === "delivery"){ dvOpen = r.cid; goTab("delivery"); renderDeliveryBoard("force"); }
       else { lmOpen = r.cid; lmSel = r.cid; lmView = "info"; goTab("looms"); renderLooms(); }
     }
@@ -7198,7 +7229,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function dvCardHtml(a){
     var s = lmStore(a.id), place = [a.city, lmCountry(a.country)].filter(Boolean).join(", ");
     var tags = '<span class="lmtag" style="margin:0;background:rgba(74,222,128,.18);color:#4ade80">' + (s.product === "annual" ? "Annual $2,500" : "Monthly $250") + "</span>" +
-      (s.churned ? '<span class="lmtag" style="margin:0;background:rgba(248,113,113,.18);color:#f87171">Churned ' + lmEsc(dvDate(s.churned)) + "</span>" : "") + rmTag(a.id);
+      (s.churned ? '<span class="lmtag" style="margin:0;background:rgba(248,113,113,.18);color:#f87171">Churned ' + lmEsc(dvDate(s.churned)) + "</span>" + dvSkoolTag(s) : dvEngTag(a.id)) + rmTag(a.id);
     return '<button type="button" class="lmbc2 dvc" draggable="true" data-id="' + a.id + '"><b>' + lmEsc(lmName(a)) + '</b><span class="sub">' + lmEsc([s.joinedAt ? "Joined " + dvDate(s.joinedAt) : "Joined (date not set)", place].filter(Boolean).join(" · ")) + "</span>" +
       '<span class="lmbcrow">' + tags + "</span>" + (s.note ? '<span class="lmbcnote">' + lmEsc(String(s.note).slice(0, 90)) + "</span>" : "") + "</button>";
   }
@@ -7208,12 +7239,126 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function dvLgGone(x){ return !!(x.churned && x.churned <= todayISO()); }
   function dvLgCardHtml(x){
     var tags = '<span class="lmtag" style="margin:0;background:rgba(74,222,128,.18);color:#4ade80">Older price $' + lmEsc(x.price) + "/month</span>" +
-      (x.churned ? '<span class="lmtag" style="margin:0;background:rgba(248,113,113,.18);color:#f87171">Churned ' + lmEsc(dvDate(x.churned)) + "</span>" : "");
+      (x.churned ? '<span class="lmtag" style="margin:0;background:rgba(248,113,113,.18);color:#f87171">Churned ' + lmEsc(dvDate(x.churned)) + "</span>" + dvSkoolTag(x) : dvEngTag(x.id));
     return '<button type="button" class="lmbc2 dvc" draggable="true" data-id="lg:' + lmEsc(x.id) + '"><b>' + lmEsc(x.name) + '</b><span class="sub">Via Skool' + (x.renew ? " · next renewal " + lmEsc(dvDate(x.renew)) : "") + "</span>" +
       '<span class="lmbcrow">' + tags + "</span>" + (x.note ? '<span class="lmbcnote">' + lmEsc(String(x.note).slice(0, 90)) + "</span>" : "") + "</button>";
   }
   function dvLgSetChurn(x, on){ if (on){ if (!x.churned) x.churned = todayISO(); } else delete x.churned; markDirty(); renderDeliveryBoard("force"); try { renderFinance(); } catch(e){} }
-  function dvSetChurn(id, on){ if (/^lg:/.test(id)){ var x = dvLg(id); if (x) dvLgSetChurn(x, on); return; } var s = lmStore(id); if (on){ if (!s.churned) s.churned = todayISO(); } else delete s.churned; dvJoinStamp(s); markDirty(); renderDeliveryBoard("force"); }
+  function dvSetChurnLocal(id, on){ if (/^lg:/.test(id)){ var x = dvLg(id); if (x) dvLgSetChurn(x, on); return; } var s = lmStore(id); if (on){ if (!s.churned) s.churned = todayISO(); } else delete s.churned; dvJoinStamp(s); markDirty(); renderDeliveryBoard("force"); }
+  // Leaving (Olly 2026-12-04): marking Churned (button or drag) asks him to type "confirm", then /api/member-leave
+  // takes the joined tag off in GHL, adds "cancelled heart attractor program" + "old clients" and closes the app.
+  // Unmarking asks once and reverses it. Nothing changes on the card if GHL says no.
+  function dvSetChurn(id, on){
+    var lg = /^lg:/.test(id), x = lg ? dvLg(id) : null, s = lg ? x : lmStore(id);
+    if (!s || !!s.churned === !!on) return;
+    var a = lg ? null : lmById(id), name = lg ? x.name : (a ? lmName(a) : "This member");
+    dvLeaveModal(id, String(id).replace(/^lg:/, ""), name, !on);
+  }
+  function dvLeaveModal(id, cid, name, undo){
+    var old = document.getElementById("dvLeave"); if (old) old.remove();
+    var w = document.createElement("div"); w.className = "lmmodal dvleave"; w.id = "dvLeave"; w.style.zIndex = "1100";
+    var first = lmEsc(String(name).split(" ")[0]);
+    w.innerHTML = '<div class="lmsheet" role="dialog" aria-label="' + (undo ? "Bring back" : "Mark as left") + '"><div class="lmsheethead"><div class="lmwho"><b>' + (undo ? "Bring " + first + " back?" : lmEsc(name) + " is leaving?") + '</b></div><button type="button" class="lmx" aria-label="Close">✕</button></div><div class="lmsheetbody">' +
+      (undo ? '<ul><li>Their Daily Practice app opens again</li><li>In GHL: <b>joined heart attractor program</b> goes back on, <b>cancelled heart attractor program</b> and <b>old clients</b> come off</li><li>Their card moves back to Current members</li></ul>'
+            : '<ul><li>Their Daily Practice app closes straight away</li><li>In GHL: <b>joined heart attractor program</b> comes off, <b>cancelled heart attractor program</b> and <b>old clients</b> go on</li><li>Their card moves to Churned</li><li>You still remove them from Skool yourself</li></ul>') +
+      '<label class="hint" for="dvLeaveIn" style="display:block;margin-bottom:6px">Type <b>confirm</b> to go ahead</label><input id="dvLeaveIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="confirm">' +
+      '<p class="hint" id="dvLeaveErr" style="color:#f87171;min-height:1em;margin:8px 0 0"></p><div class="dvbtns" style="margin-top:10px"><button type="button" class="dvgo" disabled>' + (undo ? "Bring them back" : "Mark as left") + '</button><button type="button" class="dvno">Cancel</button></div></div></div>';
+    document.body.appendChild(w);
+    var inp = w.querySelector("#dvLeaveIn"), go = w.querySelector(".dvgo"), err = w.querySelector("#dvLeaveErr");
+    function close(){ w.remove(); }
+    w.addEventListener("click", function(e){ if (e.target === w) close(); });
+    w.querySelector(".lmx").addEventListener("click", close); w.querySelector(".dvno").addEventListener("click", close);
+    inp.addEventListener("input", function(){ go.disabled = inp.value.trim().toLowerCase() !== "confirm"; });
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter" && !go.disabled) go.click(); if (e.key === "Escape") close(); });
+    go.addEventListener("click", function(){
+      if (inp.value.trim().toLowerCase() !== "confirm") return;
+      go.disabled = true; go.textContent = "Working…"; err.textContent = "";
+      fetch("/api/member-leave", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: cid, undo: undo, date: todayISO() }) })
+        .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "HTTP " + r.status }; }); })
+        .then(function(j){
+          if (!j.ok){ go.disabled = false; go.textContent = undo ? "Bring them back" : "Mark as left"; err.textContent = "GHL didn't take it, nothing changed: " + (j.error || "unknown error"); return; }
+          close(); dvSetChurnLocal(id, !undo); dvEngLoad(true);
+        })
+        .catch(function(){ go.disabled = false; go.textContent = undo ? "Bring them back" : "Mark as left"; err.textContent = "Couldn't reach the Hub. Check your signal and try again."; });
+    });
+    setTimeout(function(){ inp.focus(); }, 30);
+  }
+
+  // ── Daily Practice engagement (2026-12-04): /api/engagement, keyed by GHL contact id ──
+  var dvEng = null, dvEngAt = 0, dvEngBusy = false, dvEngErr = "";
+  function dvEngLoad(force){
+    if (dvEngBusy || (!force && dvEng && Date.now() - dvEngAt < 120000)) return;
+    dvEngBusy = true;
+    fetch("/api/engagement" + (force ? "?fresh=1" : ""), { credentials: "same-origin" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        dvEngBusy = false;
+        if (!j || !j.ok){ dvEngErr = (j && j.error) || "couldn't load"; return; }
+        dvEng = {}; (j.members || []).forEach(function(m){ dvEng[m.id] = m; }); dvEngAt = Date.now(); dvEngErr = "";
+        if (dvVisible()) renderDeliveryBoard("force");
+        qtRender();
+      })
+      .catch(function(){ dvEngBusy = false; });
+  }
+  function dvEngWord(m){
+    if (!m.signedIn) return "Not in the app yet";
+    if (!m.last) return "Signed in, no practice yet";
+    return m.quiet === 0 ? "Practised today" : m.quiet === 1 ? "Practised yesterday" : "Last practised " + m.quiet + " days ago";
+  }
+  function dvEngTag(id){
+    var m = dvEng && dvEng[id]; if (!m) return "";
+    var cls = m.isQuiet ? "eng-quiet" : !m.signedIn || !m.last ? "eng-none" : m.quiet <= 1 ? "eng-ok" : "eng-mid";
+    var t = m.isQuiet ? "💤 Quiet " + m.quiet + " days" : m.signedIn && m.last && m.quiet <= 1 ? "✅ Engaged" : dvEngWord(m);
+    return '<span class="lmtag ' + cls + '" style="margin:0">' + lmEsc(t) + "</span>";
+  }
+  function dvSkoolTag(s){ return s.skoolOut ? "" : '<span class="lmtag eng-mid" style="margin:0">Remove from Skool</span>'; }
+  function dvEngBox(id, s, churned){
+    var h = '<small class="lmdh">Daily Practice app</small><div class="dveng">';
+    if (churned){
+      h += '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-dveng="skool"' + (s.skoolOut ? " checked" : "") + "> Removed from Skool</label>" +
+        '<span class="hint" style="display:block;margin-top:6px">Left: app closed, joined tag off, on the old clients list in GHL.</span></div>';
+      return h;
+    }
+    var m = dvEng && dvEng[id];
+    if (!dvEng) h += '<span class="hint">' + (dvEngErr ? "Couldn't load app stats: " + lmEsc(dvEngErr) : "Loading app stats…") + "</span>";
+    else if (!m) h += '<span class="hint">No app data for them. Only contacts tagged <b>joined heart attractor program</b> in GHL show here.</span>';
+    else {
+      h += "<b>" + lmEsc(dvEngWord(m)) + "</b>" + (m.isQuiet ? ' <span class="lmtag eng-quiet">💤 ' + m.quiet + " days quiet</span>" : "") +
+        '<div class="dvengtiles"><div><b>' + m.week.med + "</b><span>days meditated this week</span></div><div><b>" + m.week.sym + "</b><span>symbol this week</span></div><div><b>" + m.week.dsr + "</b><span>released this week</span></div></div>" +
+        '<div style="margin-top:8px;font-size:13px">Days practised in total: <b>' + m.total + "</b></div>" +
+        '<div class="dvdots" aria-label="Last 14 days">' + m.d14.map(function(d){ var w = new Date(d.d + "T12:00:00"); return '<i title="' + lmEsc(dvDate(d.d)) + (d.med ? " · meditated" : "") + (d.n ? " · " + d.n + " symbol/releases" : "") + '"><b class="' + (d.med ? "med" : d.n ? "some" : "") + '"></b>' + "MTWTFSS".charAt((w.getDay() + 6) % 7) + "</i>"; }).join("") + "</div>" +
+        '<span class="hint" style="display:block;margin-top:6px">Last 14 days: green = meditated, purple = symbol or DSR only.</span>';
+    }
+    h += '<label class="hint" style="display:block;margin-top:10px">Signs in to the app with a different email? Type it here</label><input type="email" data-dveng="appEmail" placeholder="' + lmEsc((m && m.email) || "their app email") + '" value="' + lmEsc(s.appEmail || "") + '">';
+    return h + "</div>";
+  }
+  function dvEngWire(root, s){
+    root.querySelectorAll("[data-dveng]").forEach(function(el){
+      if (el.dataset.dveng === "skool") el.addEventListener("change", function(){ s.skoolOut = el.checked; markDirty(); renderDeliveryBoard("force"); });
+      if (el.dataset.dveng === "appEmail") el.addEventListener("change", function(){ s.appEmail = el.value.trim().toLowerCase(); markDirty(); try { saveNow(); } catch(e){} setTimeout(function(){ dvEngLoad(true); }, 4000); });
+    });
+  }
+  // Quiet members banner (Delivery + Overview): ✓ Seen hides it until they practise and go quiet again
+  function qtMark(m){ return m.last || "never"; }
+  function qtList(){
+    if (!dvEng) return [];
+    var seen = state.quietSeen || {};
+    return Object.keys(dvEng).map(function(k){ return dvEng[k]; }).filter(function(m){ var lg = dvLg(m.id), st = (state.looms || {})[m.id]; return m.isQuiet && seen[m.id] !== qtMark(m) && !(st && (st.churned || st.archived)) && !(lg && lg.churned); }).sort(function(p, q){ return q.quiet - p.quiet; });
+  }
+  function qtHtml(){
+    var L = qtList(); if (!L.length) return "";
+    return '<div class="rmbanner qtbanner"><h5>💤 Quiet members (' + L.length + ")</h5>" + L.map(function(m){
+      var t = !m.signedIn ? "hasn't opened the Daily Practice app yet" : !m.last ? "signed in but hasn't practised yet" : "hasn't practised for " + m.quiet + " days";
+      return '<div class="rmrow due" style="border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.08)"><span class="rmtxt"><b>' + lmEsc(m.name) + "</b> " + t + '</span><button type="button" data-qt="open" data-qid="' + lmEsc(m.id) + '">Open card</button><button type="button" data-qt="seen" data-qid="' + lmEsc(m.id) + '">✓ Seen</button></div>';
+    }).join("") + "</div>";
+  }
+  function qtRender(){ var o = document.getElementById("ovQuiet"); if (o) o.innerHTML = qtHtml(); }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-qt]") : null; if (!b) return;
+    var id = b.dataset.qid, m = dvEng && dvEng[id]; if (!m) return;
+    if (b.dataset.qt === "seen"){ if (!state.quietSeen || typeof state.quietSeen !== "object") state.quietSeen = {}; state.quietSeen[id] = qtMark(m); markDirty(); qtRender(); if (dvVisible()) renderDeliveryBoard("force"); return; }
+    var lg = !lmById(id) && dvLg(id); dvOpen = lg ? "lg:" + id : id; goTab("delivery"); renderDeliveryBoard("force");
+  });
   // mode "tab" = the tab was opened (refresh from GHL), "force" = redraw now, none = skip while he's typing in a box here
   function renderDeliveryBoard(mode){
     var host = document.getElementById("dvBody"); if (!host) return;
@@ -7225,6 +7370,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       if (dvVisible() && !lmLoading && !lmErr) lmLoad();
       return;
     }
+    dvEngLoad(mode === "tab" && dvEng && Date.now() - dvEngAt > 120000);
     if (mode === "tab" && !lmLoading){ lmLoadAuto(); return; }   // redraws through renderLooms()
     var ms = dvMembers(), cur = ms.filter(function(a){ return !lmStore(a.id).churned; }), gone = ms.filter(function(a){ return !!lmStore(a.id).churned; });
     var m = cur.filter(function(a){ return lmStore(a.id).product !== "annual"; }).length, y = cur.length - m;
@@ -7233,12 +7379,13 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var K = [["Current members", cur.length + lg.length, m + " monthly · " + y + " annual" + (lg.length ? " · " + lg.length + " older price" : "")], ["MRR", lmMoneyFmt(m * MRR_PRICE_MONTHLY + y * MRR_PRICE_ANNUAL / 12 + legacyMrr()), "annual counted as $208/mo"],
       ["Cash collected", lmMoneyFmt(cash), "all payments so far"], ["Churned", gone.length + lgGone.length, (ms.length + legacyMembers().length) ? Math.round((gone.length + lgGone.length) / (ms.length + legacyMembers().length) * 100) + "% of all members" : "nobody yet"]];
     var byJoin = function(p, q){ return String(lmStore(q.id).joinedAt || "").localeCompare(String(lmStore(p.id).joinedAt || "")); };
-    var html = lmTop() + rmBanner() + '<div class="lmkpis dvkpis">' + K.map(function(k){ return '<div class="lmkpi"><small>' + k[0] + "</small><b>" + k[1] + "</b><span>" + lmEsc(k[2]) + "</span></div>"; }).join("") + "</div>";
+    var html = lmTop() + rmBanner() + qtHtml() + '<div class="lmkpis dvkpis">' + K.map(function(k){ return '<div class="lmkpi"><small>' + k[0] + "</small><b>" + k[1] + "</b><span>" + lmEsc(k[2]) + "</span></div>"; }).join("") + "</div>";
     html += '<div class="lmboard2 dvboard">' + [["cur", "Current members", cur, lg], ["churn", "Churned", gone, lgGone]].map(function(c){
       var items = c[2].slice().sort(byJoin), n = items.length + c[3].length;
       return '<div class="lmcol2" data-st="' + c[0] + '"><h4><span>' + c[1] + "</span><b>" + n + '</b></h4><div class="lmcards">' +
         (n ? items.map(dvCardHtml).join("") + c[3].map(dvLgCardHtml).join("") : '<span class="lmempty">' + (c[0] === "cur" ? "Nobody yet. Tap Monthly $250 or Annual $2,500 on a Sales card and they show up here." : "Nobody has churned.") + "</span>") + "</div></div>";
     }).join("") + "</div>";
+    if (dvOpen && !/^lg:/.test(dvOpen) && !lmById(dvOpen) && dvLg(dvOpen)) dvOpen = "lg:" + dvOpen;   // quiet alert links use the plain contact id
     var lgx = dvOpen && /^lg:/.test(dvOpen) ? dvLg(dvOpen) : null;
     var a = dvOpen && !lgx ? lmById(dvOpen) : null;
     if (dvOpen && !a && !lgx) dvOpen = null;
@@ -7251,6 +7398,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         '<span class="hint" style="display:block;margin:6px 0 0">Next renewal ' + lmEsc(dvDate(lgx.renew)) + ". Payments count in Finance from then on, every month.</span>" +
         '<small class="lmdh">Status</small><div class="dvbtns"><button type="button" data-dvlg="cur" aria-pressed="' + !lgx.churned + '">Current member</button><button type="button" data-dvlg="churn" aria-pressed="' + !!lgx.churned + '">Churned</button></div>' +
         (lgx.churned ? '<div class="dvfield">Churned on <input type="date" data-dvlg="churned" value="' + lmEsc(lgx.churned) + '" aria-label="Date they churned"></div>' : "") +
+        dvEngBox(lgx.id, lgx, dvLgGone(lgx) || !!lgx.churned) +
         '<small class="lmdh">Notes</small><textarea class="lmnote dvnote" rows="4" placeholder="Notes, e.g. how they’re getting on…" aria-label="Notes">' + lmEsc(lgx.note || "") + "</textarea></div>" +
         '<div class="lmdcol"><small class="lmdh">Contact</small><div class="dvbtns">' +
         (lnum ? '<a href="https://wa.me/' + lnum + '" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+' + lnum + '">iMessage</a>' : "") + (la && la.email ? '<a href="mailto:' + lmEsc(la.email) + '">Email</a>' : "") + "</div>" +
@@ -7265,6 +7413,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         '<small class="lmdh">Joined on</small><div class="dvfield"><input type="date" data-dv="joinedAt" value="' + lmEsc(s.joinedAt || "") + '" aria-label="Date they joined"></div>' +
         '<small class="lmdh">Status</small><div class="dvbtns"><button type="button" data-dv="cur" aria-pressed="' + !s.churned + '">Current member</button><button type="button" data-dv="churn" aria-pressed="' + !!s.churned + '">Churned</button></div>' +
         (s.churned ? '<div class="dvfield">Churned on <input type="date" data-dv="churned" value="' + lmEsc(s.churned) + '" aria-label="Date they churned"></div>' : "") +
+        dvEngBox(a.id, s, !!s.churned) +
         '<small class="lmdh">Notes</small><textarea class="lmnote dvnote" rows="4" placeholder="Notes, e.g. 6 months agreed, how they’re getting on…" aria-label="Notes">' + lmEsc(s.note || "") + "</textarea></div>" +
         '<div class="lmdcol"><small class="lmdh">Contact</small><div class="dvbtns">' +
         (num ? '<a href="https://wa.me/' + num + '" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+' + num + '">iMessage</a>' : "") + (a.email ? '<a href="mailto:' + lmEsc(a.email) + '">Email</a>' : "") +
@@ -7292,14 +7441,16 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       md.querySelectorAll("[data-dvlg]").forEach(function(b){
         var k = b.dataset.dvlg;
         if (k === "churned"){ b.addEventListener("change", function(){ if (!b.value) return; lgx.churned = b.value; markDirty(); renderDeliveryBoard("force"); try { renderFinance(); } catch(e){} }); return; }
-        b.addEventListener("click", function(){ dvLgSetChurn(lgx, k === "churn"); });
+        b.addEventListener("click", function(){ dvSetChurn("lg:" + lgx.id, k === "churn"); });
       });
       var lnt = md.querySelector(".dvnote"); if (lnt) lnt.addEventListener("input", function(){ lgx.note = lnt.value; markDirty(); });
+      dvEngWire(md, lgx);
     }
     else if (md){
       md.addEventListener("click", function(e){ if (e.target === md){ dvOpen = null; renderDeliveryBoard("force"); } });
       md.querySelector(".lmx").addEventListener("click", function(){ dvOpen = null; renderDeliveryBoard("force"); });
       var el = md.querySelector(".dvdetail"), id = el.dataset.id, s5 = lmStore(id);
+      dvEngWire(el, s5);
       el.querySelectorAll("[data-dv]").forEach(function(b){
         var k = b.dataset.dv;
         if (k === "joinedAt" || k === "churned"){ b.addEventListener("change", function(){ if (!b.value) return; s5[k] = b.value; dvJoinStamp(s5); markDirty(); renderDeliveryBoard("force"); }); return; }
@@ -10810,6 +10961,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       if (JSON.stringify(state.mrrRows) + JSON.stringify(state.sales && state.sales.rows) !== mrrWas) markDirty(); } catch(e){}
     var host = document.getElementById("ovBody");
     if (!host) return;
+    try { qtRender(); dvEngLoad(); } catch(e){}
     renderGoal(computeRows(state));   // the MRR goal bar at the top of the Overview
     document.getElementById("ovMode").value = ovMode;
     var periods = ovPeriods();
@@ -12583,7 +12735,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var host = document.getElementById("financeBody"); if (!host) return;
     var f = fnState(), today = todayISO(), ym = today.slice(0, 7);
     if (!fnDraft.date) fnDraft.date = today;
-    var over = fnPctSum() > 100, h = "";
+    var over = fnPctSum() > 100, h = rmFinBanner();
 
     // 1. Split a payment (the main action, always open at the top)
     var allWait = fnWaiting(), wait = allWait.filter(function(w){ return !w.dealt; }), dealt = allWait.filter(function(w){ return w.dealt; });
