@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Practice</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0C0610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Practice">
+<script>
+{ const t = localStorage.getItem('dp_theme') || 'auto';
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }
+</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="icon" href="/icon-192.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C0610;--s1:#170D1E;--s2:#22142C;--s3:#2A1538;--line:#2E1A3D;--line2:#3A2150;--ink:#FFFFFF;--body:#EBD9E2;--soft:#C9B3D6;--muted:#A893A3;--dim:#5A3D6E;--acc:#B84FE8;--acc2:#E1A6FF;--good:#86E0B8;--glow:#4B1466}
+:root{--navbg:rgba(12,6,16,.96);--sumbg:rgba(23,13,30,.85);--bgglow:#4B1466;--bgmid:#150818;color-scheme:dark}
+:root[data-theme=light]{--bg:#FBF7FD;--s1:#FFFFFF;--s2:#F3EAF8;--s3:#EEDFF7;--line:#E8DCF0;--line2:#D8C3E6;--ink:#1F0F2B;--body:#3A2647;--soft:#5E4470;--muted:#6E5A7A;--dim:#B9A3C7;--acc:#A33FD6;--acc2:#8A2BBF;--good:#167A50;--navbg:rgba(255,255,255,.96);--sumbg:#FFFFFF;--bgglow:#EBD3F7;--bgmid:#F6EEFA;color-scheme:light}
+.hero{--ink:#FFFFFF;--body:#EBD9E2;--soft:#C9B3D6;--muted:#A893A3;--dim:#5A3D6E;--s2:#22142C;--s3:#2A1538;--line:#2E1A3D;--line2:#3A2150;--acc:#B84FE8;--acc2:#E1A6FF;--good:#86E0B8;color:var(--body)}
+:root[data-theme=light] .banner{background:#FFF4D6;border-color:#E9C76A;color:#6B4E00}
+:root[data-theme=light] .err{color:#B3203F}
+:root[data-theme=light] .logo{box-shadow:0 8px 30px rgba(138,43,191,.35)}
+.theme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--s2);border:1px solid var(--line2);border-radius:14px;padding:4px}
+.theme button{height:42px;border:none;border-radius:10px;background:none;color:var(--body);font-size:13px;font-weight:500}
+.theme button.on{background:var(--acc);color:#fff;font-weight:600}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{color:var(--body);font:15px/1.5 Poppins,system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+#bg{position:fixed;inset:0;background:radial-gradient(120% 55% at 50% 0%,var(--bgglow) 0%,var(--bgmid) 55%,var(--bg) 100%);z-index:-1}
+#app{min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.scr.tabbed{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+h1{margin:0;font-size:28px;line-height:1.1;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+h2{margin:0;font-size:16px;font-weight:600;color:var(--ink);line-height:1.3}
+p{margin:0}
+.kick{font-size:13px;color:var(--soft)}
+.sub{font-size:13px;color:var(--muted);line-height:1.45}
+a{color:var(--acc2)}
+button{font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.howto{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:0 16px}
+.howto summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-weight:600;color:var(--ink);cursor:pointer}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary svg{transition:transform .2s;color:var(--soft)}
+.howto[open] summary svg{transform:rotate(90deg)}
+.howto ul{margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.ico{color:var(--acc2);width:42px;height:42px;border-radius:12px;background:var(--s3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.grow{flex:1}
+.btn{height:50px;border-radius:15px;border:none;background:var(--acc);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--s2);border:1px solid var(--line2)}
+.btn.done{background:rgba(134,224,184,.12);border:1px solid var(--good);color:var(--good)}
+.btn.soft{color:var(--ink);background:rgba(184,79,232,.16);border:1px solid var(--acc);width:auto;padding:0 18px;height:46px}
+.btn[disabled]{opacity:.45}
+.sec{margin:6px 0 -4px;font-size:13px;font-weight:600;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line2);font-size:13px;color:var(--body);white-space:nowrap}
+.chip b{color:#fff}
+.minus{color:var(--soft);width:46px;height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.minus:active{transform:scale(.95)}
+.link{background:none;border:none;color:var(--acc2);font-size:13px;padding:6px 0;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.big{font-size:30px;line-height:1;font-weight:700;color:var(--ink)}
+.dash{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line2);text-decoration:none;color:var(--body);background:none;font-size:14px;text-align:left;width:100%}
+.dash svg{color:var(--acc2);flex-shrink:0}
+.dash b{color:var(--ink);font-weight:600}
+.sum{background:var(--sumbg);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--dim)}
+.dot.on{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(184,79,232,.8)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px;margin:0 auto;border-top:1px solid var(--line);background:var(--navbg);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:5}
+nav.tabs button{background:none;border:none;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;min-height:52px}
+nav.tabs button.on{color:var(--acc2);font-weight:600}
+.banner{background:rgba(243,217,155,.1);border:1px solid rgba(243,217,155,.35);color:#F3D99B;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+input.field{width:100%;height:54px;border-radius:15px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:16px Poppins,system-ui,sans-serif;padding:0 16px}
+input.code{letter-spacing:.5em;text-align:center;font-size:24px;font-weight:600}
+.err{color:#FF9FB0;font-size:13px;min-height:18px}
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--body)}
+.steps .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px;border-radius:14px;background:none;border:1px solid transparent;color:inherit}
+.day.sel{background:var(--s3);border-color:var(--acc)}
+.day .d{font-size:14px;font-weight:600;color:var(--ink)}
+.day.fut .d{color:var(--dim)}
+.day .t{text-decoration:underline;text-underline-offset:3px}
+.pip{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--dim)}
+.day.fut .pip{border-color:var(--line)}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:22px;line-height:1.15;color:var(--ink)}
+.tile span{font-size:12px;color:var(--muted);line-height:1.35}
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;border:1px solid var(--line2);background:linear-gradient(135deg,#3D1252 0%,#1A0B24 60%,#0C0610 100%);overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center;color:var(--body)}
+.video .play{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center}
+.vidbox{width:100%;max-width:340px;align-self:center;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line2)}
+.vidbox video{width:100%;height:100%;display:block;object-fit:cover;background:#000}
+.coach{display:flex;gap:10px;align-items:flex-start}
+.coach img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.coach .bub{background:var(--s1);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:14px;line-height:1.45;color:var(--body)}
+.coach .bub b{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-bottom:2px}
+.video .cap{position:absolute;left:14px;bottom:12px;font-size:13px;font-weight:600;color:#fff}
+.orb{position:relative;flex:1;min-height:250px;display:flex;align-items:center;justify-content:center}
+.orb i{position:absolute;border-radius:50%;animation:breathe 8s ease-in-out infinite}
+.orb.still i{animation-play-state:paused}
+.orb i:nth-child(1){width:270px;height:270px;border:1px solid rgba(225,166,255,.25)}
+.orb i:nth-child(2){width:210px;height:210px;border:1px solid rgba(225,166,255,.4);animation-delay:-2s}
+.orb i:nth-child(3){width:150px;height:150px;background:radial-gradient(circle,rgba(184,79,232,.55),rgba(184,79,232,.08) 70%);animation-delay:-4s}
+@keyframes breathe{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.ctl{display:flex;align-items:center;justify-content:center;gap:28px}
+.round{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--body);font-size:12px;font-weight:600}
+.pp{width:76px;height:76px;border-radius:50%;border:none;background:var(--acc);box-shadow:0 0 30px rgba(184,79,232,.55);display:flex;align-items:center;justify-content:center}
+.counter{flex:1;align-items:center;justify-content:center;gap:14px;min-height:260px}
+.huge{font-size:64px;line-height:1;font-weight:700;color:var(--ink)}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.1)}}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--acc2);background:none;border:none;height:44px;padding:0;align-self:flex-start}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);transform:translateX(-50%);background:#2A1538;border:1px solid var(--acc);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:9;max-width:90%;text-align:center}
+.center{text-align:center;align-items:center}
+.logo{width:84px;height:84px;border-radius:22px;box-shadow:0 0 40px rgba(184,79,232,.45)}
+@media (prefers-reduced-motion:reduce){.orb i,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app"><div class="scr"><p>Loading…</p></div></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => (n < 10 ? '0' : '') + n;
+const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => key(new Date());
+const BASE_DAYS = 0;
+
+const ICON = {
+  med: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/></svg>',
+  sym: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>',
+  dsr: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/><path d="M5 3.5h14"/></svg>',
+  heart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  walk: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3"/><path d="M9 11l3-3 3 3 3 1"/><path d="M12 8v7"/></svg>',
+  play: c => '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + c + '" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  check: c => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',
+  dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>'
+};
+
+// ---------- saved data (kept on the phone and saved to the member's account) ----------
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('dp_data')); } catch (e) {}
+  if (!d) d = { days: {}, deeper: {}, email: '', signedIn: false };
+  return d;
+}
+function keep() { try { localStorage.setItem('dp_data', JSON.stringify(D)); } catch (e) {} }
+// Auto-save: every change is kept on the phone at once and sent to the account a moment later.
+let dirty = false, saveT = null, saveMsg = 'Saved to your account';
+function save() { keep(); if (!D.token) return; dirty = true; status('Saving…'); clearTimeout(saveT); saveT = setTimeout(push, 700); }
+function status(m) { saveMsg = m; const el = document.getElementById('sv'); if (el) el.textContent = m; }
+function api(path, opt) { opt = opt || {}; opt.headers = Object.assign({ 'content-type': 'application/json' }, D.token ? { authorization: 'Bearer ' + D.token } : {}); return fetch(path, opt).then(r => { if (r.status === 401 || r.status === 403) { signedOut(); go(r.status === 403 ? 'ended' : 'email'); throw new Error('signed out'); } if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function push() { if (!D.token) return; api('/api/progress', { method: 'PUT', body: JSON.stringify({ days: D.days, deeper: D.deeper }) }).then(() => { dirty = false; status('Saved to your account'); }).catch(() => status('No connection. It will save when you\'re back online.')); }
+function pull() { if (!D.token || dirty) return; api('/api/progress').then(r => { if (typeof r.first === 'string' && r.first !== (D.first || '')) { D.first = r.first; keep(); if (cur === 'today') render(); } if (dirty || !r.data) return; D.days = r.data.days || {}; D.deeper = r.data.deeper || {}; keep(); status('Saved to your account'); if (['today', 'week', 'deeper'].includes(cur)) render(); }).catch(() => {}); }
+// Sign-in calls: {ok, status, body} so each screen can say what went wrong.
+function post(path, body) { return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json().catch(() => ({})).then(j => ({ ok: r.ok, status: r.status, body: j }))); }
+function signedOut() { D.token = ''; D.signedIn = false; D.first = ''; dirty = false; if (audio) { audio.pause(); audio = null; } med = { t: 0, playing: false }; keep(); }
+function signIn(email, code) { return post('/api/signin', { email, code }).then(r => { if (!r.ok) return r; D.token = r.body.token; D.signedIn = true; D.first = r.body.first || ''; const x = r.body.data; if (x) { D.days = x.days || {}; D.deeper = x.deeper || {}; keep(); } else save(); return r; }); }
+function sendCode(email) { return post('/api/send-code', { email }); }
+const SEND_ERR = { 'bad email': 'Please enter your email address.', wait: 'Too many tries. Please wait an hour and try again.', 'try again': 'Something went wrong sending your code. Please try again.' };
+const CODE_ERR = { 'wrong code': 'That code isn\'t right. Check it and try again.', expired: 'That code has run out. Tap "Send a new code" below.', 'too many': 'Too many tries with that code. Tap "Send a new code" below.' };
+window.addEventListener('online', () => { if (dirty) push(); });
+function weekKey() { const n = new Date(); const m = new Date(n); m.setDate(n.getDate() - (n.getDay() + 6) % 7); return key(m); }
+function day(k) { k = k || today(); if (!D.days[k]) D.days[k] = { med: false, sym: 0, dsr: 0 }; return D.days[k]; }
+const complete = x => !!(x && x.med);
+const totalDays = () => BASE_DAYS + Object.values(D.days).filter(complete).length;
+let D = load();
+
+// ---------- device ----------
+const ua = navigator.userAgent;
+const forced = (new URLSearchParams(location.search).get('device') || '').toLowerCase();
+let pick = forced === 'iphone' ? 'ios' : forced === 'android' ? 'android' : '';
+const realIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const realAndroid = /Android/.test(ua);
+let isIOS = pick ? pick === 'ios' : realIOS;
+let isAndroid = pick ? pick === 'android' : realAndroid;
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (cur === 'install') render(); });
+
+// ---------- navigation ----------
+let cur = '', sel = null, video = false, med = { t: 0, playing: false }, bump = '';
+function go(s, push) { stopMed(); stopVids(); video = false; cur = s; if (push !== false) history.pushState({ s }, '', '#' + s); render(); window.scrollTo(0, 0); }
+window.addEventListener('popstate', e => { const s = (e.state && e.state.s) || start(); stopMed(); cur = s; render(); });
+function start() {
+  if (forced && !standalone()) return 'install';
+  if (!standalone() && !localStorage.getItem('dp_skipInstall')) return 'install';
+  return D.signedIn ? 'today' : 'email';
+}
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function buzz() { if (navigator.vibrate) navigator.vibrate(12); }
+
+const tabs = on => '<nav class="tabs">' + [['today', 'Today', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>'], ['week', 'This week', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V8M18 20v-10"/></svg>'], ['deeper', 'Go deeper', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>']].map(t => '<button data-go="' + t[0] + '" class="' + (t[0] === on ? 'on' : '') + '">' + t[2] + t[1] + '</button>').join('') + '</nav>';
+
+// ---------- screens ----------
+const S = {};
+const sm = id => ICON[id].replace(/width="22" height="22"/, 'width="15" height="15"');
+const chips = d => '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'
+  + '<span class="chip" style="' + (d.med ? 'border-color:var(--good);color:var(--good)' : '') + '">' + (d.med ? ICON.check('currentColor').replace(/width="18" height="18"/, 'width="15" height="15"') + 'Meditation' : sm('med') + 'Meditation to do') + '</span>'
+  + '<span class="chip">' + sm('sym') + 'Symbol <b>×' + d.sym + '</b></span>'
+  + '<span class="chip">' + sm('dsr') + 'Released <b>×' + d.dsr + '</b></span></div>';
+S.install = () => {
+  let body;
+  if (isIOS) body = '<p class="sub" style="font-size:14px;color:var(--body)">Add it to your home screen so it opens like an app. It takes 20 seconds.</p><ol class="steps"><li style="flex-direction:column;align-items:stretch;gap:10px"><span style="display:flex;gap:12px;align-items:center"><span class="n">1</span><span>Tap the <b style="color:var(--ink)">Share</b> button at the bottom of Safari. It looks like this:</span></span><span style="position:relative;display:flex;justify-content:space-around;align-items:center;height:50px;border-radius:14px;background:#F2F2F7;padding:0 6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B0B0B5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B0B0B5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span style="width:42px;height:42px;border-radius:50%;background:rgba(0,122,255,.14);box-shadow:0 0 0 3px #B84FE8;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="9" y="9" width="11" height="11" rx="2"/></svg></span><span style="text-align:center;font-size:13px;color:var(--acc2);font-weight:600">The one in the middle, circled</span></li><li><span class="n">2</span><span>Scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b></span></li><li><span class="n">3</span><span>Tap <b style="color:var(--ink)">Add</b> in the top corner</span></li><li><span class="n">4</span><span>Open <b style="color:var(--ink)">Daily Practice</b> from your home screen</span></li></ol>' + (/CriOS|FxiOS|Instagram|FBAN|FBAV/.test(ua) ? '<p class="banner">If you can\'t see Add to Home Screen, open this link in Safari first.</p>' : '');
+  else if (isAndroid) body = '<p class="sub" style="font-size:14px;color:var(--body)">Install it on your phone so it opens like an app. It takes 20 seconds.</p>' + (installEvt ? '<button class="btn" data-act="install">Install the app</button>' : '<ol class="steps"><li style="flex-direction:column;align-items:stretch;gap:10px"><span style="display:flex;gap:12px;align-items:center"><span class="n">1</span><span>Tap the <b style="color:var(--ink)">menu</b> in the top corner of Chrome. It looks like this:</span></span><span style="display:flex;align-items:center;gap:8px;height:50px;border-radius:14px;background:#F1F3F4;padding:0 6px 0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V21H3z"/></svg><span style="flex:1;height:34px;border-radius:17px;background:#fff;display:flex;align-items:center;padding:0 12px;font-size:12px;color:#5F6368;overflow:hidden;white-space:nowrap">' + esc(location.host) + '</span><span style="width:42px;height:42px;border-radius:50%;background:rgba(26,115,232,.12);box-shadow:0 0 0 3px #B84FE8;display:flex;align-items:center;justify-content:center;color:#3C4043">' + ICON.dots + '</span></span><span style="text-align:center;font-size:13px;color:var(--acc2);font-weight:600">The three dots, circled</span></li><li><span class="n">2</span><span>Tap <b style="color:var(--ink)">Install app</b> or <b style="color:var(--ink)">Add to Home screen</b></span></li><li><span class="n">3</span><span>Open <b style="color:var(--ink)">Daily Practice</b> from your home screen</span></li></ol>');
+  else body = '<p class="sub" style="font-size:14px;color:var(--body)">This app is made for your phone. Open this same link on your phone to add it to your home screen. Pick your phone to see the steps:</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn" data-device="ios">iPhone</button><button class="btn" data-device="android">Android</button></div><p class="banner" style="word-break:break-all">' + esc(location.origin) + '</p>';
+  return '<div class="scr center" style="justify-content:center;gap:18px"><img class="logo" src="/icon-192.png?v=3" alt=""><div><h1>Daily Practice</h1><p class="kick" style="margin-top:4px">Your practice, every day</p></div><div style="width:100%;display:flex;flex-direction:column;gap:14px;text-align:left">' + body + '</div>' + (isIOS || isAndroid ? '<button class="link" data-device="' + (isIOS ? 'android' : 'ios') + '">' + (isIOS ? 'Got an Android phone? See the Android steps' : 'Got an iPhone? See the iPhone steps') + '</button>' : '') + '<button class="link" data-act="skipInstall">Not now, open it here instead</button></div>';
+};
+S.email = () => '<div class="scr" style="justify-content:center;gap:18px"><div class="center" style="display:flex;flex-direction:column;gap:12px"><img class="logo" src="/icon-192.png?v=3" alt=""><h1>Welcome</h1><p class="sub" style="font-size:14px">Sign in with the email you joined with.</p></div><label for="em" class="kick">Your email</label><input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="' + esc(D.email) + '" style="margin-top:-10px"><p class="err" id="er"></p><button class="btn" data-act="sendCode">Send my code</button></div>';
+S.code = () => '<div class="scr" style="justify-content:center;gap:18px"><button class="back" data-act="back">' + ICON.back + 'Back</button><div><h1>Check your email</h1><p class="sub" style="font-size:14px;margin-top:8px">We sent a 6-digit code to <b style="color:var(--ink)">' + esc(D.email) + '</b>. Type it in below.</p></div><input id="cd" class="field code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="6-digit code"><p class="err" id="er"></p><button class="btn" data-act="verify">Sign in</button><p class="sub center">You only do this once. The app keeps you signed in on this phone.</p><p class="sub center" style="font-size:13px">Can\'t see it? Check your spam or promotions folder.</p><button class="link" data-act="resend" style="align-self:center">Send a new code</button></div>';
+S.notmember = () => '<div class="scr center" style="justify-content:center;gap:16px"><img class="logo" src="/icon-192.png?v=3" alt=""><h1>We couldn\'t find you</h1><p class="sub" style="font-size:14px">This app is for members only. Try the email you joined with. Still stuck? Message Olly in the community.</p><button class="btn" data-act="toEmail">Try another email</button></div>';
+S.ended = () => '<div class="scr center" style="justify-content:center;gap:16px"><img class="logo" src="/icon-192.png?v=3" alt=""><h1>Your access has ended</h1><p class="sub" style="font-size:14px">Your membership has finished, so the app is closed. You\'re welcome back any time.</p><a class="btn" href="https://www.skool.com/heartcreator" target="_blank" rel="noopener">Rejoin the program</a><button class="link" data-act="toEmail">Try another email</button></div>';
+
+S.today = () => {
+  const d = day(); const done = [d.med, d.sym > 0, d.dsr > 0]; const n = done.filter(Boolean).length;
+  const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const counter = (id, title, sub, count, one, many, btn) => '<div class="card"><div class="row"><div class="ico">' + ICON[id] + '</div><div class="grow"><h2>' + title + '</h2><p class="sub">' + sub + '</p></div><button class="link" data-go="' + id + '" style="padding-top:0;flex-shrink:0">' + ICON.play('currentColor') + 'Watch how</button></div><div class="row" style="align-items:center;justify-content:space-between"><div style="display:flex;align-items:baseline;gap:8px"><span class="big ' + (bump === id ? 'pop' : '') + '" style="' + (count ? '' : 'color:var(--dim)') + '">' + count + '</span><span class="sub">' + (count === 1 ? one : many) + '</span></div><div style="display:flex;gap:8px;align-items:center">' + (count ? '<button class="minus" data-act="undo" data-id="' + id + '" aria-label="Take one off">' + ICON.minus + '</button>' : '') + '<button class="btn soft" data-add="' + id + '">' + ICON.plus + btn + '</button></div></div></div>';
+  return '<div class="scr tabbed"><div class="row" style="justify-content:space-between"><div><p class="kick">' + date + '</p><h1 style="margin-top:2px">Your practice today</h1></div><div style="text-align:right;flex-shrink:0"><p class="big" style="font-size:28px;color:var(--acc2)">' + totalDays() + '</p><p class="kick" style="font-size:12px">days practised</p></div></div>'
+    + '<div class="coach"><img src="/olly.jpg?v=2" alt="Olly"><div class="bub"><b>Olly</b>' + (d.med ? 'Lovely work today. See you back here tomorrow.' : (D.first ? esc(D.first) + ', here’s' : 'Here’s') + ' your practice for today. Do the Emotional Resonance Meditation whenever suits you best today.') + '</div></div>'
+    + (D.introSeen ? '' : '<div class="card hero" style="background:linear-gradient(135deg,#3D1252,#22142C);border-color:var(--acc)"><h2 style="font-size:18px">How this works</h2><ol class="steps" style="gap:8px"><li style="background:none;border:none;padding:0"><span class="n">1</span><span>Do your meditation once today, whenever suits you</span></li><li style="background:none;border:none;padding:0"><span class="n">2</span><span>Use the other exercises as and when you need them. Simply tap each time you use them</span></li><li style="background:none;border:none;padding:0"><span class="n">3</span><span>That’s it. It saves by itself</span></li></ol><button class="btn" data-act="intro">Got it</button></div>')
+    + (d.med ? '<div class="sum hero" style="flex-direction:column;gap:10px;padding:20px 16px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,#6A1F8E,#2A1538);border-color:var(--acc2);box-shadow:0 0 30px rgba(184,79,232,.45)"><span style="width:46px;height:46px;border-radius:50%;background:#86E0B8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(134,224,184,.7)">' + ICON.check('#0C0610') + '</span><p style="font-size:18px;font-weight:700;color:var(--ink)">Today’s meditation is done</p><p class="kick" style="font-size:13px;margin-top:-4px">Keep coming back to the feeling all day.</p></div>'
+      : '')
+    + '<p class="sec">Once today</p><div class="card"><div class="row"><div class="ico">' + ICON.med + '</div><div class="grow"><h2>The Emotional Resonance Meditation</h2><p class="sub">Once today, whenever it fits your day</p></div></div>' + (d.med ? '<button class="btn done" data-act="medToggle">' + ICON.check('currentColor') + 'Done today</button>' : '<button class="btn" data-go="med">' + ICON.play('#fff') + 'Start meditation</button><button class="link" data-act="medToggle" style="align-self:center;color:var(--soft)">Already done it? Tick it off</button>') + '</div>'
+    + '<p class="sec">All through the day, as often as you need</p>' + counter('sym', 'Embody your symbol', 'On the go. Bring the feeling back whenever it fades.', d.sym, 'time today', 'times today', 'I did it')
+    + counter('dsr', 'Deep Subconscious Release', 'In the moment, whenever an old belief comes up.', d.dsr, 'block released', 'blocks released', 'Released')
+    + '<button class="dash" data-go="deeper"><span><b>Got more time?</b> Go into a deeper practice</span>' + ICON.chev + '</button><p id="sv" class="sub" style="font-size:12px;text-align:center">' + esc(saveMsg) + '</p></div>' + tabs('today');
+};
+
+S.week = () => {
+  const now = new Date(); const dow = (now.getDay() + 6) % 7; const L = ['M', 'T', 'W', 'T', 'F', 'S', 'S']; const N = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  if (sel === null) sel = dow;
+  let med = 0, sym = 0, dsr = 0, full = 0;
+  const cells = L.map((l, i) => {
+    const x = new Date(now); x.setDate(now.getDate() - dow + i); const k = key(x); const fut = i > dow; const r = D.days[k] || { med: false, sym: 0, dsr: 0 };
+    if (!fut) { med += r.med ? 1 : 0; sym += r.sym; dsr += r.dsr; full += complete(r) ? 1 : 0; }
+    const num = (v, c, fut) => '<span style="font-size:14px;font-weight:700;line-height:20px;text-align:center;color:' + (fut ? 'var(--line)' : v ? c : 'var(--dim)') + '">' + (fut ? '·' : v) + '</span>';
+    const pip = (on, id) => '<span style="width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;' + (on ? 'background:#3D1A52' : 'opacity:.28') + '">' + ICON[id].replace(/width="22" height="22"/, 'width="15" height="15"') + '</span>';
+    return { html: '<button class="day' + (i === sel ? ' sel' : '') + (fut ? ' fut' : '') + '" ' + (fut ? 'disabled aria-label="' + N[i] + ', still to come"' : 'data-day="' + i + '" aria-label="' + N[i] + '"') + '><span class="sub" style="font-size:12px">' + l + '</span><span class="d' + (i === dow ? ' t' : '') + '">' + x.getDate() + '</span><span style="display:flex;flex-direction:column;gap:5px;align-items:center">' + (fut ? '<span style="width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line)"></span>' : r.med ? '<span style="width:24px;height:24px;border-radius:50%;background:#86E0B8;display:flex;align-items:center;justify-content:center">' + ICON.check('#0C0610').replace(/width="18" height="18"/, 'width="14" height="14"') + '</span>' : '<span style="width:24px;height:24px;border-radius:50%;border:1.5px solid var(--dim)"></span>') + num(r.sym, 'var(--acc2)', fut) + num(r.dsr, 'var(--good)', fut) + '</span></button>', r };
+  });
+  const sr = cells[sel].r; const first = new Date(now); first.setDate(now.getDate() - dow); const last = new Date(first); last.setDate(first.getDate() + 6);
+  const fmt = x => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  return '<div class="scr tabbed"><div><p class="kick">' + fmt(first) + ' to ' + fmt(last) + '</p><h1 style="margin-top:2px">This week</h1></div>'
+    + '<div class="card" style="background:var(--sumbg);border-color:var(--line2)"><p style="font-size:15px;color:var(--ink);font-weight:500">You meditated on ' + med + (med === 1 ? ' day' : ' days') + ' this week and brought the feeling back ' + sym + (sym === 1 ? ' time.' : ' times.') + '</p><div class="week">' + cells.map(c => c.html).join('') + '</div><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft)"><span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:50%;background:#86E0B8"></span>Meditation done</span><span style="display:flex;align-items:center;gap:5px"><b style="color:var(--acc2)">4</b> times with your symbol</span><span style="display:flex;align-items:center;gap:5px"><b style="color:var(--good)">2</b> blocks released</span></div></div>'
+    + '<div class="card" style="padding:14px 16px"><p style="font-size:14px;color:var(--ink);font-weight:600">' + (sel === dow ? 'Today' : N[sel]) + '</p><div class="stat3"><div class="tile" style="background:var(--s2);border:none"><b style="color:' + (sr.med ? '#B84FE8' : 'var(--muted)') + '">' + (sr.med ? 'Done' : 'To do') + '</b><span>meditation</span></div><div class="tile" style="background:var(--s2);border:none"><b style="color:var(--acc2)">' + sr.sym + '</b><span>' + (sr.sym === 1 ? 'symbol' : 'symbols') + '</span></div><div class="tile" style="background:var(--s2);border:none"><b style="color:var(--good)">' + sr.dsr + '</b><span>' + (sr.dsr === 1 ? 'release' : 'releases') + '</span></div></div></div>'
+    + '<div class="stat3"><div class="tile"><b>' + med + '</b><span>meditations this week</span></div><div class="tile"><b>' + sym + '</b><span>times you embodied your symbol</span></div><div class="tile"><b>' + dsr + '</b><span>old blocks released</span></div></div>'
+    + '<div class="hero" style="border-radius:18px;background:linear-gradient(135deg,#3D1252,#22142C);padding:16px;display:flex;align-items:center;gap:14px"><div class="center" style="flex-shrink:0;min-width:64px;display:flex;flex-direction:column"><p class="big" style="color:var(--acc2)">' + totalDays() + '</p><p class="kick" style="font-size:12px;margin-top:4px">days in total</p></div><p style="font-size:14px;line-height:1.45">Every time you bring the feeling back, your body believes it a little more.</p></div></div>' + tabs('week');
+};
+
+const DEEP = [['sym', 'Embody your symbol', 'A full guided session to feel your symbol deeply.'], ['dsr', 'Deep Subconscious Release', 'A full session to clear old blocks at a deeper level.'], ['heart', 'Talk to the Heart', 'Builds your confidence from the inside.'], ['walk', 'Walking meditation', 'Practise while you move.', 1]].map(x => [x[0], x[1], x[2], 1]); // full sessions not recorded yet: all Coming soon
+S.deeper = () => {
+  const wk = D.deeper[weekKey()] || {};
+  return '<div class="scr tabbed"><div><p class="kick">Optional, whenever you have time</p><h1 style="margin-top:2px">Deeper practices</h1><p style="margin-top:8px;font-size:14px">Your daily practice is all you need. Come here when you want to go further. These never count against your day.</p></div>'
+    + DEEP.map(x => '<div class="card" style="flex-direction:row;align-items:center;gap:14px;' + (wk[x[0]] ? 'border-color:var(--good);' : '') + (x[3] ? 'opacity:.8' : '') + '"><div class="ico" style="width:48px;height:48px">' + ICON[x[0]] + '</div><div class="grow"><h2 style="' + (x[3] ? 'color:var(--muted)' : '') + '">' + x[1] + '</h2><p class="sub">' + x[2] + '</p>' + (wk[x[0]] ? '<p style="font-size:12px;color:var(--good);display:flex;align-items:center;gap:4px;margin-top:4px">' + ICON.check('currentColor') + 'Done this week</p>' : '') + '</div>' + (x[3] ? '<span style="font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;flex-shrink:0">Coming soon</span>' : '<button data-deep="' + x[0] + '" aria-label="Start ' + x[1] + '" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--acc);display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ICON.play('#fff') + '</button>') + '</div>').join('')
+    + '<p class="sub">Tip: you can do the symbol session on a walk. Move the way the version of you who\'s already in the relationship moves.</p><div class="card" style="gap:10px"><h2>Appearance</h2><div class="theme" role="group" aria-label="Appearance">' + [['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']].map(t => '<button data-theme-pick="' + t[0] + '" class="' + ((localStorage.getItem('dp_theme') || 'auto') === t[0] ? 'on' : '') + '" aria-pressed="' + ((localStorage.getItem('dp_theme') || 'auto') === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div><div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:4px"><p class="sub">Signed in as ' + esc(D.email) + '</p><button class="link" data-act="signOut" style="align-self:flex-start">Sign out</button></div></div>' + tabs('deeper');
+};
+
+const MED_LEN = 600; // seconds, until the audio says its real length
+const fmtT = n => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + pad(n % 60); };
+S.med = () => {
+  const T = medLen(); const f = fmtT; const d = day();
+  return '<div class="scr hero" style="gap:0;background:radial-gradient(110% 70% at 50% 35%,#4B1466 0%,#1E0A2A 50%,#0C0610 100%)"><button class="back" data-act="back">' + ICON.back + 'Today</button>'
+    + '<div class="orb' + (med.playing ? '' : ' still') + '"><i></i><i></i><i></i><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>'
+    + '<div class="center" style="display:flex;flex-direction:column;gap:6px;margin-bottom:22px"><h1 style="font-size:24px">The Emotional Resonance Meditation</h1><p class="kick" style="font-size:14px">Find somewhere quiet. Headphones help.</p></div>'
+    + '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px"><div class="bar"><div id="mb" style="width:' + Math.min(100, med.t / T * 100) + '%"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span id="me">' + f(med.t) + '</span><span id="mr">-' + f(T - med.t) + '</span></div></div>'
+    + '<div class="ctl" style="margin-bottom:22px"><button class="round" data-act="m-15" aria-label="Back 15 seconds">-15</button><button class="pp" data-act="mPlay" aria-label="' + (med.playing ? 'Pause' : 'Play') + '">' + (med.playing ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>' : '<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>') + '</button><button class="round" data-act="m+15" aria-label="Forward 15 seconds">+15</button></div>'
+    + (d.med ? '<button class="btn done" data-act="medToggle">' + ICON.check('currentColor') + 'Done today. Well done.</button>' : '<button class="btn ghost" data-act="medToggle">I\'ve finished. Mark as done</button>')
+    + '<p class="sub center" id="ms" style="margin-top:14px;font-size:13px">' + esc(med.msg || '') + '</p></div>';
+};
+
+const EX = {
+  sym: { title: 'Embody your symbol', when: 'Use it on the go, whenever you feel the feeling fading. Then tap below.', video: 'How to embody your symbol', file: 'symbol.mp4', btn: 'I did it', one: 'time today', many: 'times today', deeper: 'Do a full symbol session', steps: ['Bring your attention to your heart with your hand', 'Feel your symbol in the centre of your chest', 'Let it settle in you', 'Breathe with it and enjoy it'] },
+  dsr: { title: 'Deep Subconscious Release', when: 'Use it in the moment, whenever an old belief comes up. Then tap below.', video: 'How to do the DSR', file: 'dsr.mp4', btn: 'Released', one: 'block released', many: 'blocks released', deeper: 'Do a full DSR session', steps: ['Notice where you feel the resistance or tension in your body', 'Bring your attention to the tension', 'Stay with the tension'] }
+};
+const exScreen = id => () => {
+  const e = EX[id]; const n = day()[id];
+  return '<div class="scr"><button class="back" data-act="back" style="margin-bottom:-8px">' + ICON.back + 'Today</button><div><h1>' + e.title + '</h1><p class="kick" style="font-size:14px;margin-top:6px;line-height:1.5">' + e.when + '</p></div>'
+    + (video && e.file ? '<div class="vidbox hero" id="vslot" data-f="' + e.file + '"></div>' : '<button class="video hero" data-act="video" aria-label="Play video: ' + e.video + '"><span style="position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(184,79,232,.45),transparent 70%)"></span>' + (video ? '<span style="position:relative;font-size:14px">Video coming soon</span>' : '<span class="play">' + ICON.play('#4B1466').replace('16', '24').replace('16', '24') + '</span>') + '<span class="cap">' + e.video + '</span></button>')
+    + (e.steps && e.steps.length ? '<details class="howto"><summary>How to do it' + ICON.chev + '</summary><ul>' + e.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></details>' : '')
+    + '<div class="card counter"><p class="sub" style="font-size:14px">Today so far</p><div class="' + (bump === id ? 'pop' : '') + '" style="display:flex;align-items:baseline;gap:8px"><span class="huge">' + n + '</span><span class="kick" style="font-size:15px">' + (n === 1 ? e.one : e.many) + '</span></div><div style="display:flex;gap:10px;width:100%"><button class="minus" data-act="undo" data-id="' + id + '" ' + (n ? '' : 'disabled ') + 'style="width:auto;height:56px;padding:0 16px;gap:6px;font:600 15px Poppins,system-ui,sans-serif;' + (n ? '' : 'opacity:.4;') + '">' + ICON.minus + 'Remove 1</button><button class="btn" data-add="' + id + '" style="flex:1;width:auto;height:56px;font-size:16px;box-shadow:0 0 24px rgba(184,79,232,.45)">' + ICON.plus + e.btn + '</button></div></div>'
+    + '<button class="dash" data-go="deeper"><span><b>Got more time?</b> ' + e.deeper + '</span>' + ICON.chev + '</button></div>';
+};
+S.sym = exScreen('sym'); S.dsr = exScreen('dsr');
+
+function applyTheme() {
+  let t = 'auto'; try { t = localStorage.getItem('dp_theme') || 'auto'; } catch (x) {}
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0C0610' : '#FBF7FD';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+applyTheme();
+function render() { const f = S[cur] || S.today; const v0 = $('#vslot video'), was = v0 && !v0.paused; $('#app').innerHTML = f(); bump = ''; const sl = $('#vslot'); if (sl) { const v = vidEl(sl.dataset.f); sl.appendChild(v); if (was || v.dataset.start) { delete v.dataset.start; v.play().catch(() => {}); } } }
+// ---------- how-to videos (members only, token on the link like the meditation) ----------
+const vids = {};
+function vidEl(f) { if (!vids[f]) { const v = document.createElement('video'); v.src = '/api/audio/' + f + '?t=' + encodeURIComponent(D.token); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.dataset.start = '1'; vids[f] = v; } return vids[f]; }
+function stopVids() { Object.values(vids).forEach(v => v.pause()); }
+
+// ---------- meditation audio (members only: the token rides on the link) ----------
+let audio = null;
+const medLen = () => (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : MED_LEN;
+function getAudio() {
+  if (audio) return audio;
+  audio = new Audio('/api/audio/meditation.mp3?t=' + encodeURIComponent(D.token));
+  audio.preload = 'metadata';
+  audio.addEventListener('timeupdate', medUI);
+  audio.addEventListener('loadedmetadata', medUI);
+  audio.addEventListener('waiting', () => medMsg('Loading…'));
+  audio.addEventListener('playing', () => medMsg(''));
+  audio.addEventListener('play', () => { med.playing = true; if (cur === 'med') render(); });
+  audio.addEventListener('pause', () => { med.playing = false; if (cur === 'med') render(); });
+  audio.addEventListener('ended', () => { med.playing = false; med.t = 0; audio.currentTime = 0; const d = day(); if (!d.med) { d.med = true; save(); toast('Meditation done. Ticked off for today.'); } if (cur === 'med') render(); });
+  audio.addEventListener('error', () => { med.playing = false; const a = audio; audio = null; medMsg('The meditation didn\'t load. Check your signal and tap play again.'); if (a) a.removeAttribute('src'); });
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'The Emotional Resonance Meditation', artist: 'Olly Henson', artwork: [{ src: '/icon-512.png?v=3', sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.setActionHandler('seekbackward', () => skip(-15));
+      navigator.mediaSession.setActionHandler('seekforward', () => skip(15));
+    } catch (e) {}
+  }
+  return audio;
+}
+function medMsg(m) { med.msg = m; const el = $('#ms'); if (el) el.textContent = m; }
+function medUI() {
+  if (!audio) return; med.t = audio.currentTime; const T = medLen();
+  if ($('#mb')) { $('#mb').style.width = Math.min(100, med.t / T * 100) + '%'; $('#me').textContent = fmtT(med.t); $('#mr').textContent = '-' + fmtT(T - med.t); }
+}
+function skip(s) { const a = getAudio(); a.currentTime = Math.max(0, Math.min(medLen() - 1, (a.currentTime || 0) + s)); medUI(); }
+function stopMed() { if (audio) audio.pause(); med.playing = false; }
+
+// ---------- taps ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-act],[data-add],[data-day],[data-deep],[data-theme-pick],[data-device]'); if (!b) return;
+  if (b.dataset.device) { isIOS = b.dataset.device === 'ios'; isAndroid = !isIOS; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.themePick) { try { localStorage.setItem('dp_theme', b.dataset.themePick); } catch (x) {} applyTheme(); render(); return; }
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.add) { const id = b.dataset.add; day()[id]++; save(); bump = id; buzz(); render(); const v = day()[id]; toast(id === 'sym' ? 'That’s ' + v + (v === 1 ? ' time' : ' times') + ' today you brought the feeling back.' : 'That’s ' + v + (v === 1 ? ' block' : ' blocks') + ' released today.'); return; }
+  if (b.dataset.day) { sel = +b.dataset.day; render(); return; }
+  if (b.dataset.deep) { const w = weekKey(); D.deeper[w] = D.deeper[w] || {}; D.deeper[w][b.dataset.deep] = true; save(); render(); toast('Coming soon.'); return; }
+  const a = b.dataset.act;
+  if (a === 'skipInstall') { localStorage.setItem('dp_skipInstall', '1'); go(D.signedIn ? 'today' : 'email'); }
+  else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt.userChoice.then(() => { installEvt = null; render(); }); }
+  else if (a === 'sendCode' || a === 'resend') {
+    const v = a === 'resend' ? D.email : $('#em').value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(v)) { $('#er').textContent = 'Please enter your email address.'; return; }
+    const label = b.textContent; b.disabled = true; b.textContent = 'Sending…'; $('#er').textContent = '';
+    sendCode(v).then(r => {
+      b.disabled = false; b.textContent = label;
+      if (r.ok) { D.email = v; keep(); if (a === 'resend') { toast('New code sent. Check your email.'); $('#cd').value = ''; } else { go('code'); setTimeout(() => $('#cd') && $('#cd').focus(), 50); } return; }
+      const e = r.body.error; D.email = v; keep();
+      if (e === 'not member') return go('notmember');
+      if (e === 'ended') return go('ended');
+      $('#er').textContent = SEND_ERR[e] || SEND_ERR['try again'];
+    }).catch(() => { b.disabled = false; b.textContent = label; $('#er').textContent = 'Couldn\'t connect. Check your signal and try again.'; });
+  }
+  else if (a === 'verify') { const v = $('#cd').value.replace(/\D/g, ''); if (!/^\d{6}$/.test(v)) { $('#er').textContent = 'The code is 6 numbers.'; return; } b.disabled = true; b.textContent = 'Signing in…'; signIn(D.email, v).then(r => { if (!r.ok) { b.disabled = false; b.textContent = 'Sign in'; $('#er').textContent = CODE_ERR[r.body.error] || 'Something went wrong. Please try again.'; return; } history.replaceState({ s: 'today' }, '', '#today'); cur = 'today'; render(); toast('You\'re in. Welcome.'); }).catch(() => { b.disabled = false; b.textContent = 'Sign in'; $('#er').textContent = 'Couldn\'t connect. Check your signal and try again.'; }); }
+  else if (a === 'intro') { D.introSeen = true; keep(); render(); }
+  else if (a === 'toEmail') go('email');
+  else if (a === 'back') history.length > 1 ? history.back() : go('today');
+  else if (a === 'medToggle') { const d = day(); d.med = !d.med; save(); buzz(); render(); if (d.med) toast('Meditation done for today. Beautiful.'); }
+  else if (a === 'mPlay') { const au = getAudio(); if (!au.paused) au.pause(); else { medMsg('Loading…'); au.play().catch(() => medMsg('Tap play again to start.')); } }
+  else if (a === 'm-15') skip(-15);
+  else if (a === 'm+15') skip(15);
+  else if (a === 'video') { video = !video; render(); }
+  else if (a === 'undo') { const id = b.dataset.id; day()[id] = Math.max(0, day()[id] - 1); save(); buzz(); render(); toast('Taken one off.'); }
+  else if (a === 'signOut') { if (confirm('Sign out on this phone? Your practice stays saved to your account.')) { const tok = D.token; clearTimeout(saveT); fetch('/api/signout', { method: 'POST', headers: { authorization: 'Bearer ' + tok } }).catch(() => {}); D = { days: {}, deeper: {}, email: D.email, signedIn: false }; signedOut(); sel = null; go('email'); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'em') document.querySelector('[data-act=sendCode]').click(); if (e.key === 'Enter' && e.target.id === 'cd') document.querySelector('[data-act=verify]').click(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (dirty) { clearTimeout(saveT); push(); } return; } if (['today', 'week'].includes(cur)) render(); pull(); });
+
+keep();
+if (D.signedIn && !D.token) { D.signedIn = false; keep(); } else pull();
+cur = start();
+history.replaceState({ s: cur }, '', '#' + cur);
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

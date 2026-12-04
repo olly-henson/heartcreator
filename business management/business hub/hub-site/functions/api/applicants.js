@@ -78,16 +78,21 @@ export async function onRequestGet({ env }) {
   if (!env.GHL_TOKEN) return json({ ok: false, error: "GHL_TOKEN secret is missing in Cloudflare" }, 500);
   try {
     const cf = await ghl(env, "/locations/" + LOCATION_ID + "/customFields?model=contact");
-    const names = {};
+    const names = {}, eng = {};
     (cf.customFields || []).forEach(function (f) {
       const n = String(f.name || "").trim();
       if (/^(HA|FF|Scale) /i.test(n)) names[f.id] = n;
+      // Email engagement (Olly, 2026-11-25): kept by the 'Email engagement' workflow (open +1, click +3, Last Engaged = today)
+      if (/^engagement score$/i.test(n)) eng[f.id] = "score";
+      if (/^last engaged$/i.test(n)) eng[f.id] = "last";
     });
     const list = (await applicants(env)).map(function (c) {
-      const fields = {};
+      const fields = {}, em = { score: 0, last: "" };
       (c.customFields || c.customField || []).forEach(function (x) {
-        const n = names[x.id]; if (!n) return;
         const v = x.value != null ? x.value : x.field_value;
+        if (eng[x.id] === "score") em.score = Number(v) || 0;
+        if (eng[x.id] === "last" && v != null) em.last = String(v);
+        const n = names[x.id]; if (!n) return;
         if (v != null && String(v).trim() !== "") fields[n] = Array.isArray(v) ? v.join(", ") : String(v).trim();
       });
       return {
@@ -100,9 +105,12 @@ export async function onRequestGet({ env }) {
         country: c.country || "",
         dateAdded: c.dateAdded || "",
         loomSent: hasTag(c, TAG_LOOM),
-        joined: hasTag(c, TAG_JOINED),
+        joined: hasTag(c, TAG_JOINED) || hasTag(c, "cancelled heart attractor program"),   // leavers lose the joined tag (2026-12-04) but stay members on the board (Churned)
         planRequest: hasTag(c, TAG_PLAN) && !hasTag(c, TAG_APPLIED),   // came in through the DM plan form, not the application
-        removed: hasTag(c, "removed - not a fit"),   // Remove from GHL (2026-11-05): left out of every Hub stat
+        removed: hasTag(c, "removed - not a fit"),
+        emailScore: em.score,
+        emailLast: em.last,
+        emailUnsub: !!(c.dnd || hasTag(c, "unsubscribed") || (c.dndSettings && c.dndSettings.Email && c.dndSettings.Email.status === "active")),   // Remove from GHL (2026-11-05): left out of every Hub stat
         fields,
       };
     }).sort(function (a, b) { return String(b.dateAdded).localeCompare(String(a.dateAdded)); });

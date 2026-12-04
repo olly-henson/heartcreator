@@ -18,3 +18,9 @@ compatibility_date = "2026-09-01"
 binding = "HUB_KV"
 id = "f6ae5047d04c492d9409f74cdb3bb920"
 # preview_id = "PASTE_PREVIEW_KV_ID_HERE"
+
+# The Daily Practice app's KV (project hap-daily-practice, 2026-12-04): the Hub reads members' practice
+# (p:<email>) for the Delivery cards and quiet alerts, and writes mem:<email> when a member leaves or comes back.
+[[kv_namespaces]]
+binding = "DP_KV"
+id = "492c630661a8484e9713ddc0529812b3"

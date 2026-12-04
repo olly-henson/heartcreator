@@ -1,0 +1,14 @@
+# Cloudflare Pages project for the LIVE Daily Practice app (app.ollyhenson.com), 2026-12-04.
+# Deploy: node <wrangler.js> pages deploy public --project-name hap-daily-practice --branch main --commit-dirty=true
+# Secret GHL_TOKEN (set with: wrangler pages secret put GHL_TOKEN --project-name hap-daily-practice). Never in a file.
+# The old preview project (hap-daily-practice-preview, KV 8a2d60b7df6149b59acf4cd2b7cb80f8) is left as it was.
+name = "hap-daily-practice"
+pages_build_output_dir = "public"
+compatibility_date = "2026-09-01"
+
+# Keys: tok:<token> -> email · p:<email> -> {days, deeper, updated} · code:<email> -> sign-in code (15 min)
+#       mem:<email> -> {s, at} membership check · allow:<email> -> "1" let in by hand · rl:* -> rate limits
+#       audio:meditation -> the meditation mp3 (from audio/meditation.mp3, kept out of git)
+[[kv_namespaces]]
+binding = "DP_KV"
+id = "492c630661a8484e9713ddc0529812b3"

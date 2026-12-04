@@ -163,7 +163,7 @@ export async function onRequestGet({ env }) {
   allCache = null;
   try {
     const { ids, ha, dates } = await utmFieldIds(env);
-    const [plans, optins1, optins2, applied, scale, feeling, loom, joined] = await Promise.all([contactsWithTag(env, TAG_PLAN), contactsWithTag(env, TAG_OPTIN), contactsWithTag(env, TAG_OPTIN2), contactsWithTag(env, TAG_APPLIED), contactsWithTag(env, TAG_SCALE), contactsWithTag(env, TAG_FEELING), contactsWithTag(env, TAG_LOOM), contactsWithTag(env, TAG_JOINED)]);
+    const [plans, optins1, optins2, applied, scale, feeling, loom, joined] = await Promise.all([contactsWithTag(env, TAG_PLAN), contactsWithTag(env, TAG_OPTIN), contactsWithTag(env, TAG_OPTIN2), contactsWithTag(env, TAG_APPLIED), contactsWithTag(env, TAG_SCALE), contactsWithTag(env, TAG_FEELING), contactsWithTag(env, TAG_LOOM), contactsWithTag(env, TAG_JOINED).then(function (j) { return contactsWithTag(env, TAG_CANCELLED).then(function (c) { const seen = {}; return j.concat(c).filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return true; }); }); })]);   // leavers lose the joined tag (2026-12-04): still sales
 
     const optins = optins1.concat(optins2);
     const byId = {};
@@ -205,7 +205,7 @@ export async function onRequestGet({ env }) {
       if (hasTag(c, TAG_LOOM)) bump(c, saleSet, "loom", dateValue(c, dates.loom));
       // free clients (HA Plan "Free (testimonial)", 2026-10-27) aren't sales
       const isFree = fieldValue(c, dates.plan).indexOf("free") !== -1;
-      if (hasTag(c, TAG_JOINED) && !isFree) bump(c, saleSet, "joined", dateValue(c, dates.joined));
+      if ((hasTag(c, TAG_JOINED) || hasTag(c, TAG_CANCELLED)) && !isFree) bump(c, saleSet, "joined", dateValue(c, dates.joined));
     });
 
     // Members, anonymised: plan + dates + where they applied from. The Hub works out cash, MRR and churn from these.

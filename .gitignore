@@ -52,3 +52,8 @@ backups/
 
 # Sent emails with member quotes (repo is public)
 marketing/email-voice/2026-*-sent-emails.md
+
+# Daily Practice app: paid meditation audio, uploaded to KV, never in the public repo (2026-12-04)
+delivery/daily-practice-app/audio/
+delivery/daily-practice-app/how-to-videos/
+delivery/daily-practice-app/video/

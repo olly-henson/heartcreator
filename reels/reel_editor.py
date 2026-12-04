@@ -162,7 +162,7 @@ def fix_words(words):
 DM_MISHEARD = {"hear", "dare", "dear", "deem", "diem", "team", "deeam", "beam", "de", "d", "dee", "dean"}
 
 
-def plan(words):
+def plan(words, with_hook=True):
     """Returns hook (text, start, end) and a list of captions [{'parts':[(text,green)], 's','e'}]."""
     # hook = first sentence
     i = 0
@@ -176,6 +176,8 @@ def plan(words):
     hook = (" ".join(clean(w["w"]).rstrip(",;:") if k == len(hook_words) - 1 else w["w"] for k, w in enumerate(hook_words)),
             0.0, words[i + 1]["s"] if i + 1 < len(words) else words[i]["e"])
     rest = words[i + 1:]
+    if not with_hook:  # --no-hook: every word is captioned from the start
+        rest = words
 
     # mark terms that get their own green caption
     low = [re.sub(r"[^a-z]", "", w["w"].lower()) for w in rest]
@@ -698,7 +700,7 @@ def encoder():
         return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18"]
 
 
-def main(src, out, hook_text=None, words_only=False):
+def main(src, out, hook_text=None, words_only=False, no_hook=False):
     ENC = encoder()
     tmp = tempfile.mkdtemp(prefix="reel_")
     wav = os.path.join(tmp, "a.wav")
@@ -732,7 +734,7 @@ def main(src, out, hook_text=None, words_only=False):
             w["s"], w["e"] = remap(w["s"], keep, speed), remap(w["e"], keep, speed)
         length = sum(b - a for a, b in keep) / speed
         print(f"fit to {MAX_LEN}s: {src_len:.2f}s -> {length:.2f}s ({len(keep) - 1} pauses shortened, speed x{speed:.3f})")
-    hook, caps = plan(words)
+    hook, caps = plan(words, not no_hook)
     if hook_text:  # what he SAID, spelled like the calendar where it's the same word (Olly 2026-11-04), + calendar emoji
         # 2026-11-16: a pause mid-hook cut it to "How to find a ♥️". If the spoken hook is much shorter than the calendar's,
         # take his words up to the end of that first sentence (at most the calendar's length + 5 words).
@@ -760,13 +762,15 @@ def main(src, out, hook_text=None, words_only=False):
         cover, cover_info = cover_pick.make_cover(src, t0, t1, hook[0])
     except Exception as e:
         print(f"cover: skipped ({e})")
+    if no_hook:  # how-to videos for the Daily Practice app (2026-12-04): captions only, no hook, no cover frame; head position still places the captions
+        cover = None
     hook_top, cap_top = place(hook[0], (cover_info or {}).get("head_med"), (cover_info or {}).get("head_hook"))
     print(f"placed: hook top {hook_top}px, captions top {cap_top}px (head {(cover_info or {}).get('head_med')})")
     blank = os.path.join(tmp, "blank.png")
     Image.new("RGBA", (W, STRIP_H), (0, 0, 0, 0)).save(blank)
     hp = os.path.join(tmp, "hook.png")
     hook_png(hook[0], hp, hook_top)
-    timeline = [(hp, 0.0, hook[2])]
+    timeline = [] if no_hook else [(hp, 0.0, hook[2])]
     for k, c in enumerate(caps):
         nxt = caps[k + 1]["s"] if k + 1 < len(caps) else length
         end = nxt if nxt - c["e"] < HIDE_GAP else c["e"] + 0.2
@@ -818,8 +822,9 @@ if __name__ == "__main__":
             _s.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
-    # reel_editor.py RAW [OUT] [--hook "calendar hook"] [--words-only]
-    args, hook_text, words_only = [], None, False
+    # reel_editor.py RAW [OUT] [--hook "calendar hook"] [--words-only] [--no-hook]
+    # --no-hook = captions only (app how-to videos). Run by hand like this, nothing is posted: only upload_server.py posts.
+    args, hook_text, words_only, no_hook = [], None, False, False
     a = sys.argv[1:]
     while a:
         x = a.pop(0)
@@ -827,8 +832,10 @@ if __name__ == "__main__":
             hook_text = a.pop(0)
         elif x == "--words-only":
             words_only = True
+        elif x == "--no-hook":
+            no_hook = True
         else:
             args.append(x)
     src = args[0]
     out = args[1] if len(args) > 1 else os.path.splitext(src)[0] + " - edited.mp4"
-    main(src, out, hook_text, words_only)
+    main(src, out, hook_text, words_only, no_hook)
