@@ -25,7 +25,7 @@ PARAS = [  # rewritten 2026-11-16 to match the new results page; 2026-12-04 beli
     "You build the deep subconscious belief you need to meet someone special and build an amazing life together.",
     "This process is called <b>Emotional Resonance</b>.",
     "Knowing your emotion isn't enough. You have to embody it daily.",
-    "If you'd like to use <b>Emotional Resonance</b> to build the belief you need to meet your perfect partner and build a life together, apply for The Heart Attractor Program ===&gt; <a href='%s' target='_blank'>here</a>" % LINK,
+    "If you'd like to put <b>Emotional Resonance</b> into practice and get things moving, you can do that by applying for The Heart Attractor Program ===&gt; <a href='%s' target='_blank'>here</a>" % LINK,
     "♥️ It's how I met my wife.",
     "Speak soon,",
     "Olly",

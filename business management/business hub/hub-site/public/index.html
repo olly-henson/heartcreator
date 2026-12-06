@@ -5709,7 +5709,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var s = lmStore(a.id);
     if (s.stage){ if (s.stage === "loom") s.loom = true; if (s.stage === "nofit") s.archived = true; delete s.stage; } // v1 records
     if (s.archived) return "nofit";
-    if (s.product || (a.joined && s.product !== "")) return "joined";
+    if (s.product || (a.joined && !s.noJoin)) return "joined";   // noJoin = Olly took a GHL member out of Joined by hand (2026-12-05)
     if (s.quiet && !base) return "quiet";
     var F = lmFlags(a);
     if (F.joinClick) return "joinclick";
@@ -6641,7 +6641,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     s.archived = st === "nofit";
     if (st === "nofit") return;
     if (st === "vnsent"){ s.waSent = true; if (a.email) s.emSent = true; s.waReply = s.emReply = false; s.recorded = false;
-      s.confirmed = s.planSent = s.planRead = s.loom = s.watched = s.joinClick = false; s.product = ""; dvJoinStamp(s); return; }
+      s.confirmed = s.planSent = s.planRead = s.loom = s.watched = s.joinClick = false; s.product = ""; if (a.joined) s.noJoin = true; dvJoinStamp(s); return; }
     var sent = s.waSent || s.emSent, rep = s.waReply || s.emReply;
     s.recorded = false;
     if (st === "new"){ s.waSent = s.emSent = s.waReply = s.emReply = false; }
@@ -6651,6 +6651,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     // later steps: true up to this column, explicit false after it (so the tracking doesn't pull them forward again)
     s.confirmed = i >= 3; s.planSent = i >= 4; s.planRead = i >= 5; s.loom = i >= 6; s.watched = i >= 7; s.joinClick = i >= 8;
     s.product = st === "joined" ? (s.product || "monthly") : "";
+    if (st === "joined") delete s.noJoin; else if (a.joined) s.noJoin = true;
     dvJoinStamp(s);
   }
   function lmMoney(){
@@ -7085,7 +7086,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         if (k === "ghlremove"){ lmRemove(a2, b); return; }
         if (k === "fudone"){ var di = b.parentNode.querySelector(".lmfudate"), dv = (di && di.value) || lmToday(); if (dv > lmToday()) dv = lmToday();
           s4.followUps = (s4.followUps || []).filter(function(x){ return x !== dv; }).concat([dv]).sort(); markDirty(); renderLooms(); return; }
-        if (k === "monthly" || k === "annual"){ s4.product = s4.product === k ? "" : k; dvJoinStamp(s4); }
+        if (k === "monthly" || k === "annual"){ s4.product = s4.product === k ? "" : k; if (s4.product) delete s4.noJoin; else if (a2.joined) s4.noJoin = true; dvJoinStamp(s4); }
         else if (k === "nofit"){ s4.archived = !s4.archived; if (s4.archived) s4.quiet = false; }
         else if (k === "quiet"){ s4.quiet = !s4.quiet; if (s4.quiet) s4.archived = false; }
         else if (k === "committed"){ var cm = !(s4.waReply || s4.emReply); s4.waReply = cm; s4.emReply = false; if (cm && !s4.waSent && !s4.emSent) s4.waSent = true; }
@@ -7190,10 +7191,19 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function hubMemFix(){ hubMembers(); if (hubMemMig){ hubMemMig = false; applyMembersToTabs(); markDirty(); } }
   function dvVisible(){ var t = document.getElementById("tab-delivery"); return !!(t && !t.hidden); }
   // Joined in GHL (Skool tag) but no plan saved yet: the card already shows Monthly $250, so save it, else cash/MRR skip them (2026-11-23)
+  // 2026-12-05 (a new member): moving a card between columns used to save product "" and that blocked this forever. Now any empty
+  // product joins, unless Olly took them out of Joined by hand (s.noJoin). Plan: GHL "HA Plan" Annual -> annual, Free -> skipped,
+  // else monthly (Olly switches it on the card if they chose annual). Joined date: GHL "Joined Date", else today.
   function lmJoinSync(){
     var ch = false;
     (lmData || []).forEach(function(a){ if (!a.joined) return; var s = lmStore(a.id);
-      if (s.product === undefined && !s.archived && !s.removed){ s.product = "monthly"; if (!s.joinedAt) s.joinedAt = todayISO(); ch = true; } });
+      if (s.product || s.noJoin || s.archived || s.removed) return;
+      var f = a.fields || {}, hp = String(f["HA Plan"] || "").toLowerCase(), jd = String(f["Joined Date"] || "");
+      if (hp.indexOf("free") !== -1) return;
+      if (/^\d+$/.test(jd)) jd = new Date(Number(jd)).toISOString();
+      s.product = hp.indexOf("annual") !== -1 ? "annual" : "monthly";
+      if (!s.joinedAt) s.joinedAt = /^\d{4}-\d{2}-\d{2}/.test(jd) ? jd.slice(0, 10) : todayISO();
+      s.autoJoined = new Date().toISOString(); ch = true; });
     if (ch){ try { applyMembersToTabs(); } catch(e){} markDirty(); }
   }
   function dvJoinStamp(s){

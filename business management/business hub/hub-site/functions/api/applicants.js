@@ -81,7 +81,7 @@ export async function onRequestGet({ env }) {
     const names = {}, eng = {};
     (cf.customFields || []).forEach(function (f) {
       const n = String(f.name || "").trim();
-      if (/^(HA|FF|Scale) /i.test(n)) names[f.id] = n;
+      if (/^(HA|FF|Scale) /i.test(n) || /^joined date$/i.test(n)) names[f.id] = n;   // Joined Date: auto-join on the Hub card (2026-12-05)
       // Email engagement (Olly, 2026-11-25): kept by the 'Email engagement' workflow (open +1, click +3, Last Engaged = today)
       if (/^engagement score$/i.test(n)) eng[f.id] = "score";
       if (/^last engaged$/i.test(n)) eng[f.id] = "last";
