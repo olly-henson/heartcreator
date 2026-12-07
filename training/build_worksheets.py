@@ -236,8 +236,26 @@ def sheet_eys():
     d['css'] += BONUS_CSS
     return d, 'Embody Your Symbol', [page('The Heart Attractor Program &middot; Bonus Training', inner, 1, 1)]
 
-SHEETS = {'2': sheet2, '3': sheet3, '4': sheet4, '6': sheet6, 'tth': sheet_tth, 'eys': sheet_eys}
-for key in (sys.argv[1:] or ['2', '3', '4', '6']):   # bonus sheets: python build_worksheets.py tth eys
+def sheet_dsr():   # Deep Subconscious Release, same format as Embody Your Symbol (Olly 2026-12-07)
+    d = deck('deep-subconscious-release-bonus.html')
+    days = next(re.search(r'(<div class="days d3">.*)</div>\s*$', s, re.S).group(1) for s in d['slides'].values() if 'class="days d3"' in s)
+    inner = """  <h1>Deep <em>Subconscious Release</em></h1>
+  <p class="lead">Let old feelings leave your body.</p>
+  <div class="big"><p>Feel it where it sits <em>and let it release on its own.</em></p><small>Old feelings stored in your body keep the old belief running.</small></div>
+  <h2><small>The Steps</small>How To <em>Do It</em></h2>
+  %s
+  <h2><small>Anywhere</small>Use It <em>Through Your Day</em></h2>
+  %s
+  <div class="rule"><b>Whenever an old feeling comes up,</b> wherever you are: notice where it sits in your body and stay with it until it lets go.</div>""" % (_cards(d, [
+        (4, 'Notice Where', 'An old, uncomfortable feeling comes up. Notice where you feel it: forehead, throat, chest, solar plexus or gut.'),
+        (5, 'Attention There', 'Bring your full attention to it. Not half on your phone or the TV.'),
+        (6, 'Stay With It', 'Stay with the tension. No special breathing. Don&rsquo;t try to let it go or get angry at it.'),
+        (7, 'Let It Release', 'It lets go on its own. Your body relaxes. A breath or two in, then a release out.')], 'c2'), days)
+    d['css'] += BONUS_CSS + '.steps.c2 .pic { height:200px; } .page .days.d3 .day svg { height:180px; } .page .rule { margin-top:22px; } .page .loosen { display:none; }'
+    return d, 'Deep Subconscious Release', [page('The Heart Attractor Program &middot; Bonus Training', inner, 1, 1)]
+
+SHEETS = {'2': sheet2, '3': sheet3, '4': sheet4, '6': sheet6, 'tth': sheet_tth, 'eys': sheet_eys, 'dsr': sheet_dsr}
+for key in (sys.argv[1:] or ['2', '3', '4', '6']):   # bonus sheets: python build_worksheets.py tth eys dsr
     d, title, pages = SHEETS[key]()
     slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
     out = os.path.join(HERE, 'pdfs', slug + '-exercise-sheet.html')

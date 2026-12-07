@@ -1,6 +1,7 @@
 """Builds the two bonus trainings (Olly, 2026-11-27), same Google Vids frame as The Emotional Resonance Method:
   training/talk-to-the-heart.html   (mind and heart coherence: talk to your heart in the present tense)
   training/embody-your-symbol.html  (keep your R in the centre of your chest and let it melt in, eyes open or closed)
+  training/deep-subconscious-release-bonus.html  (DSR in the Embody format, Olly 2026-12-07; the 20-slide deep-subconscious-release.html is kept)
 Exercise wording = Olly's words (2026-11-27). Frame/CSS/JS come from the-emotional-resonance-method.html (build that first).
 Run: python training/build_bonus_trainings.py"""
 import os, re
@@ -19,6 +20,10 @@ head = head.replace('</style>', '''
 .days.d3 { grid-template-columns:repeat(3,1fr); grid-template-rows:1fr; }
 .days.d3 span { font-size:23px; padding:12px 18px; }
 .says { display:flex; flex-direction:column; gap:16px; justify-content:center; height:100%; border-radius:22px; background:var(--tint); padding:0 50px; }
+.tense { transform-box:fill-box; transform-origin:center; animation:tense 1.8s ease-in-out infinite; }
+@keyframes tense { 0%,100% { transform:scale(.9); opacity:.7; } 50% { transform:scale(1.12); opacity:1; } }
+.loosen { animation:loosen 5s ease-in-out infinite; }
+@keyframes loosen { 0%,15% { opacity:1; } 70%,100% { opacity:0; } }
 .says div { font-family:var(--display); font-weight:700; font-size:30px; line-height:1.25; color:var(--ink); padding-left:28px; border-left:5px solid var(--violet); }
 </style>''', 1)
 
@@ -299,3 +304,103 @@ E.append(slide('The Whole Exercise', 'It&rsquo;s <em>That Simple</em>', '',
                      'Let it melt into you', 'Do it anywhere, eyes open or closed'])))
 # 'Message Me Any Time' close removed (Olly 2026-11-27)
 write('embody-your-symbol.html', 'Embody Your Symbol', E)
+
+
+# ======================= DEEP SUBCONSCIOUS RELEASE (Embody format, Olly 2026-12-07) =======================
+# Olly's own wording (2026-12-03): an uncomfortable feeling is the cue; notice where it sits (forehead, throat, centre of the
+# chest, solar plexus, gut); bring full attention there and STAY with the tension; no special breathing, no trying to let go,
+# no getting angry at it; it releases on its own (a couple of seconds to a few minutes): the body relaxes, a breath or two in,
+# then a release out = an old subconscious emotional state leaving. Use it whenever an old feeling comes up.
+SPOTS = {'Throat': (350, 26), 'Chest': (SX, SY), 'Solar plexus': (350, 262), 'Gut': (350, 340)}   # Chest = breastbone, same spot as the R in Embody
+
+
+def knot(x, y, k=1.0, cls='tense'):
+    """a tight knot of tension"""
+    return ('<g transform="translate(%d %d) scale(%g)"><g class="%s"><circle r="30" fill="var(--red)" fill-opacity=".16"/>'
+            '<path d="M-16 2 C-14 -16 10 -18 14 -4 C18 10 -6 18 -12 6 C-16 -4 -2 -12 6 -6 C12 0 4 10 -2 4 M-20 -8 C-8 -22 18 -14 18 4 C18 20 -10 22 -18 8"'
+            ' fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></g>') % (x, y, k, cls)
+
+
+def attention(x, y, r=46):
+    return ('<circle cx="%d" cy="%d" r="%d" fill="none" stroke="var(--violet)" stroke-width="4"/>'
+            '<circle class="ripple" cx="%d" cy="%d" r="%d" fill="none" stroke="var(--violet)" stroke-width="3"/>') % (x, y, r, x, y, r)
+
+
+SP = SPOTS['Solar plexus']
+D = []
+D.append(slide('Bonus Training', 'Deep <em>Subconscious Release</em>', 'Let old feelings leave your body.',
+               statement('Every feeling you&rsquo;ve had is stored in your body. <em>Now let the old ones go.</em>',
+                         'A practice you can use any time an old feeling comes up.'), 'Cover'))
+D.append(slide('What It Is', 'Your Body Is <em>Your Subconscious</em>', '',
+               statement('Old feelings stay stored in your body <em>and keep the old belief running.</em>',
+                         'Every emotional experience is felt in the body. Stored emotions become beliefs and loops.')))
+D.append(slide('Why It Works', 'Feel It, <em>Don&rsquo;t Fight It</em>', '',
+               compare(('Not Like This', 'Push It Down Or Think It Through', 'You distract yourself or try to work it out in your head. The feeling stays stored and the loop keeps running.', 'Still stuck'),
+                       ('Like This', 'Feel It Where It Sits', 'You give the feeling your full attention in your body. It releases, and an old part of you leaves.', 'Released'))))
+# Step 1: torso scaled down with a head on top, so the forehead shows too (Olly 2026-12-07)
+def _p(x, y):
+    return 105 + .7 * x, 120 + .7 * y
+head1 = ('<ellipse class="fig" cx="350" cy="64" rx="50" ry="58" fill="#fff"/>'
+         '<circle cx="331" cy="70" r="5" fill="var(--ink)"/><circle cx="369" cy="70" r="5" fill="var(--ink)"/>'
+         '<path d="M336 94 q14 8 28 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>')
+pts = [('Forehead', (350, 34), 1)] + [(n, _p(*SPOTS[n]), sd) for n, sd in (('Throat', 1), ('Chest', -1), ('Solar plexus', 1), ('Gut', -1))]
+lab = ''
+for name, (x, y), side in pts:
+    tx = 545 if side > 0 else 155
+    lab += '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="var(--violet)" stroke-width="3" stroke-dasharray="5 6"/>' % (x, y, 16 if name == 'Forehead' else 18)
+    lab += '<line class="sight" x1="%d" y1="%d" x2="%d" y2="%d"/>' % (x + 20 * side, y, tx - 10 * side, y)
+    lab += '<text x="%d" y="%d" text-anchor="%s" font-size="22" font-weight="700" fill="var(--purple)">%s</text>' % (tx, y + 8, 'start' if side > 0 else 'end', name)
+cx_, cy_ = _p(SX, SY)
+lab += '<path d="%s" transform="translate(%d %d) scale(.7)" fill="#ec4899"/>' % (HEART, cx_, cy_)
+spx, spy = _p(*SP)
+step1 = '<g transform="translate(105 120) scale(.7)">' + torso('') + '</g>' + head1 + lab + knot(spx, spy, .65)
+D.append(slide('Exercise · Step 1', 'Notice <em>Where You Feel It</em>', 'An uncomfortable feeling is your cue.',
+               anatomy(step1,
+                       'A figure from the head to the waist with the places a feeling can sit: forehead, throat, chest, solar plexus and gut',
+                       ['An old, uncomfortable feeling comes up', 'Notice where you feel it in your body',
+                        'Forehead, throat, chest, solar plexus or gut'])))
+D.append(slide('Exercise · Step 2', 'Bring Your <em>Attention There</em>', '',
+               anatomy(torso(knot(SP[0], SP[1]) + attention(SP[0], SP[1])),
+                       'The chest from the front, attention resting on a knot of tension in the solar plexus',
+                       ['Bring your attention to where you feel it', 'Give it your full attention',
+                        '<b class="p">Not half on your phone or the TV</b>'])))
+D.append(slide('Exercise · Step 3', 'Stay With <em>The Tension</em>', '',
+               anatomy(torso(knot(SP[0], SP[1], 1.15) + attention(SP[0], SP[1], 52)),
+                       'The chest from the front, attention staying steady on the knot of tension',
+                       ['Stay with the tension', 'Don&rsquo;t breathe in any special way', 'Don&rsquo;t try to let it go or get angry at it',
+                        '<b class="p">Just stay with it</b>'])))
+D.append(slide('Exercise · Step 4', 'Let It <em>Release On Its Own</em>', '',
+               anatomy(torso(''.join('<circle class="spread%s" cx="%d" cy="%d" r="46" fill="var(--violet)" opacity=".22"/>' % (d, SP[0], SP[1]) for d in ('', ' d2', ' d3'))
+                             + knot(SP[0], SP[1], 1, 'loosen')),
+                       'The chest from the front, the knot of tension loosening and a soft glow spreading out as it releases',
+                       ['It lets go by itself, in seconds or a few minutes', 'Your body relaxes',
+                        'A breath or two in, then a release out', '<b class="p">That&rsquo;s an old part of you leaving</b>'])))
+DSR_SCENES = [
+    ('No reply, left on Seen',
+     '<line x1="10" y1="135" x2="230" y2="135" stroke="#d9c7f0" stroke-width="4"/>'
+     '<rect class="furn" x="44" y="50" width="152" height="56" rx="12" style="fill:#efe6fa"/>'
+     '<rect class="furn" x="26" y="78" width="28" height="50" rx="9" style="fill:#efe6fa"/><rect class="furn" x="186" y="78" width="28" height="50" rx="9" style="fill:#efe6fa"/>'
+     '<rect class="furn" x="54" y="98" width="132" height="28" rx="7" style="fill:#fff"/><path class="furn" d="M60 128 V134 M180 128 V134"/>'
+     '<circle class="fig" cx="120" cy="40" r="13" fill="#fff"/>'
+     '<path class="fig" d="M120 53 V98 M120 64 L108 84 L116 92 M120 64 L132 84 L124 92 M114 98 L106 106 V134 M126 98 L134 106 V134"/>'
+     '<rect x="112" y="80" width="16" height="24" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="3"/>' + knot(120, 70, .42)),
+    ('Doubts at your desk',
+     '<path class="furn" d="M54 52 V100 H92 M58 100 V134 M88 100 V134 M118 92 H212 M126 92 V134 M204 92 V134 M146 92 H182 L190 62"/>'
+     '<circle class="fig" cx="80" cy="40" r="13" fill="#fff"/><path class="fig" d="M79 53 L77 98 L120 100 L124 134 M78 66 L106 84 L140 88"/>'
+     '<ellipse cx="122" cy="18" rx="20" ry="13" fill="#d9cfe6"/><text x="122" y="25" text-anchor="middle" font-size="18" font-weight="900" fill="var(--red)">?</text>'
+     + knot(80, 76, .42)),
+    ('Another wedding invite',
+     '<line x1="10" y1="135" x2="230" y2="135" stroke="#d9c7f0" stroke-width="4"/>' +
+     mini_fig(48, cls='furn', r_sym=False) + mini_fig(78, cls='furn', r_sym=False)
+     + '<path d="%s" transform="translate(63 14) scale(.5)" fill="#ec4899"/>' % HEART
+     + mini_fig(170, r_sym=False) + knot(170, 74, .42)),
+]
+D.append(slide('Anywhere', 'Use It <em>Through Your Day</em>', 'Whenever an old feeling comes up. Feel it where it sits and stay with it.',
+               '<div class="days d3">' + ''.join(
+                   '<div class="day"><svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="%s">%s</svg><span>%s</span></div>' % (t, svg, t)
+                   for t, svg in DSR_SCENES) + '</div>'))
+D.append(slide('The Whole Exercise', 'It&rsquo;s <em>That Simple</em>', '',
+               rows(['Notice where you feel the old feeling in your body', 'Bring your full attention there',
+                     'Stay with the tension, no special breathing, no trying to let go', 'Let it release on its own',
+                     'Do it any time an old feeling comes up'])))
+write('deep-subconscious-release-bonus.html', 'Deep Subconscious Release', D)

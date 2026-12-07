@@ -235,6 +235,10 @@ b.p { color:var(--purple); }
 .days.d3 { grid-template-columns:repeat(3,1fr); grid-template-rows:1fr; }
 .days.d3 span { font-size:23px; padding:12px 18px; }
 .says { display:flex; flex-direction:column; gap:16px; justify-content:center; height:100%; border-radius:22px; background:var(--tint); padding:0 50px; }
+.tense { transform-box:fill-box; transform-origin:center; animation:tense 1.8s ease-in-out infinite; }
+@keyframes tense { 0%,100% { transform:scale(.9); opacity:.7; } 50% { transform:scale(1.12); opacity:1; } }
+.loosen { animation:loosen 5s ease-in-out infinite; }
+@keyframes loosen { 0%,15% { opacity:1; } 70%,100% { opacity:0; } }
 .says div { font-family:var(--display); font-weight:700; font-size:30px; line-height:1.25; color:var(--ink); padding-left:28px; border-left:5px solid var(--violet); }
 </style></head>
 <body>

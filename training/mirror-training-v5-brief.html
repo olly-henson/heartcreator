@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror Training v5 Brief</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: calm, clear, one-page brief Olly can approve at a glance
+   IDEA: the training's own look (white, purple, Playfair titles)
+   PICTURE: the two-choice fork (collapse vs let it pass) as the one drawing
+   COLOUR and TYPE: white, ink, purple #6b21a8; Playfair Display + Inter
+   LAYOUT: one column, goal first, then 5 points, then the slide flow */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15111b);--ink:light-dark(#1d1527,#efe9f6);--soft:light-dark(#4a4057,#b9aecb);--p:light-dark(#6b21a8,#c49bf2);--tint:light-dark(#f5f0fb,#221a2c);--line:light-dark(#e2d4f4,#3a2d4a);--red:light-dark(#b42318,#f08a80);--green:light-dark(#1a7f37,#6fd18c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px)}
+h1{font:900 clamp(32px,5vw,46px)/1.08 "Playfair Display",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h2{font:700 26px/1.15 "Playfair Display",Georgia,serif;margin:44px 0 12px}
+.goal{font-size:20px;color:var(--soft);margin:0}
+.goal b{color:var(--ink)}
+ol.pts{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.pts li{background:var(--tint);border-radius:16px;padding:18px 22px}
+ol.pts b{display:block;font-size:19px;margin-bottom:4px}
+.fork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.fork div{border:2px solid;border-radius:14px;padding:12px 16px;font-size:16px}
+.fork .c{border-color:var(--red)}.fork .c b{color:var(--red)}
+.fork .l{border-color:var(--green)}.fork .l b{color:var(--green)}
+.daily{display:grid;gap:10px;margin-top:10px}
+.daily div{display:flex;gap:14px;align-items:baseline}
+.daily i{font-style:normal;font-weight:700;color:var(--p);flex:none;width:1.4em}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:2.4em;color:var(--p);font-weight:700;text-align:right;padding-right:14px}
+td:nth-child(2){font-weight:600;width:42%}
+td span{color:var(--soft)}
+.tag{font-size:13px;font-weight:700;color:var(--p);margin-left:6px}
+.note{margin-top:36px;font-size:15px;color:var(--soft)}
+@media(max-width:600px){.fork{grid-template-columns:1fr}td:nth-child(2){width:auto}}
+</style></head><body><main>
+
+<h1>Reality Is A Mirror: The Brief</h1>
+<p class="goal">The first training. By the end they <b>know exactly what to do every day</b>, and they quietly accept that this is <b>something they keep doing, not something they try</b>.</p>
+
+<h2>What it must land</h2>
+<ol class="pts">
+  <li><b>1. Reality is a mirror.</b>It reflects your image: the belief and the feeling you carry every day. It reflects with a delay.</li>
+  <li><b>2. Results come from holding the image.</b>The same belief and the same feeling, every day, whatever the mirror shows.</li>
+  <li><b>3. Why you kept falling off.</b>You looked at the reflection, saw nothing had changed and felt the old feeling. So you dropped the image and started a new plan. Every restart starts the delay again and gives "it can't happen for me" more proof. That's the stop-start loop of plans and programs.</li>
+  <li><b>4. Your attitude to things going wrong decides if you break the loop.</b>Zeland: the more importance you give it, the more of it the mirror sends back.
+    <div class="fork">
+      <div class="c"><b>Collapse into it</b><br>It becomes proof. You live in the pain and send the old image again.</div>
+      <div class="l"><b>Let it pass</b><br>Feel it in your body, don't feed it with the story. Then go back to the image.</div>
+    </div>
+  </li>
+  <li><b>5. What you do every day</b>Any time of day that fits.
+    <div class="daily">
+      <div><i>1</i><span>The meditation, once: put the image and the feeling in.</span></div>
+      <div><i>2</i><span>Embody your symbol: bring the feeling back through the day.</span></div>
+      <div><i>3</i><span>DSR: when an old feeling comes up, let it pass through the body.</span></div>
+    </div>
+  </li>
+</ol>
+
+<h2>Slide flow (12)</h2>
+<table>
+<tr><td>1</td><td>Reality Is A Mirror</td><td><span>Kept from v4</span></td></tr>
+<tr><td>2</td><td>The Image = Belief + Feeling</td><td><span>v4 slides 2 and 3 merged</span></td></tr>
+<tr><td>3</td><td>It Reflects Later</td><td><span>Delay and "today is an old reflection" merged</span></td></tr>
+<tr><td>4</td><td>Reality Catches Up</td><td><span>Kept</span></td></tr>
+<tr><td>5</td><td>Why You Kept Falling Off <span class="tag">New</span></td><td><span>The stop-start loop: try, look, nothing yet, old feeling, drop, new plan</span></td></tr>
+<tr><td>6</td><td>Every Restart Proves The Old Belief <span class="tag">New</span></td><td><span>Graph: each new plan resets the delay, the belief gets stronger</span></td></tr>
+<tr><td>7</td><td>The Mirror Never Smiles First</td><td><span>Kept</span></td></tr>
+<tr><td>8</td><td>When Things Go Wrong <span class="tag">New</span></td><td><span>The fork: collapse into it or let it pass</span></td></tr>
+<tr><td>9</td><td>Feel It, Don't Feed It <span class="tag">New</span></td><td><span>Importance (Zeland) + how DSR lets it pass</span></td></tr>
+<tr><td>10</td><td>Hold The Image When Reality Says Otherwise</td><td><span>Kept</span></td></tr>
+<tr><td>11</td><td>What You Do Every Day <span class="tag">New</span></td><td><span>The 3 practices, any time of day</span></td></tr>
+<tr><td>12</td><td>This Is How You Live Now <span class="tag">New</span></td><td><span>Subtle long-term buy-in: the people who get there keep sending the same image when nothing seems to change</span></td></tr>
+</table>
+<p class="note">Cut from v4: "Doesn't hear 'not'" and the changing-image graph (now part of slides 5 and 6). No timeframes anywhere.</p>
+
+</main></body></html>

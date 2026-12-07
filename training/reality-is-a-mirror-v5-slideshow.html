@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Formula For Finding Your Person</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* MEMBER TRAINING, TEACHING LAYOUT (Google Vids, square webcam). Built 2026-11-10.
+   Same look as the VSL slides (white, dark text, purple accents, Title Case) but laid out for teaching:
+     WEBCAM = landscape 16:9 top-right (x916 y94, 320x180 = 25% of the width), measured from the Google Vids sales-video recordings 2026-11-12. Set once, never moved, never covered.
+     HEAD   = eyebrow + title beside the webcam (x40 y40, 840 wide, ends by y260).
+     BOARD  = the whole lower slide for the teaching (x40 y290, 1200x390): diagrams, step cards, comparisons, examples.
+   Text is big on purpose (members watch on phones). Images go in "how to control your mental attention images/".
+   Keys: right/space/click = next, left = back, F = full screen. ?all = every slide, ?s=N = start on slide N, ?cam = draw the webcam box. */
+:root { --ink:#1d1527; --soft:#4a4057; --purple:#6b21a8; --violet:#7c3aed; --line:#ece6f3; --tint:#f5f0fb;
+  --red:#b42318; --redbg:#fdecec; --redline:#f3c1bd; --green:#1a7f37; --greenbg:#e7f6ec; --greenline:#b7e2c3;
+  --display:"Playfair Display", Georgia, serif; --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --letterbox:#14101a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --letterbox:#14101a; } }
+:root[data-theme="dark"] { --letterbox:#14101a; }
+html, body { margin:0; height:100%; background:var(--letterbox); font-family:var(--body); color:var(--ink); }
+.fsbtn { position:fixed; right:16px; bottom:16px; z-index:10; border:0; border-radius:10px; background:rgba(255,255,255,.92); color:#1d1527; font:600 14px var(--body); padding:10px 14px; cursor:pointer; box-shadow:0 2px 12px rgba(0,0,0,.25); transition:opacity .4s; }
+.count { position:fixed; left:16px; bottom:16px; z-index:10; color:#cfc6dc; font:600 13px var(--body); letter-spacing:.08em; transition:opacity .4s; }
+body.idle .fsbtn, body.idle .count, :fullscreen .fsbtn, :fullscreen .count { opacity:0; pointer-events:none; }
+.stage { position:fixed; inset:0; overflow:hidden; }
+.slide { width:1280px; height:720px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(var(--k,1));
+  background:#fff; overflow:hidden; display:none; box-shadow:0 4px 30px rgba(30,10,50,.12); font-family:var(--body); color:var(--ink); }
+.slide, .slide * { box-sizing:border-box; }
+.slide.on { display:block; }
+body.all .stage { position:static; padding:20px 0; }
+body.all .slide { display:block; position:relative; left:auto; top:auto; transform:none; margin:0 auto 24px; }
+
+/* the fixed frame */
+.cam { position:absolute; left:916px; top:94px; width:320px; height:180px; border-radius:4px; display:none;
+  border:3px dashed #cbb8e6; color:#9a86b8; font:600 15px var(--body); place-items:center; text-align:center; background:rgba(255,255,255,.6); }
+body.showcam .cam { display:grid; }
+.head { position:absolute; left:40px; top:40px; width:840px; height:220px; display:flex; flex-direction:column; justify-content:center; }
+.eyebrow { font-size:17px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--purple); }
+.slide h1 { font-family:var(--display); font-weight:900; font-size:54px; line-height:1.08; margin:12px 0 0; text-wrap:balance; }
+.slide h1 em { font-style:normal; color:var(--purple); }
+.head .sub { font-size:25px; line-height:1.4; margin:14px 0 0; color:var(--soft); }
+.board { position:absolute; left:40px; top:290px; width:1200px; height:390px; }
+.center { display:flex; align-items:center; justify-content:center; }
+b.p { color:var(--purple); }
+
+/* wide photo strip */
+.strip { width:100%; height:100%; border-radius:22px; overflow:hidden; background:#f3eff8; border:1px solid var(--line); }
+.strip img { width:100%; height:100%; object-fit:cover; display:block; }
+.ph-box { display:none; width:100%; height:100%; place-items:center; color:#8a7f99; font:600 18px var(--body); border:2px dashed #d9c7f0; border-radius:inherit; }
+
+/* chain: A -> B -> C */
+.chain { display:flex; align-items:center; gap:18px; height:100%; }
+.chain .box { flex:1; height:250px; border-radius:22px; background:var(--tint); border:2px solid #e2d4f4; display:flex; flex-direction:column; justify-content:center; padding:0 30px; }
+.chain .box.end { background:var(--purple); border-color:var(--purple); color:#fff; }
+.chain .box small { font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); }
+.chain .box.end small { color:#e3d2fb; }
+.chain .box strong { font-family:var(--display); font-size:38px; line-height:1.1; margin-top:8px; }
+.chain .box span { font-size:21px; line-height:1.35; margin-top:10px; color:var(--soft); }
+.chain .box.end span { color:#f1e8fd; }
+.arrow { flex:none; width:44px; height:44px; color:var(--violet); }
+
+/* cards row */
+.cards { display:grid; gap:18px; height:100%; }
+.cards.c3 { grid-template-columns:repeat(3,1fr); } .cards.c4 { grid-template-columns:repeat(4,1fr); } .cards.c2 { grid-template-columns:repeat(2,1fr); }
+.card { border-radius:22px; background:var(--tint); border:2px solid #e2d4f4; padding:30px 26px; display:flex; flex-direction:column; }
+.card .n { width:52px; height:52px; border-radius:50%; background:var(--purple); color:#fff; font:700 24px var(--body); display:grid; place-items:center; }
+.card strong { font-family:var(--display); font-size:34px; line-height:1.1; margin-top:18px; }
+.card span { font-size:22px; line-height:1.38; margin-top:12px; color:var(--ink); }
+.card q { font-size:23px; line-height:1.35; margin-top:14px; font-weight:600; color:var(--purple); quotes:"\201C" "\201D"; }
+.card.on { background:var(--purple); border-color:var(--purple); color:#fff; }
+.card.on span, .card.on strong { color:#fff; } .card.on .n { background:#fff; color:var(--purple); }
+.card.dim { opacity:.45; }
+
+/* compare: problem vs solution */
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:22px; height:100%; }
+.side { border-radius:22px; padding:30px 32px; border:2px solid; display:flex; flex-direction:column; }
+.side.prob { background:#fff8f7; border-color:var(--redline); } .side.sol { background:#f6fcf8; border-color:var(--greenline); }
+.pill { align-self:flex-start; font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:7px 14px; border-radius:999px; border:1px solid; }
+.prob .pill { background:var(--redbg); color:var(--red); border-color:var(--redline); }
+.sol .pill { background:var(--greenbg); color:var(--green); border-color:var(--greenline); }
+.side strong { font-family:var(--display); font-size:36px; line-height:1.1; margin-top:14px; }
+.side span { font-size:22px; line-height:1.4; margin-top:10px; }
+.side .wave { margin-top:auto; font-size:18px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.prob .wave { color:var(--red); } .sol .wave { color:var(--green); }
+
+/* big statement */
+.statement { height:100%; border-radius:22px; background:var(--tint); display:flex; flex-direction:column; justify-content:center; padding:0 70px; }
+.statement p { font-family:var(--display); font-weight:900; font-size:46px; line-height:1.18; margin:0; }
+.statement p em { font-style:normal; color:var(--purple); }
+.statement small { font-size:23px; line-height:1.4; color:var(--soft); margin-top:18px; }
+
+/* example / how-to panel with a side note */
+.split { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; height:100%; }
+.example { border-radius:22px; background:#fff; border:2px solid var(--line); border-left:8px solid var(--violet); padding:30px 34px; display:flex; flex-direction:column; justify-content:center; }
+.example small, .note small { font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); }
+.example p { font-size:27px; line-height:1.4; margin:12px 0 0; }
+.note { border-radius:22px; background:var(--tint); padding:30px 32px; display:flex; flex-direction:column; justify-content:center; }
+.note p { font-size:24px; line-height:1.4; margin:12px 0 0; }
+.chips { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+.chips span { align-self:flex-start; font-size:25px; font-weight:600; color:var(--purple); background:#fff; border:2px solid #e2d4f4; border-radius:999px; padding:10px 22px; }
+
+/* numbered how-to rows */
+.rows { display:flex; flex-direction:column; gap:14px; margin-top:6px; }
+.rows div { display:flex; gap:16px; align-items:center; font-size:25px; line-height:1.3; }
+.rows i { flex:none; font-style:normal; width:44px; height:44px; border-radius:50%; border:2px solid var(--violet); color:var(--purple); font:700 20px var(--body); display:grid; place-items:center; background:#fff; }
+
+/* timeline walk-through */
+.walk { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; height:100%; }
+.walk .card small { font-size:15px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); margin-top:16px; }
+.walk .card strong { margin-top:4px; }
+
+/* checklist */
+.check { display:flex; flex-direction:column; gap:20px; justify-content:center; height:100%; border-radius:22px; background:var(--tint); padding:0 50px; }
+.check div { display:flex; gap:20px; align-items:center; font-size:28px; line-height:1.3; }
+.check div::before { content:"✓"; flex:none; width:48px; height:48px; border-radius:50%; background:#fff; border:3px solid var(--violet); color:var(--purple); font-size:24px; font-weight:700; display:grid; place-items:center; }
+
+/* exercise: stick figure at a desk focusing on a spot (2D line drawing) */
+.ex { display:grid; grid-template-columns:620px 1fr; gap:22px; height:100%; }
+.ex-rows { gap:12px; } .ex-rows div { font-size:22px; } .ex-rows i { width:40px; height:40px; font-size:18px; }
+.wallglow { animation:wg 2.4s ease-in-out infinite; }
+@keyframes wg { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+.cone { fill:var(--violet); opacity:.12; }
+.ripple { transform-box:fill-box; transform-origin:center; animation:ripple 2.6s ease-out infinite; }
+@keyframes ripple { from { transform:scale(.85); opacity:.8; } to { transform:scale(1.35); opacity:0; } }
+.ex-rows.tight { gap:7px; margin-top:4px; } .ex-rows.tight div { font-size:21px; } .ex-rows.tight i { width:34px; height:34px; font-size:16px; }
+.note .intro { font-size:22px; line-height:1.35; margin:10px 0 6px; }
+.scene { border-radius:22px; background:var(--tint); overflow:hidden; }
+.scene svg { width:100%; height:100%; display:block; }
+.fig { stroke:var(--ink); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.furn { stroke:#9b86b8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.sight { stroke:var(--violet); stroke-width:4; stroke-dasharray:4 14; stroke-linecap:round; animation:sight 1.2s linear infinite; }
+@keyframes sight { to { stroke-dashoffset:-18; } }
+.ring { fill:none; stroke:var(--violet); stroke-width:3; transform-origin:666px 128px; animation:ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform:scale(.6); opacity:.9; } to { transform:scale(2.4); opacity:0; } }
+/* belief loop slide: thought + feeling + repeat = belief */
+.loop { padding:24px 30px; gap:10px; }
+.loop .pill { margin-bottom:6px; }
+.eq { display:grid; grid-template-columns:118px 1fr; align-items:baseline; gap:12px; font-size:23px; line-height:1.3; }
+.eq b { font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.prob .eq b { color:var(--red); } .sol .eq b { color:var(--green); }
+.eq.res { margin-top:auto; padding-top:12px; border-top:2px solid; }
+.prob .eq.res { border-color:var(--redline); } .sol .eq.res { border-color:var(--greenline); }
+.eq.res span { font-family:var(--display); font-weight:900; font-size:30px; }
+.research { margin:16px 0 0; font-size:19px; color:var(--soft); text-align:center; }
+/* why-it-works slide: scattered vs coherent waves */
+.waves { width:100%; height:96px; margin:10px 0 4px; overflow:hidden; }
+.glide { animation:glide 4s linear infinite; }
+@keyframes glide { from { transform:translateX(0); } to { transform:translateX(-160px); } }
+/* title slide: full-height photo left, title under the webcam on the right */
+.cover-photo { position:absolute; left:0; top:0; width:560px; height:720px; overflow:hidden; background:#f3eff8; }
+.cover-photo img { width:100%; height:100%; object-fit:cover; object-position:67% center; display:block; }
+.cover-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,0) 82%, #fff 100%); }
+.cover-text { position:absolute; left:610px; top:280px; width:630px; height:400px; display:flex; flex-direction:column; justify-content:center; }
+.cover-text h1 { font-size:46px !important; line-height:1.1 !important; margin-top:14px !important; }
+.cover-rule { display:block; width:64px; height:5px; border-radius:3px; background:var(--violet); margin:22px 0 18px; }
+.cover-text p { font-size:21px; line-height:1.45; color:var(--soft); margin:0; text-wrap:pretty; }
+.why .side { padding:22px 30px; } .why .side strong { font-size:32px; margin-top:10px; } .why .waves { height:78px; margin:8px 0 2px; } .why .side span { font-size:21px; }
+/* eyes-closed recap: every step's picture in a grid */
+.stepgrid { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:8px; padding:10px; height:100%; box-sizing:border-box; }
+.gcell { position:relative; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e2d4f4; min-height:0; }
+.gcell svg { width:100%; height:100%; display:block; }
+.ex:has(.stepgrid) { grid-template-rows:390px; }
+.gcell.eyes { display:grid; place-items:center; background:var(--purple); color:#fff; font:700 17px var(--body); text-align:center; line-height:1.25; }
+.recap .intro { font-size:20px !important; margin:6px 0 4px !important; }
+.recap .ex-rows.tight { gap:4px; } .recap .ex-rows.tight div { font-size:19px; } .recap .ex-rows.tight i { width:30px; height:30px; font-size:14px; }
+.gcell i { position:absolute; left:6px; top:6px; font-style:normal; width:24px; height:24px; border-radius:50%; background:var(--purple); color:#fff; font:700 13px var(--body); display:grid; place-items:center; }
+/* breathe in / out of the heart (side view): in-arrow then out-arrow, heart grows on the in-breath */
+.flowdash { stroke-dasharray:14 12; animation:flowdash 1.1s linear infinite; }
+@keyframes flowdash { to { stroke-dashoffset:-26; } }
+.bin { animation:bin 8s ease-in-out infinite; } .bout { animation:bout 8s ease-in-out infinite; }
+@keyframes bin { 0%,100% { opacity:.18; } 8%,44% { opacity:1; } 54%,92% { opacity:.18; } }
+@keyframes bout { 0%,44% { opacity:.18; } 54%,92% { opacity:1; } 100% { opacity:.18; } }
+.hb8 { transform-box:fill-box; transform-origin:center; animation:hb8 8s ease-in-out infinite; }
+@keyframes hb8 { 0%,100% { transform:scale(.85); } 48% { transform:scale(1.28); } }
+.street { stroke-dasharray:28 14; animation:street 1.6s linear infinite; }
+@keyframes street { to { stroke-dashoffset:42; } }
+/* step 6: soft breathing field of attention */
+.breathe { transform-box:fill-box; transform-origin:center; animation:breathe 6s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { transform:scale(.94); opacity:.8; } 50% { transform:scale(1.04); opacity:1; } }
+.flow { transform-box:fill-box; transform-origin:center; animation:flow 6s ease-out infinite; opacity:0; }
+@keyframes flow { 0% { transform:scale(.6); opacity:0; } 20% { opacity:.7; } 100% { transform:scale(2.3); opacity:0; } }
+/* steps 9-11: relaxed space, relationship space, breathe through the heart */
+.slow { animation-duration:10s; }
+.floatup { transform-box:fill-box; transform-origin:center; animation:floatup 4.5s ease-out infinite; opacity:0; }
+@keyframes floatup { 0% { transform:translateY(20px) scale(.7); opacity:0; } 25% { opacity:.9; } 100% { transform:translateY(-90px) scale(1.1); opacity:0; } }
+.heartbreath { transform-box:fill-box; transform-origin:center; animation:heartbreath 6s ease-in-out infinite; }
+@keyframes heartbreath { 0%,100% { transform:scale(.85); } 50% { transform:scale(1.25); } }
+
+/* added for the full-course deck (2026-11-16) */
+.cards.c5 { grid-template-columns:repeat(6,1fr); gap:12px; }
+.cards.c5 .card { padding:24px 16px; justify-content:flex-start; }
+.cards.c5 .card strong { font-size:22px; margin-top:16px; }
+.cards.c5 .card.on .n { background:#fff; color:var(--purple); }
+.chain.c4 .box { padding:0 22px; } .chain.c5s { gap:10px; } .chain.c5s .box { padding:0 16px; height:270px; } .chain.c5s .box strong { font-size:23px; } .chain.c5s .box span { font-size:18px; } .chain.c5s .arrow { width:30px; height:30px; } .chain.c4 .box strong { font-size:27px; } .chain.c4 .box span { font-size:22px; }
+.ex-card strong { font-size:44px !important; color:var(--purple); }
+.card.on strong { color:#fff; }
+/* the worksheet page (Part 2), redrawn from find-your-emotional-resonance.html */
+.paper { background:#fff; border:2px solid #e2d4f4; border-radius:14px; box-shadow:0 18px 40px rgba(60,20,110,.14); transform:rotate(-1deg);
+  padding:26px 26px; display:flex; align-items:center; justify-content:center; }
+.paper.only { background:var(--tint); }
+/* Three Examples: three small worksheet pages side by side */
+.exs { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; align-items:start; height:100%; align-content:center; }
+.exs .lbl { font-size:15px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); margin:0 0 12px 6px; }
+.exs .paper { zoom:.6; width:620px; height:520px; align-items:center; padding:28px 22px; }
+.exs .paper .wgrid { grid-template-columns:1fr 96px 1fr; gap:12px; }
+.exs .paper .sym svg { width:96px; height:96px; margin-top:70px; }
+.exs .paper .wcol li { font-size:25px; line-height:1.25; margin-bottom:14px; padding-left:30px; } .exs .paper .wcol li.pick { padding:3px 14px 3px 40px; margin-left:-12px; } .exs .paper .wcol li.pick::before { left:14px; }
+.exs .paper .wcol b { font-size:32px; } .exs .paper .wcol p { font-size:20px; margin-bottom:12px; }
+.exs > div:nth-child(2) .paper { transform:rotate(1deg); } .exs > div:nth-child(3) .paper { transform:rotate(-.5deg); }
+.wgrid { display:grid; grid-template-columns:1fr 150px 1fr; gap:14px; align-items:start; width:100%; }
+.wcol b { display:inline-block; font-family:var(--display); font-weight:900; font-size:24px; color:var(--purple); border-bottom:3px solid var(--purple); margin-bottom:8px; }
+.wcol p { font-size:15px; font-style:italic; color:var(--soft); margin:0 0 6px; }
+.wcol ol { margin:0; padding:0; list-style:none; counter-reset:w; }
+.wcol li { counter-increment:w; font-size:17px; line-height:1.3; margin-bottom:9px; padding-left:22px; position:relative; }
+.wcol li::before { content:counter(w) "."; position:absolute; left:0; color:var(--purple); font-weight:700; }
+.wcol li.blank { height:22px; border-bottom:2px dashed #d9c7f0; margin-bottom:12px; }
+.wcol li.pick { display:inline-block; border:3px solid var(--violet); border-radius:999px; padding:2px 12px 2px 30px; margin-left:-10px; font-weight:700; color:var(--purple); }
+.wcol li.pick::before { left:10px; }
+.sym svg { width:150px; height:150px; display:block; margin-top:10px; }
+.sym.big svg { width:300px; height:300px; margin:0; }
+.note .why { font-size:21px; line-height:1.4; margin:18px 0 0; color:var(--soft); }
+.board > .rows { height:100%; background:var(--tint); border-radius:22px; padding:0 50px; justify-content:center; gap:22px; margin:0; }
+.board > .rows div { font-size:28px; } .board > .rows i { width:48px; height:48px; font-size:21px; }
+/* day-examples slide, Part 6 (2026-11-23): 6 small stick-figure scenes */
+.days { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr; gap:14px; height:100%; }
+.day { border-radius:18px; background:var(--tint); border:2px solid #e2d4f4; display:flex; flex-direction:column; overflow:hidden; }
+.day svg { flex:1; min-height:0; width:100%; display:block; }
+.day span { background:#fff; font-size:21px; font-weight:600; line-height:1.2; padding:9px 16px; color:var(--ink); }
+.day .fig { stroke-width:5; } .day .furn { stroke-width:5; }
+
+/* the mirror of reality (2026-11-29) */
+.full { height:100%; border-radius:22px; background:var(--tint); overflow:hidden; }
+.full svg { width:100%; height:100%; display:block; }
+.full text { font-family:var(--body); }
+.draw { stroke-dasharray:1600; stroke-dashoffset:1600; animation:draw 3.2s ease-out .3s forwards; }
+@keyframes draw { to { stroke-dashoffset:0; } }
+.later { opacity:0; animation:fadein .6s ease-out 2.6s forwards; }
+@keyframes fadein { to { opacity:1; } }
+.head .sub { text-wrap:balance; max-width:800px; }
+.sn { position:absolute; right:40px; bottom:10px; font:700 18px var(--body); color:#9a8fab; }
+</style></head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- Cover -->
+  <section class="slide" data-n="1"><div class="sn">1</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Start Here</div>
+      <h1>The Formula For <em>Finding Your Person</em></h1>
+      <p class="sub">What you need to do, and why it works.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="You now, alone, follow the formula and end up with your person"><g opacity="1" transform="translate(260 110) scale(0.85)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="260" y="352" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">You now</text><path class="draw" d="M360 230 C520 120 700 320 860 210" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round"/><text x="610" y="150" text-anchor="middle" font-size="28" font-weight="800" fill="var(--purple)">The formula</text><g class="later"><g opacity="1" transform="translate(915 110) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><g opacity="1" transform="translate(1005 110) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(960 70) scale(1.6)" fill="#ec4899"/></g><text x="960" y="352" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">You and your person</text></svg></div></div>
+  </section>
+
+  <!-- Change The Belief, Meet Your Person -->
+  <section class="slide" data-n="2"><div class="sn">2</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Formula</div>
+      <h1>Change The Belief, <em>Meet Your Person</em></h1>
+      <p class="sub">That&rsquo;s the formula. Here&rsquo;s why it works, and how.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Now: the belief it can&rsquo;t happen. Step 1: change the subconscious belief to it can happen. Step 2: meet your person"><ellipse cx="170" cy="42" rx="150" ry="32" fill="#fff" stroke="var(--red)" stroke-width="3"/><text x="170" y="50" text-anchor="middle" font-size="21" font-weight="800" fill="var(--red)">&ldquo;It can&rsquo;t happen for me&rdquo;</text><g opacity="1" transform="translate(170 112) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="170" y="340" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Now</text><text x="170" y="370" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">The old belief</text><path d="M340 200 H450 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="600" cy="42" rx="150" ry="32" fill="#fff" stroke="var(--green)" stroke-width="3"/><text x="600" y="50" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">&ldquo;It can happen for me&rdquo;</text><g opacity="1" transform="translate(600 112) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/><circle cx="0" cy="84" r="24" fill="var(--violet)" fill-opacity=".25" class="wallglow"/><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(0 84) scale(.8)" fill="#ec4899"/></g><text x="600" y="340" text-anchor="middle" font-size="26" font-weight="800" fill="var(--purple)">1. Change the belief</text><text x="600" y="370" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">The subconscious belief</text><path d="M760 200 H870 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g class="later"><g opacity="1" transform="translate(975 112) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><g opacity="1" transform="translate(1065 112) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(1020 72) scale(1.6)" fill="#ec4899"/></g><text x="1020" y="340" text-anchor="middle" font-size="26" font-weight="800" fill="var(--purple)">2. Meet your person</text><text x="1020" y="370" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Reality catches up</text></svg></div></div>
+  </section>
+
+  <!-- Because Reality Is A Mirror -->
+  <section class="slide" data-n="3"><div class="sn">3</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Why It Works</div>
+      <h1>Because Reality <em>Is A Mirror</em></h1>
+      <p class="sub">Vadim Zeland&rsquo;s idea, explained simply.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="A person stands in front of a mirror and their reflection appears after a delay"><g opacity="1" transform="translate(300 90) scale(1.0)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="300" y="358" text-anchor="middle" font-size="26" font-weight="800" fill="var(--purple)">You</text><path class="sight" d="M370 175 H500"/><g transform="translate(435 130)"><circle r="26" fill="#fff" stroke="var(--violet)" stroke-width="4"/><path d="M0 -14 V0 L10 8" fill="none" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/></g><rect x="510" y="15" width="200" height="315" rx="100" fill="#fff" stroke="var(--violet)" stroke-width="6"/><path d="M543 93 l33 -33 M543 133 l66 -66" stroke="#c4a8e8" stroke-width="5" stroke-linecap="round"/><g class="later"><g opacity="1" transform="translate(610 110) scale(0.75)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g></g><text x="610" y="358" text-anchor="middle" font-size="26" font-weight="800" fill="var(--purple)">Reality</text><text x="790" y="140" text-anchor="start" font-size="32" font-weight="800" fill="var(--ink)">Reality is a mirror.</text><text x="790" y="190" text-anchor="start" font-size="26" font-weight="600" fill="var(--soft)">It reflects back</text><text x="790" y="224" text-anchor="start" font-size="26" font-weight="600" fill="var(--soft)">what you believe,</text><text x="790" y="274" text-anchor="start" font-size="30" font-weight="800" fill="var(--purple)">with a delay.</text></svg></div></div>
+  </section>
+
+  <!-- The Belief Is The Image -->
+  <section class="slide" data-n="4"><div class="sn">4</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Image</div>
+      <h1>The Belief Is <em>The Image</em></h1>
+      <p class="sub">What you think and what you feel create the belief. That&rsquo;s what the mirror reflects.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="What you think plus what you feel equals the belief, which is the image the mirror reflects"><rect x="60" y="70" width="300" height="230" rx="20" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="210" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">WHAT YOU THINK</text><text x="210" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">Your thoughts about</text><text x="210" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">love, again and again</text><text x="410" y="200" text-anchor="middle" font-size="50" font-weight="800" fill="var(--violet)">+</text><rect x="460" y="70" width="300" height="230" rx="20" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="610" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">WHAT YOU FEEL</text><text x="610" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">The feeling in your</text><text x="610" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">body, again and again</text><text x="810" y="200" text-anchor="middle" font-size="50" font-weight="800" fill="var(--violet)">=</text><rect x="860" y="70" width="300" height="230" rx="20" fill="var(--purple)" stroke="var(--purple)" stroke-width="3"/><text x="1010" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="#e9dcfb">THE BELIEF</text><text x="1010" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">The image the</text><text x="1010" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">mirror reflects</text></svg></div></div>
+  </section>
+
+  <!-- It Reflects Later -->
+  <section class="slide" data-n="5"><div class="sn">5</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Delay</div>
+      <h1>It Reflects <em>Later</em></h1>
+      <p class="sub">So what you see today is the reflection of an old image.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="A normal mirror reflects you straight away. The mirror of reality reflects you later"><text x="40" y="100" text-anchor="start" font-size="24" font-weight="800" fill="var(--ink)">A normal mirror</text><g opacity="1" transform="translate(340 55) scale(0.5)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><path class="sight" d="M380 95 H460"/><rect x="470" y="15" width="100" height="160" rx="50" fill="#fff" stroke="var(--violet)" stroke-width="6"/><g opacity="1" transform="translate(520 60) scale(0.4)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="620" y="104" text-anchor="start" font-size="24" font-weight="800" fill="var(--green)">Straight away</text><path d="M40 192 H1160" stroke="var(--line)" stroke-width="3"/><text x="40" y="290" text-anchor="start" font-size="24" font-weight="800" fill="var(--ink)">The mirror of reality</text><g opacity="1" transform="translate(340 245) scale(0.5)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><path class="sight" d="M380 285 H840"/><g transform="translate(610 285)"><circle r="26" fill="#fff" stroke="var(--violet)" stroke-width="4"/><path d="M0 -14 V0 L10 8" fill="none" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/></g><rect x="850" y="205" width="100" height="160" rx="50" fill="#fff" stroke="var(--violet)" stroke-width="6"/><g class="later"><g opacity="1" transform="translate(900 250) scale(0.4)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g></g><text x="1000" y="294" text-anchor="start" font-size="24" font-weight="800" fill="var(--violet)">Later</text></svg></div></div>
+  </section>
+
+  <!-- Your Current Situation -->
+  <section class="slide" data-n="6"><div class="sn">6</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Option 1: React To It</div>
+      <h1>Your Current <em>Situation</em></h1>
+      <p class="sub">You meet someone and it feels like it&rsquo;s happening. Then it fizzles, you&rsquo;re back to &ldquo;it can&rsquo;t happen&rdquo; and you start again.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Line graph: the belief builds, a knock resets it to the old belief, again and again"><path d="M110 30 V262" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/><text x="70" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="var(--soft)" transform="rotate(-90 70 150)">Belief</text><path d="M110 262 H1150" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/><text x="1150" y="284" text-anchor="end" font-size="17" font-weight="800" fill="var(--soft)">The old belief</text><path d="M110 262 L300 100" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(205.0 181.0) rotate(-40.5)" x="0" y="-12" text-anchor="middle" font-size="16" font-weight="800" fill="var(--violet)">Believe it can happen</text><path d="M300 262 L525 100" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(412.5 181.0) rotate(-35.8)" x="0" y="-12" text-anchor="middle" font-size="16" font-weight="800" fill="var(--violet)">Believe it can happen</text><path d="M525 262 L750 100" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(637.5 181.0) rotate(-35.8)" x="0" y="-12" text-anchor="middle" font-size="16" font-weight="800" fill="var(--violet)">Believe it can happen</text><path d="M750 262 L975 100" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(862.5 181.0) rotate(-35.8)" x="0" y="-12" text-anchor="middle" font-size="16" font-weight="800" fill="var(--violet)">Believe it can happen</text><path d="M975 262 L1150 170" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(1076.5 208.6) rotate(-27.7)" x="0" y="-12" text-anchor="middle" font-size="16" font-weight="800" fill="var(--violet)">Believe it can happen</text><rect x="198" y="12" width="204" height="46" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="300" y="42" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">No text back</text><path d="M300 60 V88 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="288" y="94" width="24" height="174" rx="12" fill="var(--red)"/><text transform="translate(300 181) rotate(90)" x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Believe it can&rsquo;t happen</text><g opacity="1" transform="translate(208 304) scale(0.27)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="228" y="290" width="32" height="76" rx="16" fill="#fff" stroke="var(--violet)" stroke-width="3"/><g opacity="1" transform="translate(244 306) scale(0.17)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="266" y="294" width="142" height="62" rx="14" fill="#fff" stroke="var(--red)" stroke-width="2.5"/><path d="M266 318 l-9 6 l9 5" fill="#fff" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><text x="337" y="320" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">&ldquo;See, I knew it</text><text x="337" y="342" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">couldn&rsquo;t happen&rdquo;</text><rect x="423" y="12" width="204" height="46" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="525" y="42" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Doubts creep in</text><path d="M525 60 V88 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="513" y="94" width="24" height="174" rx="12" fill="var(--red)"/><text transform="translate(525 181) rotate(90)" x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Believe it can&rsquo;t happen</text><g opacity="1" transform="translate(433 304) scale(0.27)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="453" y="290" width="32" height="76" rx="16" fill="#fff" stroke="var(--violet)" stroke-width="3"/><g opacity="1" transform="translate(469 306) scale(0.17)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="491" y="294" width="142" height="62" rx="14" fill="#fff" stroke="var(--red)" stroke-width="2.5"/><path d="M491 318 l-9 6 l9 5" fill="#fff" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><text x="562" y="320" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">&ldquo;See, I knew it</text><text x="562" y="342" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">couldn&rsquo;t happen&rdquo;</text><rect x="648" y="12" width="204" height="46" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="750" y="42" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Date goes nowhere</text><path d="M750 60 V88 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="738" y="94" width="24" height="174" rx="12" fill="var(--red)"/><text transform="translate(750 181) rotate(90)" x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Believe it can&rsquo;t happen</text><g opacity="1" transform="translate(658 304) scale(0.27)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="678" y="290" width="32" height="76" rx="16" fill="#fff" stroke="var(--violet)" stroke-width="3"/><g opacity="1" transform="translate(694 306) scale(0.17)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="716" y="294" width="142" height="62" rx="14" fill="#fff" stroke="var(--red)" stroke-width="2.5"/><path d="M716 318 l-9 6 l9 5" fill="#fff" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><text x="787" y="320" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">&ldquo;See, I knew it</text><text x="787" y="342" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">couldn&rsquo;t happen&rdquo;</text><rect x="873" y="12" width="204" height="46" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="975" y="42" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Engagement post</text><path d="M975 60 V88 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="963" y="94" width="24" height="174" rx="12" fill="var(--red)"/><text transform="translate(975 181) rotate(90)" x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Believe it can&rsquo;t happen</text><g opacity="1" transform="translate(883 304) scale(0.27)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="903" y="290" width="32" height="76" rx="16" fill="#fff" stroke="var(--violet)" stroke-width="3"/><g opacity="1" transform="translate(919 306) scale(0.17)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><rect x="941" y="294" width="142" height="62" rx="14" fill="#fff" stroke="var(--red)" stroke-width="2.5"/><path d="M941 318 l-9 6 l9 5" fill="#fff" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><text x="1012" y="320" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">&ldquo;See, I knew it</text><text x="1012" y="342" text-anchor="middle" font-size="16" font-weight="800" fill="var(--red)">couldn&rsquo;t happen&rdquo;</text></svg></div></div>
+  </section>
+
+  <!-- Hold It, Reality Catches Up -->
+  <section class="slide" data-n="7"><div class="sn">7</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Option 2: Hold The Image</div>
+      <h1>Hold It, <em>Reality Catches Up</em></h1>
+      <p class="sub">The same things crop up. You feel them, let them pass and keep the image. Hold it long enough and reality reflects the new one.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Line graph: the same knocks hit, each is let pass, the belief keeps climbing without dropping, and you meet your person"><path d="M110 40 V330 H1150" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/><text x="1150" y="384" text-anchor="end" font-size="20" font-weight="700" fill="var(--soft)">Time</text><text x="70" y="185" text-anchor="middle" font-size="20" font-weight="700" fill="var(--soft)" transform="rotate(-90 70 185)">Belief</text><path d="M110 296 H1150" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/><text x="122" y="320" text-anchor="start" font-size="18" font-weight="800" fill="var(--soft)">The old belief</text><path class="draw" d="M110 296 L1030 107" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text transform="translate(205.0 276.5) rotate(-11.6)" x="0" y="-12" text-anchor="middle" font-size="15" font-weight="800" fill="var(--violet)">Believe it can happen</text><text transform="translate(412.5 234.0) rotate(-11.6)" x="0" y="-12" text-anchor="middle" font-size="15" font-weight="800" fill="var(--violet)">Believe it can happen</text><text transform="translate(637.5 187.9) rotate(-11.6)" x="0" y="-12" text-anchor="middle" font-size="15" font-weight="800" fill="var(--violet)">Believe it can happen</text><text transform="translate(862.5 141.7) rotate(-11.6)" x="0" y="-12" text-anchor="middle" font-size="15" font-weight="800" fill="var(--violet)">Believe it can happen</text><rect x="198" y="22" width="204" height="50" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="300" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">No text back</text><path d="M300 74 V247 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="257" r="8" fill="var(--green)"/><text x="300" y="291" text-anchor="middle" font-size="17" font-weight="800" fill="var(--green)">Let it pass</text><rect x="423" y="22" width="204" height="50" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="525" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Doubts creep in</text><path d="M525 74 V200 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="525" cy="210" r="8" fill="var(--green)"/><text x="525" y="244" text-anchor="middle" font-size="17" font-weight="800" fill="var(--green)">Let it pass</text><rect x="648" y="22" width="204" height="50" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="750" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Date goes nowhere</text><path d="M750 74 V154 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="750" cy="164" r="8" fill="var(--green)"/><text x="750" y="198" text-anchor="middle" font-size="17" font-weight="800" fill="var(--green)">Let it pass</text><rect x="873" y="22" width="204" height="50" rx="14" fill="#fff8f7" stroke="var(--red)" stroke-width="3"/><text x="975" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="var(--red)">Engagement post</text><path d="M975 74 V108 m-10 -12 l10 12 l10 -12" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="975" cy="118" r="8" fill="var(--green)"/><text x="975" y="152" text-anchor="middle" font-size="17" font-weight="800" fill="var(--green)">Let it pass</text><g class="later"><g opacity="1" transform="translate(1098 150) scale(0.42)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><g opacity="1" transform="translate(1142 150) scale(0.42)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(1120 118) scale(.9)" fill="#ec4899"/><text x="1120" y="266" text-anchor="middle" font-size="19" font-weight="800" fill="var(--green)">You meet</text><text x="1120" y="290" text-anchor="middle" font-size="19" font-weight="800" fill="var(--green)">your person</text></g><text x="620" y="362" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">Let each knock pass, keep the belief, and reality catches up.</text></svg></div></div>
+  </section>
+
+  <!-- Built To Help You Hold This Line -->
+  <section class="slide" data-n="8"><div class="sn">8</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Heart Attractor Program</div>
+      <h1>Built To Help You <em>Hold This Line</em></h1>
+      <p class="sub">This program is here to help you and support you to maintain this belief, every day.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="One line: the belief you maintain, climbing steadily"><path class="draw" d="M110 296 L1030 107" fill="none" stroke="var(--violet)" stroke-width="8" stroke-linecap="round"/><text transform="translate(570.0 201.7) rotate(-11.6)" x="0" y="-20" text-anchor="middle" font-size="26" font-weight="800" fill="var(--violet)">The belief you maintain</text></svg></div></div>
+  </section>
+
+  <!-- Why You Kept Falling Off -->
+  <section class="slide" data-n="9"><div class="sn">9</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Old Loop</div>
+      <h1>Why You Kept <em>Falling Off</em></h1>
+      <p class="sub">You kept checking the mirror for proof, so you kept starting again.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="The stop-start loop: start a new plan, look for proof, nothing yet, the old feeling, stop, start again from zero"><rect x="20" y="40" width="200" height="190" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="120" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Start</text><text x="120" y="140" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">A new plan,</text><text x="120" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">full of hope.</text><path d="M224 135 h28 m-12 -10 l12 10 l-12 10" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="260" y="40" width="200" height="190" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="360" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Look</text><text x="360" y="140" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">Check the mirror</text><text x="360" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">for proof.</text><path d="M464 135 h28 m-12 -10 l12 10 l-12 10" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="500" y="40" width="200" height="190" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="600" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Nothing yet</text><text x="600" y="140" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">The reflection</text><text x="600" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">hasn&rsquo;t changed.</text><path d="M704 135 h28 m-12 -10 l12 10 l-12 10" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="740" y="40" width="200" height="190" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="840" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Old feeling</text><text x="840" y="140" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">&ldquo;It&rsquo;s not</text><text x="840" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">working for me.&rdquo;</text><path d="M944 135 h28 m-12 -10 l12 10 l-12 10" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="980" y="40" width="200" height="190" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="1080" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Stop</text><text x="1080" y="140" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">Drop the image.</text><text x="1080" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="var(--soft)">Find the next one.</text><path d="M1120 232 V300 Q1120 330 1090 330 H150 Q120 330 120 300 V246" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/><path d="M106 260 l14 -16 l14 16" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="420" y="312" width="360" height="38" rx="19" fill="#fff"/><text x="600" y="339" text-anchor="middle" font-size="20" font-weight="800" fill="var(--red)">Start again, from zero</text></svg></div></div>
+  </section>
+
+  <!-- Every Restart Proves The Old Belief -->
+  <section class="slide" data-n="10"><div class="sn">10</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Old Loop</div>
+      <h1>Every Restart Proves <em>The Old Belief</em></h1>
+      <p class="sub">Each new plan starts the delay again, and the old belief gets stronger.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Line graph: three plans start and fade, and each time the belief it can&rsquo;t happen gets stronger"><path d="M110 40 V330 H1150" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/><text x="1150" y="384" text-anchor="end" font-size="20" font-weight="700" fill="var(--soft)">Time</text><text x="70" y="185" text-anchor="middle" font-size="20" font-weight="700" fill="var(--soft)" transform="rotate(-90 70 185)">Strength</text><path d="M110 300 L160 90 C230 110 330 200 400 260 V312 L460 300 L510 90 C580 110 680 200 750 260 V312 L810 300 L860 90 C930 110 1030 200 1100 260 V312" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round" stroke-linejoin="round"/><text x="160" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="var(--violet)">Plan 1</text><text x="510" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="var(--violet)">Plan 2</text><text x="860" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="var(--violet)">Plan 3</text><path class="draw" d="M110 318 L1150 220" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><circle cx="400" cy="291" r="9" fill="var(--red)"/><text x="416" y="277" text-anchor="start" font-size="18" font-weight="800" fill="var(--red)">+ proof</text><circle cx="750" cy="258" r="9" fill="var(--red)"/><text x="766" y="244" text-anchor="start" font-size="18" font-weight="800" fill="var(--red)">+ proof</text><circle cx="1100" cy="225" r="9" fill="var(--red)"/><text x="1116" y="211" text-anchor="start" font-size="18" font-weight="800" fill="var(--red)">+ proof</text><text x="130" y="362" text-anchor="start" font-size="20" font-weight="800" fill="var(--violet)">- - Each new plan</text><text x="400" y="362" text-anchor="start" font-size="20" font-weight="800" fill="var(--red)">&#8212; The belief &ldquo;it can&rsquo;t happen for me&rdquo;</text></svg></div></div>
+  </section>
+
+  <!-- The Mirror Never Smiles First -->
+  <section class="slide" data-n="11"><div class="sn">11</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Rule</div>
+      <h1>The Mirror <em>Never Smiles First</em></h1>
+      <p class="sub">You change the image first. Then the reflection changes.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="A person frowns at the mirror and the mirror frowns back. It will never smile first"><g opacity="1" transform="translate(260 80) scale(1)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="260" y="352" text-anchor="middle" font-size="26" font-weight="800" fill="var(--red)">You frown</text><path class="sight" d="M330 170 H500"/><rect x="510" y="25" width="180" height="300" rx="90" fill="#fff" stroke="var(--violet)" stroke-width="6"/><path d="M540 100 l30 -30 M540 140 l60 -60" stroke="#c4a8e8" stroke-width="5" stroke-linecap="round"/><g opacity="1" transform="translate(600 105) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="600" y="352" text-anchor="middle" font-size="26" font-weight="800" fill="var(--red)">It frowns back</text><text x="790" y="150" text-anchor="start" font-size="28" font-weight="700" fill="var(--ink)">Waiting for the mirror</text><text x="790" y="188" text-anchor="start" font-size="28" font-weight="700" fill="var(--ink)">to smile first?</text><text x="790" y="246" text-anchor="start" font-size="32" font-weight="800" fill="var(--purple)">It never will.</text></svg></div></div>
+  </section>
+
+  <!-- When Things Go Wrong -->
+  <section class="slide" data-n="12"><div class="sn">12</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Turning Point</div>
+      <h1>When Things <em>Go Wrong</em></h1>
+      <p class="sub">How you meet it decides if you break the loop.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Something goes wrong. Collapse into it and get more of the same, or let it pass and reality catches up"><rect x="30" y="125" width="250" height="140" rx="22" fill="#fff" stroke="var(--violet)" stroke-width="4"/><text x="155" y="188" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">Something</text><text x="155" y="222" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">goes wrong</text><path d="M282 195 C330 195 340 95 388 95" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/><path d="M282 195 C330 195 340 295 388 295" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round"/><rect x="390" y="30" width="420" height="130" rx="22" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="414" y="76" text-anchor="start" font-size="28" font-weight="800" fill="var(--red)">Collapse into it</text><text x="414" y="112" text-anchor="start" font-size="21" font-weight="600" fill="var(--soft)">It becomes proof.</text><text x="414" y="140" text-anchor="start" font-size="21" font-weight="600" fill="var(--soft)">You send the old image again.</text><rect x="390" y="230" width="420" height="130" rx="22" fill="#f6fcf8" stroke="var(--greenline)" stroke-width="3"/><text x="414" y="276" text-anchor="start" font-size="28" font-weight="800" fill="var(--green)">Let it pass</text><text x="414" y="312" text-anchor="start" font-size="21" font-weight="600" fill="var(--soft)">Feel it, don&rsquo;t feed it.</text><text x="414" y="340" text-anchor="start" font-size="21" font-weight="600" fill="var(--soft)">Go back to the image.</text><path d="M820 95 h50 m-14 -12 l14 12 l-14 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M820 295 h50 m-14 -12 l14 12 l-14 12" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="later"><text x="890" y="104" text-anchor="start" font-size="28" font-weight="800" fill="var(--red)">More of the same</text><text x="890" y="304" text-anchor="start" font-size="28" font-weight="800" fill="var(--green)">Reality catches up</text></g></svg></div></div>
+  </section>
+
+  <!-- Feel It, Don&rsquo;t Feed It -->
+  <section class="slide" data-n="13"><div class="sn">13</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Importance</div>
+      <h1>Feel It, <em>Don&rsquo;t Feed It</em></h1>
+      <p class="sub">Zeland: the more importance you give it, the more of it the mirror sends back.</p>
+    </div>
+    <div class="board"><div class="compare"><div class="side prob"><span class="pill">Feed it</span><strong>The Story</strong><span>&ldquo;This always happens to me. It&rsquo;s never going to happen.&rdquo; You go over it again and again.</span><span class="wave">Importance goes up</span></div><div class="side sol"><span class="pill">Feel it</span><strong>The Body</strong><span>Notice where it sits in your body. Stay with it until it lets go on its own. That&rsquo;s DSR.</span><span class="wave">It passes through</span></div></div></div>
+  </section>
+
+  <!-- Hold The Image When Reality Says Otherwise -->
+  <section class="slide" data-n="14"><div class="sn">14</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Hardest Part</div>
+      <h1>Hold The Image <em>When Reality Says Otherwise</em></h1>
+      <p class="sub">This is when holding it matters most.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Line graph: reality dips when someone you liked says it is not for them. Hold the image and reality catches up. Drop it and you get more of the same"><path d="M110 40 V330 H1150" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/><text x="1150" y="384" text-anchor="end" font-size="20" font-weight="700" fill="var(--soft)">Time</text><text x="70" y="185" text-anchor="middle" font-size="20" font-weight="700" fill="var(--soft)" transform="rotate(-90 70 185)">Reality</text><path d="M110 90 H1150" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/><text x="130" y="76" text-anchor="start" font-size="20" font-weight="800" fill="var(--violet)">The belief you maintain</text><rect x="400" y="110" width="270" height="220" fill="var(--red)" fill-opacity=".07"/><text x="535" y="140" text-anchor="middle" font-size="20" font-weight="800" fill="var(--red)">Someone you liked</text><text x="535" y="166" text-anchor="middle" font-size="20" font-weight="800" fill="var(--red)">says it&rsquo;s not for them</text><path d="M110 290 C250 286 350 280 420 290 C500 304 560 318 640 312" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/><path class="draw" d="M640 312 C780 300 880 130 1150 100" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/><path d="M640 312 C800 314 950 318 1150 316" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity=".7"/><g class="later"><text x="1150" y="230" text-anchor="end" font-size="20" font-weight="800" fill="var(--green)">Hold the image:</text><text x="1150" y="256" text-anchor="end" font-size="20" font-weight="800" fill="var(--green)">reality catches up</text><text x="1150" y="286" text-anchor="end" font-size="19" font-weight="800" fill="var(--red)">Drop it, &ldquo;it never works for me&rdquo;:</text><text x="1150" y="308" text-anchor="end" font-size="19" font-weight="800" fill="var(--red)">back where you were</text></g></svg></div></div>
+  </section>
+
+  <!-- What This Looks Like In Real Life -->
+  <section class="slide" data-n="15"><div class="sn">15</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Real Life</div>
+      <h1>What This Looks Like <em>In Real Life</em></h1>
+      <p class="sub">Each one is a moment to drop the image, or hold it.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Three examples, a day, a week and a life: buy into the old belief and go back where you were, or feel it, let it pass and go back to the image"><text x="205" y="48" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">IN YOUR DAY</text><rect x="20" y="66" width="370" height="114" rx="18" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="205" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">They don&rsquo;t text</text><text x="205" y="146" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">you back.</text><rect x="20" y="194" width="370" height="84" rx="18" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="205" y="228" text-anchor="middle" font-size="21" font-weight="800" fill="var(--red)">&ldquo;Here we go again.&rdquo;</text><text x="205" y="258" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back where you were</text><rect x="20" y="290" width="370" height="84" rx="18" fill="#f6fcf8" stroke="var(--greenline)" stroke-width="3"/><text x="205" y="324" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">Feel it, let it pass</text><text x="205" y="354" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back to the image</text><text x="595" y="48" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">IN YOUR WEEK</text><rect x="410" y="66" width="370" height="114" rx="18" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="595" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">A date you were excited</text><text x="595" y="146" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">about goes nowhere.</text><rect x="410" y="194" width="370" height="84" rx="18" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="595" y="228" text-anchor="middle" font-size="21" font-weight="800" fill="var(--red)">&ldquo;It never works for me.&rdquo;</text><text x="595" y="258" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back where you were</text><rect x="410" y="290" width="370" height="84" rx="18" fill="#f6fcf8" stroke="var(--greenline)" stroke-width="3"/><text x="595" y="324" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">Feel it, let it pass</text><text x="595" y="354" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back to the image</text><text x="985" y="48" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">IN YOUR LIFE</text><rect x="800" y="66" width="370" height="114" rx="18" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="985" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">Someone you really liked</text><text x="985" y="146" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">says it&rsquo;s not for them.</text><rect x="800" y="194" width="370" height="84" rx="18" fill="#fff8f7" stroke="var(--redline)" stroke-width="3"/><text x="985" y="228" text-anchor="middle" font-size="21" font-weight="800" fill="var(--red)">&ldquo;It can&rsquo;t happen for me.&rdquo;</text><text x="985" y="258" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back where you were</text><rect x="800" y="290" width="370" height="84" rx="18" fill="#f6fcf8" stroke="var(--greenline)" stroke-width="3"/><text x="985" y="324" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">Feel it, let it pass</text><text x="985" y="354" text-anchor="middle" font-size="18" font-weight="600" fill="var(--soft)">Back to the image</text></svg></div></div>
+  </section>
+
+  <!-- What You Do Every Day -->
+  <section class="slide" data-n="16"><div class="sn">16</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Every Day</div>
+      <h1>What You Do <em>Every Day</em></h1>
+      <p class="sub">This is how you change the belief. Any time of day that fits you.</p>
+    </div>
+    <div class="board"><div class="cards c3"><div class="card"><div class="n">1</div><strong>The Meditation</strong><span>Once a day. Put the image and the feeling in.</span></div><div class="card"><div class="n">2</div><strong>Embody Your Symbol</strong><span>Through the day. Bring the feeling back when it slips.</span></div><div class="card"><div class="n">3</div><strong>DSR</strong><span>Whenever an old feeling comes up. Feel it and let it pass.</span></div></div></div>
+  </section>
+
+  <!-- This Is How You Live Now -->
+  <section class="slide" data-n="17"><div class="sn">17</div>
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">From Here</div>
+      <h1>This Is <em>How You Live Now</em></h1>
+    </div>
+    <div class="board"><div class="statement"><p>The people who meet their person don&rsquo;t try the hardest. <em>They keep sending the same image when nothing seems to change.</em></p><small>This isn&rsquo;t a plan you try. It&rsquo;s how you live now.</small></div></div>
+  </section>
+
+</div>
+<button class="fsbtn" id="fsbtn" type="button">&#x26F6; Full screen (F)</button>
+<div class="count" id="count"></div>
+<script>
+(function(){
+  var q = window.VSL_Q || location.search, slides = [].slice.call(document.querySelectorAll('.slide')), i = 0;
+  if (/[?&]all/.test(q)) document.body.classList.add('all');
+  if (/[?&]cam/.test(q)) document.body.classList.add('showcam');
+  var m = q.match(/[?&]s=(\d+)/); if (m) i = Math.min(slides.length - 1, Math.max(0, +m[1] - 1));
+  function fit(){ var k = Math.min(innerWidth / 1280, innerHeight / 720); document.documentElement.style.setProperty('--k', k); }
+  var count = document.getElementById('count');
+  function show(){ slides.forEach(function(s, n){ s.classList.toggle('on', n === i); }); if (count) count.textContent = (i + 1) + ' / ' + slides.length + '  ·  arrows or click to move'; }
+  function fs(){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {} }
+  document.getElementById('fsbtn').addEventListener('click', function(e){ e.stopPropagation(); fs(); });
+  /* click moves on, but never while selecting text: a drag-select or double-click just selects (2026-11-20) */
+  var clickT = null;
+  document.getElementById('stage').addEventListener('click', function(e){ if (document.body.classList.contains('all')) return;
+    if (String(window.getSelection())) return;
+    if (e.detail > 1) { clearTimeout(clickT); return; }
+    clearTimeout(clickT);
+    clickT = setTimeout(function(){ if (String(window.getSelection())) return; i = Math.min(slides.length - 1, i + 1); show(); }, 280); });
+  var idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 2500); }
+  addEventListener('mousemove', wake); wake();
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { i = Math.min(slides.length - 1, i + 1); show(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { i = Math.max(0, i - 1); show(); e.preventDefault(); }
+    if (e.key === 'f' || e.key === 'F') fs();
+  });
+  fit(); show();
+})();
+</script>
+<style>#count { display:none !important; }</style></body></html>

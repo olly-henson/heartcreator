@@ -37,6 +37,9 @@ Standalone HTML pages used two ways: (1) Olly records Loom videos while scrollin
 | `the-mirror-of-reality.html` | Teaching Slides for Google Vids, concept deck (no exercise), built by `build_reality_mirror.py` | **v5 2026-12-06, "Reality Is A Mirror" (Olly: "I like that").** ONLY Vadim Zeland's mirror principle, nothing about relationships or the program yet (that comes as a section at the end, later). 13 slides: cover (you → clock → mirror) / the mirror reflects your beliefs (thoughts + feelings + attitude = beliefs) / image, mirror, reflection / normal mirror vs the mirror of reality (straight away vs later) / today is an old reflection / reality catches up graph / staring at the reflection loop (red) / the mirror never smiles first / doesn't hear "not" / keep changing the image graph / hold the image when reality says otherwise (trials graph, hold vs drop) / look at the image, not the reflection (green loop) / It's That Simple. Slideshow `the-mirror-of-reality-slideshow.html` → GBJEsetyBJcmVjjJ86yEfG. Classroom lesson 2 of the Emotional Resonance Method (title to settle: "The Mirror: Why Results Show Up After You Change" vs "Reality Is A Mirror"). |
 | `deep-subconscious-release.html` | Teaching Slides for Google Vids, body-release exercise deck, built by `build_deep_subconscious_release.py` | **2026-12-03, member training "Deep Subconscious Release (DSR)"** (approved, recorded 2026-12-04). 20 slides: 1-10 the idea (body = subconscious, absorbed over a lifetime, feel/store/believe/repeat, the car moment, body map, emotional memory, think-it-away loop, mind vs body, what DSR does), 11-19 Olly's exercise (cue, notice where, stay with the tension, don't fix it, full attention, release graph, what it feels like, what the breath means, summary), 20 use it throughout your day. Slideshow NNtVtYFqipqjXbmSMMoECU |
 
+| `hold-the-belief.html` | Teaching Slides for Google Vids, belief-holding deck built slide by slide by `build_reality_mirror_v5.py` (H list) | **2026-12-07, PRIORITY training.** 7 slides: The Plan To Meet Your Person → Believe It Long Enough For It To Happen (approved) → Most People Stop Too Soon → Reality Is A Mirror, With A Delay → What It Might Look Like → Everything Here Is Built To Help You Hold It → What You'll Do Next. Artifact 8AEPrKo3822gXrDHAE95Hk |
+| `erm-2/3/4-*-v2.html` | Teaching Slides, lesson refresh by `build_erm2_v2.py` / `build_erm3_v2.py` / `build_erm4_v2.py` | **2026-12-07.** Old "Part N Of 6" course-map dividers replaced by a three-stage intro slide; erm-3 adds "Turn Down Your Analytical Mind". Originals kept |
+| `deep-subconscious-release-bonus.html` | Bonus exercise format (same as Embody Your Symbol), built in `build_bonus_trainings.py` | **2026-12-07.** DSR in 9 slides + one-page sheet (`build_worksheets.py dsr`). Artifact KdpNUawKXksaQCCDJVJVAF. The 20-slide DSR deck is kept |
 When asked for "another training like the others," these are the pattern to copy — don't design from a blank page.
 
 ---
@@ -625,6 +628,10 @@ Steps 9-11 (added 2026-11-12, after the eyes-closed recap): Sense The Space Comp
 5. **Exercise sheet = exactly one phone page.** When it runs into the footer, cut the longest list first and make the pictures bigger, rather than adding a page. The Talk To The Heart 4-phrase list was cut. The Embody Your Symbol worksheet picture was dropped and the card titles shortened.
 6. **Skool post images: 1600x900.** Use the tag "New Bonus Exercise", the title with a purple `<em>`, one short sub line, the numbered steps on the left and the key drawing from the deck on the right, cropped with a tighter viewBox. The thumbnail page has to override the deck's `.slide` positioning (`position:relative; left:auto; top:auto; transform:none`), or the picture comes out offset. Shorten any sub line that leaves an orphan word.
 
+- **Bonus format for an existing exercise (DSR, 2026-12-07):** "the exact same format" as Embody Your Symbol = add it to `build_bonus_trainings.py` (cover statement → what it is → compare → one torso slide per step → Use It Through Your Day scenes → It's That Simple) and a sheet in `build_worksheets.py` modelled on `sheet_eys`. Four steps on a sheet = 2x2 cards (`.steps.c2 .pic { height:200px }`).
+- **A head on the torso must be human-sized** (about a third of the shoulder width). Scale the torso down (`translate(105 120) scale(.7)`) to fit a 100x116 head above it. Why: Olly, "it's absolutely tiny".
+- **The chest/heart marker sits on the breastbone, at the Embody R's spot (`SX, SY`),** so the trainings match. Lower spots (solar plexus, gut) sit clearly below it, and the forehead is shown whenever the body list includes it.
+
 **Rules (with why)**
 - **"Imprint your subconscious" is allowed.** Olly: "That's not manifestation, that's reality." The science-not-manifestation rule bans manifestation language, not the subconscious.
 - **The symbol is felt, not seen.** Write "Feel it right in the centre of your chest", never "See it". Why: Olly corrected the slide.
@@ -647,7 +654,7 @@ Steps 9-11 (added 2026-11-12, after the eyes-closed recap): Sense The Space Comp
 - Never add a closing "message me" slide to a bonus training.
 
 ### Classroom order: The Emotional Resonance Method (Olly, 2026-12-06)
-Welcome: Start Here → The Mirror → folder **Emotional Resonance Trainings** (Confirm Your Emotional Resonance → How To Feel Your Emotional Resonance (managing attention) → How To Maintain Your Emotional Resonance (Embody Your Symbol + Deep Subconscious Release) → How To Do The Emotional Resonance Meditation) → folder **Daily Practice Setup** (how to set up and use the app). Bonus exercises live in a SEPARATE classroom; long meditations go in the Daily Practice app. Mock Skool preview: `delivery/classroom-preview/er-method-classroom.html` → artifact 2zAjjigW3nEG1ynFQhFGnQ (`tools/preview_wrap.py`, desktop + phone). The Welcome video's list of steps follows this order.
+Welcome: Start Here → The Mirror → folder **Emotional Resonance Setup** (Olly's name 2026-12-07, was "Emotional Resonance Trainings"; steps: the relationship you want → the emotions you want to feel → feel emotional resonance → the meditation) (Confirm Your Emotional Resonance → How To Feel Your Emotional Resonance (managing attention) → How To Maintain Your Emotional Resonance (Embody Your Symbol + Deep Subconscious Release) → How To Do The Emotional Resonance Meditation) → folder **Daily Practice Setup** (how to set up and use the app). Bonus exercises live in a SEPARATE classroom; long meditations go in the Daily Practice app. Mock Skool preview: `delivery/classroom-preview/er-method-classroom.html` → artifact 2zAjjigW3nEG1ynFQhFGnQ (`tools/preview_wrap.py`, desktop + phone). The Welcome video's list of steps follows this order.
 - **Structure changes go into the SAME preview artifact.** Olly: "in the current artifact, don't open another one, just adjust the current one."
 - **Use his lesson names and order exactly,** and say what that drops (his list started at Confirm, so "How To Find" came out, and the meditation is "The Emotional Resonance Meditation" here).
 
@@ -716,6 +723,43 @@ Replaced a text-only statement ("Then just stay with it.").
 - Never invent the steps of one of Olly's exercises and present them as finished.
 - Never show the main action step as text only when it can be drawn as the stick figure doing it.
 - Never add breathing or "letting go" instructions to DSR.
+
+### Belief-holding trainings built slide by slide: Hold The Belief (PRIORITY, 2026-12-07)
+`training/build_reality_mirror_v5.py` builds three decks: `hold-the-belief.html` (H list, the PRIORITY one, artifact 8AEPrKo3822gXrDHAE95Hk), plus two earlier attempts it superseded and kept: "The Formula For Finding Your Person" (S list) and "Why It Hasn't Happened Yet" (ALT list). Slideshows via `python -I tools/slides_artifact.py IN OUT`. The same helpers (`slide`, `full`, `t`, `me`, `person`, `couple`, `bubble`, `arrow`, `mirror`, `clock`) are reused by the `build_ermN_v2.py` lesson refreshes through `runpy.run_path`.
+
+**Process**
+1. **Olly tries whole alternative decks until one clicks** ("I'm just going to keep doing this until we find the right one"). Each attempt is a new list in the builder and its own artifact, opened once. Every later update republishes the SAME artifact with no new tab. Why: "opening loads of different tabs… it's quite confusing. Make that a rule."
+2. **Slide by slide: build only the slide he describes, publish, then wait.** Never build ahead. Why: "I'm going to introduce a slide about the nature of reality… which I don't want to get into yet, but just build that next slide first."
+3. **Lesson intro = the stick-figure plan layout.** Three stages left to right, a bubble above each figure, arrows between them, and under each a numbered title plus one short line ("1. Get clear / On the relationship you want"). It replaced every "Part N Of 6" course-map divider (erm-2/3/4 v2). Why: Olly, "in the same layout as… the plan to meet your person".
+4. **Removed slides are parked, never deleted.** Move them to a `PARKED` list in the builder. A refreshed lesson goes to a `-v2.html` file and the original stays. Say what was parked so it can come back.
+5. **After a stopped or rejected call, check the next build's slide count.** The iceberg and "sinks in" slides had already been written before Olly stopped the call (the build showed 7, not 5), so they had to be parked.
+6. **Last slide = what's next in the classroom:** done lessons ticked with "You are here", the next folder as a purple card, then its numbered steps, with the daily practice highlighted.
+7. Screenshot every slide you touch before publishing; stack the slide headers into one image when checking titles or subtitles across a deck.
+
+**Rules (with why)**
+- **A graph shows one idea.** When Olly says a graph is "too complicated to explain", strip it to the single pattern (belief knocked down, then reset). Make cause and effect explicit: each knock is a labelled red box with an arrow to its drop. Label the lines themselves ("Believes it can happen" / "Believes it can't happen"), not a legend.
+- **A feeling is shown with a picture, not a graph.** The goal slide went from a two-line graph to a calm, sure stick figure in a soft circle, with the distractions' arrows stopping at its edge. Olly: "absolutely awesome. I love that slide."
+- **Every example, knock or distraction gets its own small picture** that people instantly relate to: a phone left on "Seen", a figure with a doubt cloud, an envelope with a heart, a crossed-out calendar, couples with hearts, a list with every name crossed off, a figure on scales, a "0 sales" screen, a broken heart. Why: text-only red bubbles were not relatable ("make them more specific so someone can more relate to them").
+- **Setbacks are possibilities, not predictions.** Write "might" ("Some of these might come up"), never "there will be" or "what it will really look like". Why: Olly, "I don't want to… create the prediction that this will happen for them."
+- **Tie an outside idea to the program's mechanism.** Members bought into changing their subconscious belief, so the mirror reflects the subconscious belief and holding it long enough is what makes it sink in.
+- **Program slide: the daily meditation is THE core.** It gets the biggest card, a "THE CORE · EVERY DAY" pill and a thick connector; supporting pieces are smaller cards. Use the offer items Olly names on the slide (supportive exercises, deeper practices, DM + community support, live workshops) and flag in the reply anything that clashes with memory (e.g. live calls), rather than silently dropping it.
+- **Less manifesty wording:** "your love life catches up", not "reality reflects it in your physical world".
+- **Credit sources carefully:** "From Reality Transurfing by Vadim Zeland, a Russian author and former quantum physicist." His physics background comes from his own bio, so say "former".
+- **Two-line titles: the top line is wider than the second.** Reword to fix it ("Everything Here / Helps You Hold It" became "Everything Here Is Built / To Help You Hold It").
+- **Subtitles are balanced and clear of the webcam:** `.head .sub { text-wrap:balance; max-width:800px; }` in every deck (Olly: the preferred look). If a subtitle still wraps to three lines, shorten the words.
+
+**Example (approved slide 2, 2026-12-07)**
+> Eyebrow: Your Goal In The Program / Title: Believe It Long Enough **For It To Happen**
+> Sub: Your goal is to maintain the belief that it can happen for you, for long enough that it actually does.
+> Board: assured stick figure (hands on hips, glowing heart) in a breathing circle, green bubble "I'm going to meet my person." Six pale red cards around it, each with its own picture: No reply. Seen, nothing. / What if it never happens? / Another wedding invite / Date cancelled / Everyone else is settled / Maybe I'm too picky. Dashed arrows stop at the circle. "Steady. Sure. Nothing shakes it."
+Replaced a graph (steady belief line over a dipping reality line).
+
+**Never**
+- Never say setbacks "will" happen.
+- Never leave a list of real-life moments as text-only bubbles.
+- Never open a new browser tab for an update to a preview that's already open.
+- Never build the next section before Olly asks for it.
+- Never give a title a short top line and a long second line.
 
 ## Variant: Stick-Figure Explainer Deck (no webcam) — "the master explanation", 2026-11-12
 
@@ -851,7 +895,7 @@ Square step images are 1024x1024 and show at 300px. Tall slide images (the emoti
 
 - **`.furn` has `fill:none`, so a `fill=` attribute on a furniture shape is ignored.** Use `style="fill:#efe6fa"`. This is why the sofa came out see-through.
 - **A glow drawn before an opaque shape disappears under it.** The "melt" spread glow vanished under the white t-shirt fill. Draw glows inside the same layer, after the fill and before the symbol (`torso(chest)` adds `chest` last).
-- **`tools/shot.js` writing to `$TEMP` silently produced nothing.** Write screenshots to the scratchpad path, with forward slashes.
+- **`tools/shot.js` writing to `$TEMP` silently produced nothing.** Write screenshots with forward slashes to `training/_shots/` (2026-12-06 rule: stay inside AI OS; this replaces the old "scratchpad path" advice).
 - **Arrow/SVG z-index**: any arrow or connector SVG drawn over photos must have a higher `z-index` than the photo card, or its tip renders invisibly underneath. Always check this first if an arrowhead "disappears."
 - **Don't hand-guess curve/arrow coordinates** — measure real element positions with `getBoundingClientRect()` in JS instead. Every hand-guessed attempt needed multiple rounds of correction; the JS-measured version worked first time.
 - **Worksheet content is black**, not brand colors — colored handwriting looked wrong once actually rendered.
@@ -892,6 +936,9 @@ Square step images are 1024x1024 and show at 300px. Tall slide images (the emoti
 - **"Text is cut off" may be browser zoom.** The 2026-10-05 report turned out to be Olly zoomed in. Ask whether the page is zoomed (Ctrl+0 resets it) before changing layout for a clipping report.
 
 - **2026-12-03: `shot.js PAGE?all` fails on a local file** (path.resolve turns the query into part of the path). Make a copy with `<script>window.VSL_Q="?all"</script>` after `<head>` in the scratchpad and shoot that with `FULL=1`, then crop the tall PNG to the slides you need.
+- **2026-12-07: a CSS animation on an element overrides its `transform` attribute.** The DSR tension knot (`class="tense"` + `transform="translate(...)"`) drew in the top-left corner. Put the position on an outer `<g transform>` and the animated class on an inner `<g>`.
+- **2026-12-07: exercise sheets switch animations off,** so anything that animates away on the slide (the `.loosen` knot) shows in the PDF. Hide it in the sheet's CSS (`.page .loosen { display:none; }`).
+- **2026-12-07: new artifacts get a default base style** (a "live page had a base style" warning). The deck's own CSS overrides it; mention it and leave it.
 ---
 
 - **2026-11-29: a rejected Bash call still ran.** Olly rejected a python edit that cut 5 slides from the builder, but the file had already been rewritten (the rebuild showed 10 slides). After any rejected or interrupted edit, check the file (rebuild and count slides) before carrying on, and put back anything it removed.
@@ -1071,3 +1118,10 @@ lessons he makes himself (overrides "1-4"). Two gotchas: Python % with CSS, arti
 - Concept trainings: the pure concept first and the program application later at the end (v3 was "all over the place"), one idea + one picture per slide, screenshot every slide as contact sheets, renames kept in step with the classroom. New rules: mirror = beliefs (thoughts + feelings + attitude), always hold the image through the trials, the approved Zeland points, no hearts or couples in a pure concept deck. New Never items: mixing in the program early, text-only concept slides, glare on small mirrors, builds in the temp folder.
 - Table row updated to v5 (13 slides, "Reality Is A Mirror").
 - Overridden (not left as rules): "teach the outside idea, then land it on the program" in the same deck (now: the pure concept first); the 2026-11-29 cover example (replaced by the picture cover); v3's 14-slide mixed deck.
+
+### 2026-12-07: Skill review of Hold The Belief + lesson refreshes + DSR bonus format
+- New subsection "Belief-holding trainings built slide by slide: Hold The Belief": whole alternative decks, one artifact each and updates to the same tab, build only the slide described, the stick-figure plan layout as every lesson intro, parked slides and -v2 files, a check after stopped calls, and a "what's next in the classroom" last slide. Rules: one-idea graphs with explicit cause → effect, a picture over a graph for a feeling, a small picture per example, "might" not "will", the mirror tied to the subconscious belief, the meditation as THE core on the program slide, less manifesty wording, careful source credits, a wider top title line, balanced subtitles (max 800px). Approved example: slide 2. Never list added.
+- Bonus section: DSR in the Embody format (builder + `sheet_dsr`), a human-sized head on the torso, the chest marker on the breastbone (Embody's R spot), the forehead shown.
+- Gotchas: an animation class overrides the transform attribute; sheets turn animations off, so hide vanishing elements; the default base-style warning on new artifacts.
+- Table rows added for hold-the-belief, the erm-2/3/4 v2 refreshes and deep-subconscious-release-bonus.
+- Overridden: the shot.js gotcha that said to write screenshots to the scratchpad (the 2026-12-06 rule is to keep them in training/_shots/); the classroom folder name "Emotional Resonance Trainings" (now "Emotional Resonance Setup"); the "Part N Of 6" course-map dividers as lesson openers.
