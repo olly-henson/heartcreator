@@ -80,6 +80,8 @@ Status (2026-12-04): LIVE at `https://hap-daily-practice.pages.dev` (Pages proje
 - **Never** bring back the chips summary box on Today.
 - **Never** call the app an App Store / Google Play app or invent store links.
 - **Never** store a KV value over 25 MiB: videos are re-encoded to ~23 MB first.
+- **Never** suggest Reset Keyboard Dictionary or anything that wipes all his saved words/settings to hide one item: he wants only that item gone, and turning things off temporarily is fine if they go back on after.
+- **Never** send him to Predictive Text for a popped-up email: the "home"/"work" label means contact card, not keyboard (wasted a step 2026-12-06).
 - **Never** ship a how-to video without captions from his very first word (`--no-hook` captions everything; the Reel hook would otherwise swallow the first sentence).
 
 ## Process / Steps
@@ -92,7 +94,8 @@ Status (2026-12-04): LIVE at `https://hap-daily-practice.pages.dev` (Pages proje
 7. When Olly wants to compare designs: publish a now-vs-new artifact built from real screenshots (one section per change, the reason it was changed plus the research behind it). Build it into the live app only after he picks one.
 8. Update the memory note `project_daily_checklist.md` with any decision (names, layout, rules).
 9. **Adding a "Watch how" video:** Olly drops the raw clips in `delivery/daily-practice-app/how-to-videos/` (gitignored; open the folder for him). Run `python reels/reel_editor.py RAW "<name> - edited.mp4" --no-hook` (trim start/end + captions, no hook, no cover, nothing posted). Check frame 0.3s has a caption. Send him the edited files to watch. After his OK: 2-pass x264 720x1280 to ~23 MB into `video/` (gitignored), `wrangler kv key put video:<name> --path video/<name>.mp4 --namespace-id 492c630661a8484e9713ddc0529812b3 --remote`, add it to `FILES` in `functions/api/audio/[name].js` and `file:` on the EX entry. Then test with a temporary `tok:` key: 401 without a token, 206 with a Range. Delete the key.
-10. **Resetting Olly for a demo video:** delete every `tok:` whose value is his email, plus `p:` and `code:` for his email. Keep `allow:`. Then on his iPhone, one step per message: (a) press and hold the app icon → Remove App → Delete; (b) Settings → Apps → Safari → Advanced → Website Data; (c) search "ollyhenson", swipe left → Delete. If his private email pops up in the email box: Settings → Apps → Safari → AutoFill → turn off Use Contact Info. Start the recording from Safari at `?device=iphone`.
+10. **Resetting Olly for a demo video:** run `tools/dp-reset-demo.sh <his email>` (deletes `p:`, `code:`, `rl:send:` and every `tok:` whose value is his email; keeps `allow:` and `mem:`). He may need it more than once per recording session (a take goes wrong): just rerun it, then redo the iPhone steps. On his iPhone, one step per message: (a) press and hold the app icon → Remove App → Delete App; (b) Settings → Apps → Safari → Advanced → Website Data; (c) search "ollyhenson", swipe left → Delete. Start the recording from Safari at `?device=iphone`.
+11. **A private email pops up under the email box** (labelled "home", "work" etc.): it comes from his own contact card, which iOS offers on any email box even with Safari's Use Contact Info off. Check order, one per message: (a) Settings → Apps → Safari → AutoFill → Use Contact Info off; (b) Settings → Contacts → My Info shows which contact is "me"; (c) Contacts app → that contact → Edit → note the email, remove it for the recording, add it back after. Not yet confirmed to clear it (2026-12-06, he was mid-step). Passwords is a Settings section on older iOS (Settings → Passwords), not an app.
 
 ## Examples
 - Good tap message: "That's 3 times today you brought the feeling back." / "That's 2 blocks released today."
@@ -124,8 +127,15 @@ Status (2026-12-04): LIVE at `https://hap-daily-practice.pages.dev` (Pages proje
 - "Pick up their first name": GHL firstName on the note -> Today rules.
 - "Give me a preview of what you think" for the note -> preview-first rule for wording in his voice; approved line added to Examples.
 - How-to videos: first sentence had no captions (Reel hook logic) -> fixed in reel_editor, Never rule + Process step 9 (replaces the loose 'Videos + coach photo' notes section).
-- Demo reset (account + iPhone + AutoFill popping his private email) -> Process step 10.
+- Demo reset (account + iPhone) -> Process step 10.
 - "Links for Google Play and the iPhone store": not a store app -> Install links rule + Never.
 - Removed: the 'Videos + coach photo (2026-12-04)' loose section (merged into Rules/Process).
 -->
-
+<!--
+2026-12-06/07 review (demo reset for the official classroom intro video). Lessons:
+- Reset was needed twice (a take failed) and a leftover rl:send: rate-limit key could block the new code -> tools/dp-reset-demo.sh + step 10 rewritten (rl:send:, exact token match, rerun freely).
+- "I don't want to remove all the words... just this email" -> Never: no wipe-everything fixes for one item.
+- Predictive Text off didn't help; email labelled "home" = contact card (My Info = his own card) -> new step 11 + Never.
+- "It's not in the apps" (Passwords) -> step 11 notes Passwords lives in Settings on older iOS.
+- Removed: "If his private email pops up... turn off Use Contact Info" from step 10 (overridden: not enough on its own).
+-->
