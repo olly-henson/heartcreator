@@ -1,5 +1,9 @@
 # NEXT: where we left off
 
+## 2026-12-06: Cleared posted raws (Olly approved)
+- Deleted 70 raw .mov in reels/inbox (posted + finished mp4 + GHL ids), 18 GB freed; transcripts kept. Kept 8 scheduled (6-7 Dec) + 2 never-edited raws 060b1dcd943d.mov (1 Dec) and 776e2b867532.mov (28 Nov): no transcript/Reel, possibly the 2 Dec lost recordings, to check.
+- 2026-12-07: skills_reel-editor.md updated (posted-only safe set, confirm set first, never touch never-edited raws).
+
 ## 2026-12-05: Live training 'Your 2027 Love Plan' PLANNED (not built)
 - Interest push from 26 Dec (Hub to-do + phone reminder set), live early Jan on YouTube Live unlisted, then YouTube repost + lead magnet. Full plan in memory project_live_training_2027.
 
