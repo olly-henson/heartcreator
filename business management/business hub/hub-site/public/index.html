@@ -897,6 +897,42 @@
   .lkurl small{ display:block; color: var(--text-muted); font-size:11.5px; margin-top:2px; }
   .lkpending{ display:inline-block; white-space:nowrap; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color: var(--warn); border:1px solid rgba(224,177,104,.45); border-radius:20px; padding:2px 7px; margin-left:6px; }
   @media (max-width:600px){ .lkname{ flex-basis:100%; } }
+  /* Ads tab (2026-12-07) */
+  .adsbody{ display:grid; gap:16px; }
+  .adbar{ display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:12px; } .adbar .addbtn{ margin:0; }
+  .adplan{ color: var(--accent-2); font-weight:600; font-size:14px; }
+  .adtodo{ display:grid; gap:10px; }
+  .adtd{ display:flex; gap:12px; align-items:flex-start; background: var(--surface-2); border-radius:12px; padding:12px 14px; }
+  .adtdico{ font-size:20px; line-height:1.2; } .adtd b{ display:block; font-size:15px; } .adtd small{ display:block; color: var(--text-muted); font-size:13.5px; margin-top:2px; }
+  .adchks{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; }
+  .adchk{ display:flex; flex-direction:column; gap:3px; border:1px solid var(--border-soft); border-left:4px solid var(--text-muted); border-radius:12px; padding:12px 14px; }
+  .adchk .k{ font-size:12.5px; color: var(--text-muted); font-weight:600; } .adchk .v{ font-family:'Poppins',sans-serif; font-size:19px; color: var(--text); font-variant-numeric:tabular-nums; }
+  .adchk .g{ font-size:12.5px; color: var(--text-muted); } .adchk .st{ font-size:12.5px; font-weight:700; margin-top:2px; color: var(--text-muted); }
+  .adchk .fx{ font-size:13px; color: var(--text-body); margin-top:4px; }
+  .adchk.good{ border-left-color: var(--good); } .adchk.good .st{ color: var(--good); }
+  .adchk.bad{ border-left-color: var(--critical); } .adchk.bad .st{ color: var(--critical); }
+  .adchk.early{ border-left-color: var(--warn); } .adchk.early .st{ color: var(--warn); }
+  .adloop{ display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
+  .adstep{ flex:1 1 96px; display:flex; flex-direction:column; gap:2px; background: var(--surface-2); border-radius:12px; padding:10px 12px; }
+  .adstep b{ font-family:'Poppins',sans-serif; font-size:18px; font-variant-numeric:tabular-nums; } .adstep small{ font-size:12px; color: var(--text-muted); min-height:14px; }
+  .adstep.spend b{ color: var(--critical); } .adstep.cash b{ color: var(--good); }
+  .adarr{ align-self:center; color: var(--accent-2); }
+  .adlvls{ display:grid; gap:8px; }
+  .adlvl{ display:flex; flex-direction:column; gap:4px; border:1px solid var(--border-soft); border-radius:12px; padding:12px 14px; font-size:13.5px; }
+  .adlvl.on{ border:2px solid var(--accent); } .adlvl b{ font-size:15px; } .adlvl .lr{ color: var(--text-muted); } .adlvl .lg{ color: var(--text-body); }
+  .adrow{ border-top:1px solid var(--border-soft); padding:14px 0; } .adrow:first-of-type{ border-top:0; padding-top:0; }
+  .adrowhd{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; } .adrowhd b{ font-size:15.5px; }
+  .adwarn{ color: var(--critical); font-size:13px; font-weight:700; }
+  .adnums{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-top:10px; }
+  .adnums span{ background: var(--surface-2); border-radius:10px; padding:8px 10px; font-variant-numeric:tabular-nums; font-weight:600; } .adnums small{ display:block; font-size:11.5px; color: var(--text-muted); font-weight:500; }
+  .adlinks{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; } .adlinks .rowdel-btn{ margin-left:auto; }
+  .adlog{ display:grid; gap:6px; margin-top:14px; }
+  .adlogrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; background: var(--surface-2); border-radius:10px; padding:9px 12px; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  .adlogrow .adlogad{ flex:1 1 160px; color: var(--text-muted); } .adlogrow .rowdel-btn{ margin-left:auto; }
+  .adfold summary{ cursor:pointer; list-style:none; margin:0; } .adfold summary::-webkit-details-marker{ display:none; }
+  .adsteps{ display:grid; gap:8px; margin-top:12px; } .adstep2{ display:flex; gap:10px; align-items:flex-start; font-size:14.5px; } .adstep2 input{ width:20px; height:20px; margin-top:1px; accent-color: var(--accent); flex:none; }
+  .adplanbox{ display:grid; gap:10px; margin-top:12px; font-size:14.5px; color: var(--text-body); }
+  @media (max-width:600px){ .adnums{ grid-template-columns:repeat(3,minmax(0,1fr)); } .adchks{ grid-template-columns:1fr 1fr; } .adchk .v{ font-size:17px; } .adarr{ display:none; } .adstep{ flex-basis:30%; } }
   /* Finance tab (2026-11-28) */
   .fncard{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding:18px 20px; box-shadow: var(--shadow); }
   .fnform{ display:flex; flex-wrap:wrap; gap:12px; margin:0 0 14px; }
@@ -1818,6 +1854,7 @@
     <button class="tabbtn" data-tab="youtube" role="tab" aria-selected="false" hidden>YouTube</button>
     <button class="tabbtn" data-tab="tiktok" role="tab" aria-selected="false" hidden>TikTok</button>
     <button class="tabbtn" data-tab="delivery" role="tab" aria-selected="false">Delivery</button>
+    <button class="tabbtn" data-tab="ads" role="tab" aria-selected="false">Ads</button>
     <button class="tabbtn" data-tab="finance" role="tab" aria-selected="false">Finance</button>
     <button class="tabbtn" data-tab="targets" role="tab" aria-selected="false">Targets</button>
   </nav>
@@ -2771,6 +2808,10 @@ https://www.instagram.com/attractwitholly
 
   </div>
 
+  <div id="tab-ads" class="tabpanel" hidden="">
+    <div id="adsBody" class="adsbody"></div>
+  </div>
+
   <div id="tab-finance" class="tabpanel" hidden="">
     <div id="financeBody"></div>
   </div>
@@ -2906,7 +2947,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261207114453"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261207222926"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -13099,6 +13140,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       if (btn.dataset.tab === "delivery") renderDeliveryBoard("tab");
       if (btn.dataset.tab === "finance"){ if (!lmData && !lmLoading) lmLoad(); renderFinance(); }
       if (btn.dataset.tab === "targets"){ tgFetch(); renderTargets(); }
+      if (btn.dataset.tab === "ads"){ renderAds(); adFetch(); }
       uiSave({ tab: btn.dataset.tab });
     });
   });
@@ -13336,6 +13378,256 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     }
   }
 
+  // ── Ads tab (Olly, 2026-12-07): the Meta ad tracked against the plan's targets (plan page = artifact GziPNAwi9Px1PnM6EA6Czb).
+  // Spend and Meta's own numbers are typed in each week (state.ads.log, copied from Ads Manager). Sign-ups, applications
+  // and members come live from GHL (/api/ghl-sources -> ads[]: first touch = opt-in UTM source "meta" or the "meta ad" tag),
+  // so a slow buyer still counts for the ad. Targets are for the $250/mo price: sign-ups under $6, 5 in 100 apply,
+  // 1 in 4 applicants join, under $480 per member, 25%+ watch past 3 seconds. state.ads = { start, daily, ads:[{id,name,code,start,stop,bench}],
+  // log:[{id,date,ad,spend,impr,hook,lpv,leads}], steps:{} }. Nothing here is a personal finance figure: ad numbers only.
+  var AD_T = { cpl:6, apply:5, join:25, cac:480, hook:25, kill:15, ltvMonthly:1000 };
+  var AD_LEVELS = [5, 10, 20, 40];
+  var AD_LINK = "https://ollyhenson.com/feeling?utm_source=meta&utm_medium=paid&utm_campaign=feeling_finder&utm_content=";
+  var AD_PLAN_URL = "https://claude.ai/artifact/GziPNAwi9Px1PnM6EA6Czb";
+  var AD_STEPS = [
+    ["acct", "Check the ad account: currency USD, time zone, payment method"],
+    ["page", "Connect the Facebook Page and @attractwitholly to the ad account"],
+    ["lead", "Fire a test Lead event on the Feeling Finder (Events Manager)"],
+    ["reel", "Pick the Reel and a bench Reel, and add both under Your ads below"],
+    ["tag", "GHL: Feeling Finder sign-ups with UTM source meta get the tag meta ad"],
+    ["live", "Build the campaign, set it live and put the start date at the top of this tab"]
+  ];
+  var adBusy = false, adDraft = { date:"", ad:"", spend:"", impr:"", hook:"", lpv:"", leads:"" }, adNewAd = { name:"", code:"" };
+  function adState(){ var a = state.ads = state.ads || {}; a.ads = a.ads || []; a.log = a.log || []; a.steps = a.steps || {}; if (!a.daily) a.daily = 5; return a; }
+  function adId(){ return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function adMoney(n){ return n == null || !isFinite(n) ? "—" : n < 100 ? "$" + (Math.round(n * 100) / 100).toFixed(2) : "$" + Math.round(n).toLocaleString("en-US"); }
+  function adPct(n){ return n == null || !isFinite(n) ? "—" : (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10) + "%"; }
+  function adNum(n){ return Math.round(+n || 0).toLocaleString("en-US"); }
+  function adSlug(t){ return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
+  function adCode(c){ return String(c || "").toLowerCase().replace(/^(comment|button)-/, ""); }
+  function adPeople(){ return (tgSrc && tgSrc.ok && tgSrc.ads) ? tgSrc.ads : null; }
+  function adFetch(force){
+    if (adBusy) return;
+    if (adPeople() && !force) return;
+    adBusy = true; renderAds();
+    fetch("/api/ghl-sources", { cache:"no-store" }).then(function(r){ return r.json(); }).then(function(d){ tgSrc = (d && d.ok) ? d : { ok:false, error:(d && d.error) || "no data" }; })
+      .catch(function(e){ tgSrc = { ok:false, error:String(e) }; })
+      .then(function(){ adBusy = false; renderAds(); try { renderTargets(); } catch(e){} });
+  }
+  function adDay(){ var A = adState(); if (!A.start) return 0; var d = Math.floor((Date.parse(todayISO() + "T12:00:00") - Date.parse(A.start + "T12:00:00")) / 864e5) + 1; return Math.max(0, d); }
+  function adMonthsPaid(p){
+    var a = Date.parse((p.joinedDay || p.day) + "T12:00:00"), b = p.cancelled ? Date.parse(p.cancelled + "T12:00:00") : Date.now();
+    return Math.max(1, Math.ceil((b - a) / (30.44 * 864e5)));
+  }
+  // totals for every ad (ad = null) or one ad
+  function adSum(ad){
+    var A = adState(), s = { spend:0, impr:0, hook:0, lpv:0, leads:0, signups:0, applied:0, joined:0, annual:0, cash:0, first:0, ltv:0 };
+    A.log.forEach(function(r){ if (ad && r.ad !== ad.id) return; s.spend += +r.spend || 0; s.impr += +r.impr || 0; s.hook += +r.hook || 0; s.lpv += +r.lpv || 0; s.leads += +r.leads || 0; });
+    (adPeople() || []).forEach(function(p){
+      if (ad && adCode(p.content) !== String(ad.code || "").toLowerCase()) return;
+      s.signups++; if (p.applied) s.applied++;
+      if (!p.joined) return;
+      s.joined++;
+      if (p.plan === "annual"){ s.annual++; s.cash += MRR_PRICE_ANNUAL; s.first += MRR_PRICE_ANNUAL; s.ltv += MRR_PRICE_ANNUAL; }
+      else { var paid = MRR_PRICE_MONTHLY * adMonthsPaid(p); s.cash += paid; s.first += MRR_PRICE_MONTHLY; s.ltv += Math.max(paid, AD_T.ltvMonthly); }
+    });
+    s.cpl = s.signups ? s.spend / s.signups : null;
+    s.hookRate = s.impr ? s.hook / s.impr * 100 : null;
+    s.applyRate = s.signups ? s.applied / s.signups * 100 : null;
+    s.joinRate = s.applied ? s.joined / s.applied * 100 : null;
+    s.cac = s.joined ? s.spend / s.joined : null;
+    s.metaCpl = s.leads ? s.spend / s.leads : null;
+    s.cpv = s.lpv ? s.spend / s.lpv : null;
+    return s;
+  }
+  // each target: what it is now, the goal, and good / bad / early (too soon to judge)
+  function adChecks(s, day){
+    var C = [];
+    C.push({ k:"Watch past 3 seconds", now:adPct(s.hookRate), goal:"25% or more", early: s.impr < 1000 && day < 8,
+      ok: s.hookRate != null && s.hookRate >= AD_T.hook, none: s.hookRate == null, when:"judged from day 8",
+      fix:"The opening isn't stopping people. Swap in the bench Reel." });
+    C.push({ k:"Cost per sign-up", now: s.cpl != null ? adMoney(s.cpl) : s.spend ? "No sign-ups yet" : "—", goal:"under $" + AD_T.cpl,
+      early: day < 14 && !(day >= 8 && s.spend >= AD_T.kill && !s.signups), ok: s.cpl != null && s.cpl <= AD_T.cpl, none: !s.spend, when:"judged from day 14",
+      fix:"If visits cost a lot, it's the Reel: swap it. If visits are cheap but few sign up, it's the Feeling Finder page." });
+    C.push({ k:"Sign-ups who apply", now: s.applyRate != null ? s.applied + " of " + s.signups + " (" + adPct(s.applyRate) + ")" : "—", goal:"5 in 100 or more",
+      early: day < 30 && s.signups < 40, ok: s.applyRate != null && s.applyRate >= AD_T.apply, none: !s.signups, when:"judged from day 30",
+      fix:"It's the emails or the results page, not the ad. Stronger application asks in the daily emails." });
+    C.push({ k:"Applicants who join", now: s.joinRate != null ? s.joined + " of " + s.applied + " (" + adPct(s.joinRate) + ")" : "—", goal:"1 in 4 or more",
+      early: s.applied < 4, ok: s.joinRate != null && s.joinRate >= AD_T.join, none: !s.applied, when:"judged after 4 applications",
+      fix:"It's the voice notes, plan or sales video. The Sales tab shows where they stop." });
+    C.push({ k:"Cost per member", now: s.cac != null ? adMoney(s.cac) : s.spend ? "No members yet" : "—", goal:"under $" + AD_T.cac,
+      early: !s.joined && s.spend < AD_T.cac, ok: s.cac != null && s.cac <= AD_T.cac, none: !s.spend, when:"judged after the first member",
+      fix:"One step above is only just passing. Lift the weakest one." });
+    C.push({ k:"Month-one cash vs spend", now: s.spend ? adMoney(s.first) + " back (" + (s.first / s.spend).toFixed(1) + "x)" : "—", goal:"covers the spend (1x)",
+      early: !s.joined, ok: s.spend && s.first >= s.spend, none: !s.spend, when:"judged after the first member",
+      fix:"Push the yearly option: one yearly member pays back 10 monthly first payments." });
+    C.push({ k:"Member value vs spend", now: s.spend ? adMoney(s.ltv) + " (" + (s.ltv / s.spend).toFixed(1) + "x)" : "—", goal:"3x the spend",
+      early: !s.joined, ok: s.spend && s.ltv >= s.spend * 3, none: !s.spend, when:"judged after the first member",
+      fix:"Each member costs too much for what they're worth. Work on the weakest step above." });
+    C.forEach(function(c){ c.st = c.none ? "wait" : c.early ? "early" : c.ok ? "good" : "bad"; });
+    return C;
+  }
+  function adIncomeLevel(){ try { return tgAdCalc().lv; } catch(e){ return null; } }
+  // the ad-number gate from each level to the next
+  function adGate(i, s, day){
+    if (i === 0) return { ok: day >= 30 && s.cpl != null && s.cpl <= AD_T.cpl && s.applied >= 1, text:"Day 30+, sign-ups under $" + AD_T.cpl + " and at least 1 application" };
+    if (i === 1) return { ok: s.cac != null && s.cac <= AD_T.cac, text:"Cost per member under $" + AD_T.cac };
+    if (i === 2) return { ok: s.joined > 0 && s.first >= s.spend, text:"Month-one cash covers the spend" };
+    return { ok:false, text:"" };
+  }
+  function adTodo(s, day, per){
+    var A = adState(), t = [], cur = AD_LEVELS.indexOf(+A.daily);
+    if (!A.start){ t.push(["🚀", "Not live yet", "Work through the launch steps below, then put the start date at the top the day the ad goes live."]); return t; }
+    if (day <= 7) t.push(["🙌", "Day " + day + " of 7: don't touch anything", "Meta is still learning who to show the ad to. Changing it now resets that."]);
+    per.forEach(function(x){
+      if (x.ad.stop || x.ad.bench) return;
+      if (day >= 8 && x.s.spend >= AD_T.kill && !x.s.signups) t.push(["⛔", "Switch off “" + x.ad.name + "”", adMoney(x.s.spend) + " spent and no sign-ups. Swap in your bench Reel."]);
+      else if (day >= 8 && x.s.impr >= 1000 && x.s.hookRate != null && x.s.hookRate < AD_T.hook) t.push(["🎬", "Swap “" + x.ad.name + "”", "Only " + adPct(x.s.hookRate) + " watch past 3 seconds (target 25%). The opening isn't stopping people."]);
+    });
+    if (day >= 14 && s.cpl != null && s.cpl > AD_T.cpl) t.push(["💸", "Sign-ups cost " + adMoney(s.cpl) + " (target under $" + AD_T.cpl + ")", "If visits cost a lot, swap the Reel. If visits are cheap but few sign up, look at the Feeling Finder page."]);
+    if (day >= 30 && s.signups >= 10 && !s.applied) t.push(["✉️", "Sign-ups but no applications", "Fix the emails and follow-up, not the ad."]);
+    if (cur >= 0 && cur < AD_LEVELS.length - 1){
+      var g = adGate(cur, s, day), lv = adIncomeLevel(), nd = AD_LEVELS[cur + 1];
+      if (g.ok && lv != null && lv >= cur + 2) t.push(["⬆️", "Move up to $" + nd + " a day", "The ad numbers pass and your income has unlocked Level " + (cur + 2) + ". Change the budget in Ads Manager, then here."]);
+      else if (g.ok) t.push(["🔒", "The ad is ready for $" + nd + " a day", "Your income hasn't unlocked Level " + (cur + 2) + " yet (see Targets). Stay at $" + A.daily + " a day."]);
+    }
+    var last = A.log.reduce(function(m, r){ return r.date > m ? r.date : m; }, "");
+    if (!last && day > 7) t.push(["📝", "Add the first week's numbers", "Copy them from Ads Manager into This week's numbers below."]);
+    else if (last && addDaysISO(last, 7) <= todayISO()) t.push(["📝", "Add this week's numbers", "Last entry: " + adDate(last) + "."]);
+    if (!t.length) t.push(["✅", "On track", "Nothing to change. Keep adding the numbers each week."]);
+    return t;
+  }
+  function adDate(iso){ return iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day:"numeric", month:"short" }) : ""; }
+  function renderAds(){
+    var host = document.getElementById("adsBody"); if (!host) return;
+    var pane = document.getElementById("tab-ads"); if (pane && pane.hidden) return;
+    var ae = document.activeElement; if (ae && host.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "SELECT")) return;
+    var A = adState(), day = adDay(), s = adSum(null), P = adPeople(), cur = AD_LEVELS.indexOf(+A.daily), h = "";
+    var per = A.ads.map(function(ad){ return { ad:ad, s:adSum(ad) }; });
+    // 1. header
+    var head = !A.start ? "Your ad isn't live yet." : "Day <b>" + day + "</b> of your Meta ad, at <b>$" + A.daily + " a day</b>.";
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:8px">Meta ads</p><p class="tgbig">' + head + "</p>" +
+      '<div class="fnform" style="margin:0">' +
+      '<label>Went live on<input type="date" data-adset="start" value="' + lmEsc(A.start || "") + '"></label>' +
+      '<label class="fnwide">Budget now<select data-adset="daily">' + AD_LEVELS.map(function(d, i){ return '<option value="' + d + '"' + (+A.daily === d ? " selected" : "") + ">Level " + (i + 1) + ": $" + d + " a day</option>"; }).join("") + "</select></label>" +
+      '</div><div class="adbar"><button type="button" class="addbtn" data-ad="refresh">' + (adBusy ? "Loading from GHL…" : "↻ Refresh from GHL") + '</button>' +
+      '<a class="adplan" href="' + AD_PLAN_URL + '" target="_blank" rel="noopener">Open the full ads plan</a></div>' +
+      (P ? '<span class="hint" style="display:block;margin-top:8px">' + P.length + " " + (P.length === 1 ? "person has" : "people have") + " come from Meta ads so far (GHL, first touch).</span>"
+         : '<span class="hint" style="display:block;margin-top:8px">' + (adBusy ? "Loading sign-ups from GHL…" : tgSrc && !tgSrc.ok ? "Couldn't reach GHL: " + lmEsc(tgSrc.error || "") : "Press Refresh from GHL to load sign-ups from the ad.") + "</span>") + "</div>";
+    // 2. what to do now
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">What to do now</p><div class="adtodo">' + adTodo(s, day, per).map(function(x){
+      return '<div class="adtd"><span class="adtdico">' + x[0] + "</span><div><b>" + lmEsc(x[1]) + "</b><small>" + lmEsc(x[2]) + "</small></div></div>"; }).join("") + "</div></div>";
+    // 3. scorecard
+    var stTxt = { good:"On target", bad:"Off target", early:"Too early to judge", wait:"Waiting for numbers" };
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">Against the targets</p><div class="adchks">' + adChecks(s, day).map(function(c){
+      return '<div class="adchk ' + c.st + '"><span class="k">' + c.k + '</span><span class="v">' + lmEsc(c.now) + '</span><span class="g">Target: ' + c.goal + '</span><span class="st">' + stTxt[c.st] + (c.st === "early" ? " (" + c.when + ")" : "") + "</span>" +
+        (c.st === "bad" ? '<span class="fx">' + lmEsc(c.fix) + "</span>" : "") + "</div>"; }).join("") + "</div>" +
+      '<span class="hint" style="display:block;margin-top:10px">Spend and watch time come from what you type in each week. Sign-ups, applications and members come from GHL and count everyone who first came from the ad, however long they take. Member value = $2,500 a yearly member, $1,000 a monthly member (about 4 months), or what they\'ve actually paid if more.</span></div>';
+    // 4. the money loop
+    var steps = [["Spent", adMoney(s.spend), ""], ["Visits", adNum(s.lpv), s.cpv != null ? adMoney(s.cpv) + " each" : ""], ["Sign-ups", adNum(s.signups), s.cpl != null ? adMoney(s.cpl) + " each" : ""],
+      ["Applied", adNum(s.applied), s.applied ? adMoney(s.spend / s.applied) + " each" : ""], ["Joined", adNum(s.joined), s.cac != null ? adMoney(s.cac) + " each" : ""], ["Cash in so far", adMoney(s.cash), s.annual ? s.annual + " yearly" : ""]];
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">The money loop so far</p><div class="adloop">' + steps.map(function(x, i){
+      return (i ? '<span class="adarr">→</span>' : "") + '<div class="adstep' + (i === 0 ? " spend" : i === 5 ? " cash" : "") + '"><small>' + x[0] + "</small><b>" + x[1] + "</b><small>" + x[2] + "</small></div>"; }).join("") + "</div>" +
+      (s.leads ? '<span class="hint" style="display:block;margin-top:10px">Meta counts ' + adNum(s.leads) + " sign-ups (" + adMoney(s.metaCpl) + " each). GHL's number above is the one to trust: Meta stops watching 7 days after the click.</span>" : "") + "</div>";
+    // 5. budget levels
+    var lv = adIncomeLevel();
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:6px">Budget levels</p><span class="hint" style="display:block;margin:0 0 12px">Each level needs two green lights: the ad numbers pass, and your income unlocks it (Targets tab). Move up one level at a time.</span><div class="adlvls">' +
+      AD_LEVELS.map(function(d, i){
+        var inc = lv == null ? null : lv >= i + 1, g = i === 0 ? { ok:true, text:"Starting level" } : adGate(i - 1, s, day), on = i === cur;
+        return '<div class="adlvl' + (on ? " on" : "") + '"><b>Level ' + (i + 1) + ": $" + d + " a day" + (on ? " · now" : "") + "</b>" +
+          '<span class="' + (g.ok ? "lg" : "lr") + '">' + (g.ok ? "🟢" : "⚪") + " Ad numbers: " + g.text + "</span>" +
+          '<span class="' + (inc ? "lg" : "lr") + '">' + (inc ? "🟢" : "⚪") + " Income: " + (inc == null ? "open Targets to check" : inc ? "unlocked" : "not yet") + "</span></div>"; }).join("") + "</div></div>";
+    // 6. your ads
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">Your ads</p>';
+    if (!per.length) h += '<span class="hint" style="display:block;margin-bottom:12px">No ads yet. Add the Reel you\'re running (and your bench Reel) below.</span>';
+    per.forEach(function(x){
+      var ad = x.ad, st = ad.stop ? "Stopped " + adDate(ad.stop) : ad.bench ? "On the bench" : ad.start ? "Live since " + adDate(ad.start) : "Not started";
+      var warn = !ad.stop && !ad.bench && day >= 8 && x.s.spend >= AD_T.kill && !x.s.signups ? '<span class="adwarn">Switch off: ' + adMoney(x.s.spend) + " spent, no sign-ups</span>" : "";
+      h += '<div class="adrow"><div class="adrowhd"><b>' + lmEsc(ad.name) + '</b><span class="hint">' + st + "</span>" + warn + "</div>" +
+        '<div class="adnums"><span><small>Spent</small>' + adMoney(x.s.spend) + "</span><span><small>Watch 3s+</small>" + adPct(x.s.hookRate) + "</span><span><small>Sign-ups</small>" + x.s.signups + "</span><span><small>Each</small>" + adMoney(x.s.cpl) + "</span><span><small>Applied</small>" + x.s.applied + "</span><span><small>Joined</small>" + x.s.joined + "</span></div>" +
+        '<div class="fnform" style="margin:8px 0 0"><label>Started<input type="date" data-adf="' + ad.id + '|start" value="' + lmEsc(ad.start || "") + '"></label><label>Stopped<input type="date" data-adf="' + ad.id + '|stop" value="' + lmEsc(ad.stop || "") + '"></label>' +
+        '<label>Bench Reel<select data-adf="' + ad.id + '|bench"><option value=""' + (ad.bench ? "" : " selected") + '>No, running</option><option value="1"' + (ad.bench ? " selected" : "") + ">Yes, on the bench</option></select></label></div>" +
+        '<div class="adlinks"><span class="hint">Button link</span><button type="button" class="copybtn" data-adcopy="' + lmEsc(AD_LINK + "button-" + ad.code) + '">Copy</button>' +
+        '<span class="hint">Link for FEELING replies</span><button type="button" class="copybtn" data-adcopy="' + lmEsc(AD_LINK + "comment-" + ad.code) + '">Copy</button>' +
+        '<button type="button" class="rowdel-btn" data-addel="' + ad.id + '" aria-label="Delete ad">✕</button></div></div>';
+    });
+    h += '<div class="fnform" style="margin:14px 0 0"><label class="fnwide">Reel name<input type="text" data-adnew="name" placeholder="e.g. How to feel confident you\'ll find love" value="' + lmEsc(adNewAd.name) + '"></label>' +
+      '<label>Short name (for links)<input type="text" data-adnew="code" placeholder="feel-confident" value="' + lmEsc(adNewAd.code) + '"></label></div><button type="button" class="addbtn" data-ad="addad">+ Add ad</button></div>';
+    // 7. weekly numbers
+    var opts = '<option value="">Pick the ad</option>' + A.ads.map(function(ad){ return '<option value="' + ad.id + '"' + (adDraft.ad === ad.id ? " selected" : "") + ">" + lmEsc(ad.name) + "</option>"; }).join("");
+    h += '<div class="fncard"><p class="section-label" style="margin-bottom:6px">This week\'s numbers</p><span class="hint" style="display:block;margin:0 0 12px">Once a week, copy these from Ads Manager (columns: Amount spent, Impressions, 3-second video plays, Landing page views, Results). One line per ad per week.</span>' +
+      '<div class="fnform">' +
+      '<label>Week ending<input type="date" data-addraft="date" value="' + lmEsc(adDraft.date || todayISO()) + '"></label>' +
+      '<label class="fnwide">Ad<select data-addraft="ad">' + opts + "</select></label>" +
+      '<label>Spent ($)<input type="number" inputmode="decimal" data-addraft="spend" value="' + lmEsc(adDraft.spend) + '"></label>' +
+      '<label>Impressions<input type="number" inputmode="numeric" data-addraft="impr" value="' + lmEsc(adDraft.impr) + '"></label>' +
+      '<label>3-second plays<input type="number" inputmode="numeric" data-addraft="hook" value="' + lmEsc(adDraft.hook) + '"></label>' +
+      '<label>Landing page views<input type="number" inputmode="numeric" data-addraft="lpv" value="' + lmEsc(adDraft.lpv) + '"></label>' +
+      '<label>Results (Meta leads)<input type="number" inputmode="numeric" data-addraft="leads" value="' + lmEsc(adDraft.leads) + '"></label>' +
+      '</div><button type="button" class="addbtn" data-ad="addlog">+ Add this week</button>';
+    var rows = A.log.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+    if (rows.length){
+      var nm = {}; A.ads.forEach(function(ad){ nm[ad.id] = ad.name; });
+      h += '<div class="adlog">' + rows.map(function(r){
+        var hr = +r.impr ? (+r.hook || 0) / +r.impr * 100 : null;
+        return '<div class="adlogrow"><b>' + adDate(r.date) + '</b><span class="adlogad">' + lmEsc(nm[r.ad] || "Ad deleted") + "</span><span>" + adMoney(+r.spend || 0) + "</span><span>" + adNum(r.impr) + " seen</span><span>" + adPct(hr) + " watch 3s+</span><span>" + adNum(r.lpv) + " visits</span><span>" + adNum(r.leads) + " leads</span>" +
+          '<button type="button" class="rowdel-btn" data-adlogdel="' + r.id + '" aria-label="Delete this week">✕</button></div>'; }).join("") + "</div>";
+    }
+    h += "</div>";
+    // 8. launch steps
+    var done = AD_STEPS.filter(function(x){ return A.steps[x[0]]; }).length;
+    h += '<details class="fncard adfold"' + (A.start ? "" : " open") + '><summary class="section-label">Launch steps (' + (done + 1) + " of " + (AD_STEPS.length + 1) + ' done) ▾</summary><div class="adsteps">' +
+      '<label class="adstep2"><input type="checkbox" checked disabled> Pixel set up</label>' +
+      AD_STEPS.map(function(x){ return '<label class="adstep2"><input type="checkbox" data-adstep="' + x[0] + '"' + (A.steps[x[0]] ? " checked" : "") + "> " + lmEsc(x[1]) + "</label>"; }).join("") + "</div></details>";
+    // 9. the plan
+    h += '<details class="fncard adfold"><summary class="section-label">The plan in short ▾</summary><div class="adplanbox">' +
+      "<p><b>The ad:</b> Leads objective, optimised for Feeling Finder sign-ups. One Reel that did well and has died down, run as the existing post, with a Sign up button. The Reel keeps its comment FEELING ending: reply by hand with that ad's FEELING link (above).</p>" +
+      "<p><b>Who sees it:</b> ages 28 to 55, all genders, Advantage+ audience, Instagram only. US, Canada, UK, Ireland, Australia, New Zealand, Netherlands, Sweden, Denmark, Norway, Finland.</p>" +
+      "<p><b>Why these targets:</b> an average member is worth about $1,450 (3 in 10 yearly at $2,500, 7 in 10 monthly at $250 for about 4 months). A member should be worth 3 times what they cost, so the most you can pay is $480. $480 × 5 in 100 sign-ups applying × 1 in 4 joining = $6 per sign-up.</p>" +
+      '<p><a class="adplan" href="' + AD_PLAN_URL + '" target="_blank" rel="noopener">Open the full ads plan with the calculator</a></p></div></details>';
+    host.innerHTML = h;
+  }
+  (function(){
+    var host = document.getElementById("adsBody"); if (!host) return;
+    host.addEventListener("input", function(e){
+      var t = e.target;
+      if (t.dataset.addraft){ adDraft[t.dataset.addraft] = t.value; return; }
+      if (t.dataset.adnew){ adNewAd[t.dataset.adnew] = t.value; if (t.dataset.adnew === "name" && !adNewAd.codeTyped){ adNewAd.code = adSlug(t.value); var c = host.querySelector('[data-adnew="code"]'); if (c) c.value = adNewAd.code; } if (t.dataset.adnew === "code") adNewAd.codeTyped = true; }
+    });
+    host.addEventListener("change", function(e){
+      var t = e.target, A = adState();
+      if (t.dataset.addraft){ adDraft[t.dataset.addraft] = t.value; return; }
+      if (t.dataset.adset){ A[t.dataset.adset] = t.dataset.adset === "daily" ? +t.value : t.value; markDirty(); t.blur(); renderAds(); return; }
+      if (t.dataset.adf){ var p = t.dataset.adf.split("|"), ad = A.ads.filter(function(x){ return x.id === p[0]; })[0]; if (!ad) return; ad[p[1]] = p[1] === "bench" ? !!t.value : t.value; markDirty(); t.blur(); renderAds(); return; }
+      if (t.dataset.adstep){ A.steps[t.dataset.adstep] = t.checked; markDirty(); var sm = host.querySelector(".adfold summary"); var dn = AD_STEPS.filter(function(x){ return A.steps[x[0]]; }).length; if (sm) sm.textContent = "Launch steps (" + (dn + 1) + " of " + (AD_STEPS.length + 1) + " done) ▾"; return; }
+    });
+    host.addEventListener("click", function(e){
+      var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
+      if (document.activeElement && host.contains(document.activeElement) && document.activeElement !== t) document.activeElement.blur();   // iPhone buttons don't take focus
+      var A = adState();
+      if (t.dataset.adcopy){ copyToClipboard(t.dataset.adcopy, t); return; }
+      if (t.dataset.ad === "refresh"){ adFetch(true); return; }
+      if (t.dataset.ad === "addad"){
+        var name = (adNewAd.name || "").trim(), code = adSlug(adNewAd.code || name);
+        if (!name){ alert("Type the Reel's name first."); return; }
+        if (A.ads.some(function(x){ return x.code === code; })){ alert("You already have an ad with the short name " + code + ". Pick another."); return; }
+        A.ads.push({ id:adId(), name:name, code:code, start:"", stop:"", bench:false }); adNewAd = { name:"", code:"" }; markDirty(); renderAds(); return;
+      }
+      if (t.dataset.ad === "addlog"){
+        var d = adDraft; if (!d.date) d.date = todayISO();
+        if (!d.ad){ alert("Pick which ad these numbers are for."); return; }
+        if (d.spend === "" || isNaN(+d.spend)){ alert("Type the amount spent."); return; }
+        A.log.push({ id:adId(), date:d.date, ad:d.ad, spend:+d.spend, impr:+d.impr || 0, hook:+d.hook || 0, lpv:+d.lpv || 0, leads:+d.leads || 0 });
+        adDraft = { date:"", ad:d.ad, spend:"", impr:"", hook:"", lpv:"", leads:"" }; markDirty(); renderAds(); return;
+      }
+      if (t.dataset.adlogdel){ if (!confirm("Delete this week's numbers?")) return; A.log = A.log.filter(function(r){ return r.id !== t.dataset.adlogdel; }); markDirty(); renderAds(); return; }
+      if (t.dataset.addel){
+        var has = A.log.some(function(r){ return r.ad === t.dataset.addel; });
+        if (!confirm(has ? "Delete this ad? Its weekly numbers stay, marked 'Ad deleted'." : "Delete this ad?")) return;
+        A.ads = A.ads.filter(function(x){ return x.id !== t.dataset.addel; }); markDirty(); renderAds(); return;
+      }
+    });
+  })();
+
   function rerenderAll(){
     render();
     renderContentTab();
@@ -13347,6 +13639,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     renderDayModal();
     renderStoryModal();
     renderRecord();
+    renderAds();
     if (serverRev) pullReelStatus();
     if (serverRev) pullStoryStatus();
     // Olly 2026-11-04: "skip all of the ones from Saturday 19th of September all the way up to yesterday". One-off: unposted
@@ -13429,6 +13722,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     rerenderAll();
     // Targets reopened as the last tab: it needs the applicants to draw (2026-11-28)
     var tgP = document.getElementById("tab-targets"); if (tgP && !tgP.hidden) tgFetch();
+    var adP = document.getElementById("tab-ads"); if (adP && !adP.hidden){ renderAds(); adFetch(); }   // Ads reopened as the last tab
     closeDayModal();   // never boot with the day panel open, whatever the saved HTML had
     closeStoryModal();
     importEmailFromHash();

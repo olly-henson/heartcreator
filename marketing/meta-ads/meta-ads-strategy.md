@@ -1,5 +1,7 @@
 # Meta Ads Strategy: First Campaign
 
+**⚠️ NUMBERS UPDATED FOR THE $250/mo PRICE (2026-12-07):** average member worth ~$1,450 (3 in 10 yearly $2,500, 7 in 10 monthly x ~4 months = $1,000) → max cost per member **$480** (was $650) → target cost per Feeling Finder sign-up **under $6** (was $8; = $480 x 5% apply x 25% join). Month-one cash per member ~$925. Start **$5/day, one ad** (Level 1), bench Reel ready; kill rule: $15 spent with 0 sign-ups → swap. Levels: $5 → $10 (2nd ad) → $20 (up to 3 ads) → $40 (add retargeting); each needs the ad numbers to pass AND the Hub income level. All $8/$650/$497 figures below are superseded. Page: artifact GziPNAwi9Px1PnM6EA6Czb (source ads-money-loop.html).
+
 **⚠️ CURRENT PLAN (Olly, 2026-11-28): Leads ad with a button + comment CTA kept. This replaces the 2026-11-10 Engagement/ManyChat setup below (ManyChat cancelled 2026-11-17).**
 - Objective **Leads**, conversion location **Website**, optimise for the **Lead** event (Feeling Finder opt-in).
 - Creative = a Reel that performed really well and has since died down, used as an **existing post** (comments + likes land on the real Reel). Button **Sign up** (or Learn more) → `https://ollyhenson.com/feeling?utm_source=meta&utm_medium=paid&utm_campaign=feeling_finder&utm_content=button-<reel short name>`.

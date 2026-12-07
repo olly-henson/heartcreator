@@ -223,6 +223,26 @@ export async function onRequestGet({ env }) {
       };
     });
 
+    // Meta ads, first touch (Ads tab, 2026-12-07): everyone who FIRST came from a Meta ad (opt-in UTM source "meta",
+    // or the permanent "meta ad" tag), however they applied or joined later. One anonymous row each: sign-up day,
+    // which ad (utm_content), and how far they got. No names or emails.
+    const ads = Object.values(byId).filter(function (c) {
+      return String(fieldValue(c, ids.source)).toLowerCase() === "meta" || hasTag(c, "meta ad");
+    }).map(function (c) {
+      const plan = fieldValue(c, dates.plan), joinedNow = hasTag(c, TAG_JOINED) || hasTag(c, TAG_CANCELLED);
+      return {
+        day: capeDay(c.dateAdded),
+        content: fieldValue(c, ids.content),
+        lead: hasTag(c, TAG_FEELING) || hasTag(c, TAG_OPTIN) || hasTag(c, TAG_OPTIN2),
+        applied: hasTag(c, TAG_APPLIED),
+        video: hasTag(c, TAG_LOOM),
+        joined: joinedNow && plan.indexOf("free") === -1,
+        plan: plan.indexOf("annual") !== -1 ? "annual" : plan.indexOf("monthly") !== -1 ? "monthly" : "",
+        joinedDay: joinedNow ? (dateValue(c, dates.joined) || "") : "",
+        cancelled: hasTag(c, TAG_CANCELLED) ? (dateValue(c, dates.cancelled) || new Date().toISOString().slice(0, 10)) : "",
+      };
+    });
+
     // Email list size: everyone on the daily list who hasn't unsubscribed.
     const lists = await Promise.all(TAGS_EMAIL.map(function (t) { return contactsWithTag(env, t); }));
     const subs = {};
@@ -236,6 +256,7 @@ export async function onRequestGet({ env }) {
       dateFieldsFound: Object.keys(dates),
       rows: Object.values(groups),
       members: members,
+      ads: ads,
       emailList: Object.keys(subs).length,
     });
   } catch (e) {
