@@ -279,7 +279,7 @@ aside hr{border:0;border-top:1px solid var(--line);margin:6px 0}
             <option value="off">Off</option>
           </select><span class="row" style="gap:8px;align-items:center"><input type="checkbox" id="emailThemeOnly" style="width:auto;margin:0"><span>Only use this (ignore every other option: type, format, part of the message, topic, call to action and the pasted boxes)</span></span></label>
           <label class="f full" id="emailVoiceWrap" hidden>An applicant's words, for inspiration <span class="hint">Optional. In the Hub: Sales, open an applicant, tap 💡 Copy for content ideas, then paste here. Names and personal details are already taken out. Emails use their feelings and patterns as the angle; Reel hooks are built from their pain and the outcomes they want. Never their story or their details. Clear it when you're done.</span><textarea id="emailVoice" rows="4" placeholder="Paste from the Hub's 💡 Copy for content ideas"></textarea><span class="row"><button type="button" class="btn small" id="emailVoiceClear">Clear</button></span></label>
-          <label class="f full" id="reelBestWrap" hidden><span class="row" style="gap:8px;align-items:center"><input type="checkbox" id="reelBest" style="width:auto;margin:0"><span><b>Aim at my best applicants</b> (life-partner professionals who've tried everything; core message, rules and CTA still apply)</span></span></label>
+          <label class="f full" id="reelBestWrap" hidden><span class="row" style="gap:8px;align-items:center"><input type="checkbox" id="reelBest" style="width:auto;margin:0"><span><b>Aim at my best applicants</b> (members + best applicants, refreshed 7 Dec: want marriage, keep attracting the wrong people, stuck in their head; core message, rules and CTA still apply)</span></span></label>
           <div class="f full" id="reelCtaWrap"><span>Call to action (on every Reel)</span><p class="ctabox" id="reelCta"></p></div>
           <label class="f full">Topic or angle <span class="hint">Optional. Something you want to talk about, a question you've been asked, or a word to build on.</span><input type="text" id="topic" placeholder="e.g. why the people you like won't commit"></label>
           <label class="f" id="countWrap">How many ideas<input type="number" id="count" min="1" max="7" step="1" value="3" inputmode="numeric" style="width:90px"><span class="hint" id="countHint" hidden>Reels: up to 60 (42 fills a week at 6 a day)</span></label>
@@ -353,6 +353,7 @@ aside hr{border:0;border-top:1px solid var(--line);margin:6px 0}
                 <button type="button" data-bstyle="receipt" aria-pressed="false">Receipt</button>
                 <button type="button" data-bstyle="sheet" aria-pressed="false">Love spreadsheet</button>
                 <button type="button" data-bstyle="headheart" aria-pressed="false">Head vs heart</button>
+                <button type="button" data-bstyle="bigq" aria-pressed="false">Big question</button>
               </div>
               <div class="tsmg" id="tsm-leadWrap">
                 <label class="label" for="tsm-lead">Line at the top</label>
@@ -2826,19 +2827,25 @@ async function emailBatch(signal){
   if (!ok.length && res[0] && res[0].reason) throw res[0].reason;
   return ok;
 }
-/* Best applicants' themes (Olly, 2026-11-18: "add this to the email generator"). Patterns from the 12 strongest applications
+/* Best applicants' themes (Olly, 2026-11-18: "add this to the email generator"). REFRESHED 2026-12-07 (Olly: "make more reels
+   that attract the highest quality people"): 8 members who joined + 29 applicants rated good on the Hub + the 22 newest
+   applications. Members' patterns first (they paid: the strongest signal). Was: patterns from the 12 strongest applications
    (most detail, best careers, best fit), paraphrased: this file is in a public repo, so no names, jobs or word-for-word answers.
    Source order still applies: Catrin > core argument > these themes. */
 const APPLICANT_THEMES = [
-  { id:"life", name:"They want a life partner, not just dating (9 of 12)", brief:"They want marriage, to settle down and build a life with someone; many name children. Not casual dating, not just 'a relationship'." },
-  { id:"stopped", name:"Most have stopped dating (10 of 12)", brief:"Single and not really dating any more. They haven't stopped wanting it; they've pulled back because putting themselves out there kept hurting." },
-  { id:"hopeless", name:"Hopeless and pessimistic about love", brief:"Hopelessness, frustration, impatience, loneliness: a quiet fear that it may never happen for them and that time is running out for a family." },
-  { id:"tried", name:"They've tried everything (apps, therapy, books, manifesting)", brief:"Dating apps, therapy, books and courses, manifesting, inner child work, attachment styles, dating coaches. Effort isn't the problem; the effort itself is exhausting them. Love has started to feel like one more thing to work at." },
-  { id:"meet", name:"\"I don't meet the right people\"", brief:"They rarely meet anyone they're attracted to, and the ones they meet aren't emotionally available, aren't ready, or don't want the same things." },
-  { id:"last", name:"When it starts, it doesn't last", brief:"Things start well, then fade after a couple of months, or the other person doesn't stick around or doesn't choose them. The same story keeps repeating." },
-  { id:"belong", name:"What they want to feel: belonging, safety and peace", brief:"Their emotion with their person is mostly belonging, then peace, love and safety. They want someone emotionally available, consistent, loyal and trustworthy: someone they feel safe and at peace around (never boring: safe AND fun)." },
-  { id:"inside", name:"They half-know the answer is inside them", brief:"Asked what has to happen before they meet their person, they say: calm down and trust it, stop doubting myself, stop trying so hard, learn to love myself, let their nervous system relax from the search. Some have lost hope altogether." },
-  { id:"achiever", name:"High achievers: love is the one area effort doesn't fix", brief:"Educated professionals with good careers (law, finance, medicine, engineering) who have a lot to offer. Hard work got them everything else, so they apply it to love, and it backfires." }
+  { id:"join", name:"Who actually JOINS: still dating, attracting the wrong people (most members)", brief:"The people who paid were mostly still dating. They get attention and even dates, but from people who want something casual or temporary, aren't emotionally available, pull away the moment feelings show, or keep their options open. 'Avoidant' is a word they use themselves. Some said the people they meet aren't at their level." },
+  { id:"life", name:"They want a life partner, not just dating (nearly all of them)", brief:"They want marriage, to settle down and build a life with someone; most name children and a family. Not casual dating, not just 'a relationship'." },
+  { id:"last", name:"When it starts, it doesn't last (members)", brief:"Things start well, then fade after two or three months, or the other person doesn't choose them. Or they meet someone good but never feel at peace with them, so it doesn't last." },
+  { id:"loop", name:"The same story keeps repeating (members)", brief:"They say they keep repeating the same mistakes, attracting the same kind of person, stuck in a loop or a cycle they hate. They want to break the pattern, not learn more about it." },
+  { id:"head", name:"They know they're stuck in their head", brief:"Asked if they're stuck in their head about love (analysing, overthinking, trying to work it out), almost every member and best applicant said yes, that's exactly me. They recognise intellectualization the moment it's named." },
+  { id:"belief", name:"A belief that it can't happen for them", brief:"There are no good men left, the good ones are taken, it isn't meant for me, maybe in another life, I'm not deserving. One member said the belief itself is what has to go. This is the root cause in the core message: the subconscious belief that it can't happen." },
+  { id:"time", name:"Afraid time is running out", brief:"Worried it's too late, that they missed their timeline, dread of a lonely future, and the window for children closing. Several want to let go of the timeline." },
+  { id:"tired", name:"Exhausted and hopeless", brief:"Exhausted is the word they use most, then hopeless, tired, burnt out, discouraged, lonely. Love feels like a chore; some feel invisible or have quietly stopped dating. (The ones who had fully given up applied but rarely joined: speak to tired, not to defeated.)" },
+  { id:"tried", name:"They've tried everything (therapy, attachment styles, manifesting)", brief:"Therapy and learning attachment styles most of all, then manifesting or visualising, inner child work, meditation, books and courses, dating coaches and apps. Many have tried five or more. Effort isn't the problem; the effort itself is exhausting them." },
+  { id:"worth", name:"\"I'll meet them once I'm better\"", brief:"Asked what has to happen first, many say once I'm slimmer, fitter, richer, more attractive, more confident, more likeable, or once I've healed. Love is on hold until they've fixed themselves." },
+  { id:"belong", name:"What they want to feel: belonging, safety and peace", brief:"Their emotion with their person is mostly belonging, then safety, peace and love. They want someone consistent who openly chooses them, who they feel safe and at peace around and can be completely themselves with (never boring: safe AND fun, playful, adventure)." },
+  { id:"inside", name:"They half-know the answer is inside them", brief:"They say they'll meet their person once they calm their nervous system, stop doubting themselves, let go of the timeline, stop trying so hard, or feel at peace whatever happens." },
+  { id:"achiever", name:"Capable professionals: love is the one area effort doesn't fix", brief:"Teachers, lawyers, doctors, tech, finance, marketing, business owners: people who are good at their lives. Hard work got them everything else, so they apply it to love, and it backfires." },
 ];
 { const sel = document.getElementById("emailTheme");
   if (sel) { APPLICANT_THEMES.forEach(t => { const o = document.createElement("option"); o.value = t.id; o.textContent = t.name; sel.appendChild(o); });
@@ -2870,10 +2877,10 @@ function bestAudOn(kind){ const el = document.getElementById(kind === "reels" ? 
 function bestAudBrief(kind){
   if (!bestAudOn(kind)) return "";
   return "\n\nAIM AT OLLY'S BEST APPLICANTS (Olly ticked this: write to attract the people most likely to apply and be a great fit)\n"
-    + "Who they are: educated professionals with good careers (law, finance, medicine, engineering) who want marriage, children and a life partner, not casual dating. Most have stopped dating, have tried everything (apps, therapy, books, manifesting) and feel quietly hopeless. Hard work got them everything else; love is the one area it doesn't fix.\n"
+    + "Who they are: professional women, mostly in their 30s and 40s, with good careers, who want marriage, children and a life partner, not casual dating. They've tried everything (therapy, attachment styles, manifesting, apps), they know they're stuck in their head about love and they're exhausted. The people who actually JOINED are still dating but keep attracting people who don't want the same thing, things fade after a couple of months and the same story keeps repeating. Under it sits a belief that it can't happen for them (no good ones left, too late, not meant for me).\n"
     + APPLICANT_THEMES.map(t => "- " + t.name + ": " + t.brief).join("\n") + "\n"
     + (kind === "reels"
-      ? "Write every hook so THIS person stops scrolling: their words, their situation, the outcome they want (a life partner, settling down, feeling belonging and peace). Spread the hooks across different themes. Everything else above still applies exactly (core message, hook rules and length, the CTA)."
+      ? "Write every hook so THIS person stops scrolling: their words, their situation, the outcome they want (a life partner, settling down, feeling belonging and peace). Spread the hooks across different themes, and point at least half of them at the first four themes (what the people who joined said). Talk to someone tired, never someone defeated. Everything else above still applies exactly (core message, hook rules and length, the CTA)."
       : "Write the day's Stories so THIS person feels seen: their words, their situation, the life they want. Spread the Stories across different themes. Everything else above still applies exactly (core message, the Story topic rules: still no dating tactics, the templates and the mix).")
     + " Never mention applicants, applications or anyone's story.";
 }
@@ -3195,7 +3202,14 @@ const REEL_SHAPES = [
   "Exactly how I met my wife",
   "Read this if you want to settle down",
   "You can't think your way into love",
-  "The mistake that keeps smart people single"
+  "The mistake that keeps smart people single",
+  // From members + best applicants (2026-12-07): their own situations, outcome-led
+  "Why you keep attracting people who won't commit",
+  "If it always fizzles after three months",
+  "How to break the same relationship pattern",
+  "Worried it's too late for a family?",
+  "Think all the good ones are taken?",
+  "You don't need fixing to find love"
 ];
 const REEL_ACHIEVER = "THE ACHIEVER / LEARNING TRAP ANGLE (Olly, 2026-11-19): people who intellectualize love are often into self-development, and very often successful in their careers or in business. At work, the analytical mind works: strategies, processes, solving problems, learning more, working harder. So they apply the same approach to relationships, and it keeps them stuck in the learning trap: always studying love (books, courses, attachment styles) and never feeling it. It leaves dating feeling empty and transactional, with no spark. Hook shapes to vary from (never copy): \"Successful at work, stuck in love?\", \"Why your career skills don't work in love\", \"You can't strategise your way into love\", \"The learning trap keeping you single\", \"Stop studying love and start feeling it\", \"Great at business, still single?\". Respectful to success, never mocking it. No statistics or claims about high achievers.";
 const REEL_MOMENTS = ["a friend's engagement post", "rereading a text three times before sending it", "the dread before a first date", "scrolling a dating app at 11pm", "being the friend everyone asks for relationship advice", "a date who ticked every box on paper but felt flat in person", "someone who seemed perfect, then went quiet", "a family gathering where everyone asks if she's seeing anyone", "planning love the way she planned her career"];
@@ -4533,6 +4547,26 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   // Belief breaking: [the old belief, the crack in it]. Cracks fit nearly everyone and tie straight back to the old belief.
   var BELIEFS = [
     // the argument in 14 points (2026-10-30): intellectualization, then feeling first
+    // Olly's posted (30 Nov - 6 Dec 2026)
+    ["I just need to learn a bit more about love and then I'll meet my person", "There's nothing left to learn. You just need to believe it can happen for you."],
+    ["I just need to understand love a bit better and then it'll happen", "We already understand it. We just need to believe it can happen for us."],
+    ["One more course and I'll finally be ready", "You're already ready. Part of you just doesn't believe it yet."],
+    ["I'll meet the right person once I feel worthy enough.", "But did our friends and family do that before they settled down?"],
+    ["I'll meet someone once I've fixed what's wrong with me.", "But did our friends who settled down fix everything first?"],
+    ["I'll meet the right person once I love myself enough.", "Did the couples we know wait until they loved themselves perfectly?"],
+    ["I've worked hard at everything else in my life. Love should respond to effort too.", "Love doesn't respond to effort. It responds to how we feel."],
+    ["I've put the work in everywhere else. Love should pay off too.", "Love doesn't pay out for effort. It follows how we feel."],
+    ["If I just try harder, I'll find someone.", "Trying harder works at work. Love responds to how we feel."],
+    ["I'll meet someone when life slows down and everything is perfect.", "It will happen when you believe it will. Waiting for life to slow down is pointing to a deeper belief that you don't think it can happen"],
+    ["It'll happen once work calms down and life is sorted.", "It happens when you believe it will. Waiting for life to be sorted points to a belief that it can't happen yet."],
+    ["Learn attachment style, learn dating rules and read more books on love", "Build the subconscious belief that it can happen using Emotional Resonance"],
+    ["Learn the rules, read the books, work out my attachment style", "Build the belief that it can happen - with Emotional Resonance"],
+    ["Do more inner work, heal more, read another book", "Teach your body to believe it can happen - that's Emotional Resonance"],
+    // subconscious belief (2026-12-07)
+    ["I know what I want. It just hasn't happened yet.", "Knowing what we want isn't the same as believing it can happen."],
+    ["Maybe it's just not meant for me.", "That's not a fact. It's a subconscious belief - and beliefs can change."],
+    ["I've done so much work on myself. It should have happened by now.", "The work was awesome. It just didn't touch the belief that it can happen."],
+    ["Other people find love. It's harder for me.", "That's the belief talking. Our friends didn't believe that - and they met someone."],
     ["If I learn enough about love, I'll finally get it right.", "But you can't think your way into a feeling."],
     ["I just need to understand why it hasn't happened yet.", "Psychiatrists call that intellectualization. Thinking about love instead of feeling it."],
     ["I'll believe it when I see it.", "Feel it first. Then the belief follows. Then the relationship happens."],
@@ -4559,7 +4593,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     ["I have to act a certain way on dates to be liked.", "In the right state we don't have to act. We get to be ourselves."]
   ];
   // Aspiration: the promised land as calm, ordinary everyday life (Olly, 2026-10-25: "create the aspiration, the excitement, the vision, and keep reaffirming it").
-  var ASPIRE = ["An ordinary Sunday. Nothing missing.", "Breakfast together. The life we always wanted.", "This is what calm love looks like", "Laughing at the kitchen table on a Sunday morning", "The quiet kind of love that feels like home", "Dinner with friends, and our person beside us", "Coffee, conversation and someone who stays", "Safe enough to be fully ourselves", "Playful, silly and completely ourselves", "It's closer than it feels right now", "Building a home together", "The family we always pictured", "Someone we get to marry"];
+  var ASPIRE = ["Snuggled up together ❤️ Let's make it happen for you", "Cooking together. Nothing to prove. Being ourselves.", "Time slows down when you're together. That's when you know.", "Lazy Sunday together ❤️ Let's make it happen for you", "Walking home together. Nothing to prove. Just us.", "When you can just be quiet together. That's when you know.", "Breakfast in bed. Being completely ourselves.", "An ordinary Sunday. Nothing missing.", "Breakfast together. The life we always wanted.", "This is what calm love looks like", "Laughing at the kitchen table on a Sunday morning", "The quiet kind of love that feels like home", "Dinner with friends, and our person beside us", "Coffee, conversation and someone who stays", "Safe enough to be fully ourselves", "Playful, silly and completely ourselves", "It's closer than it feels right now", "Building a home together", "The family we always pictured", "Someone we get to marry"];
   // The training's everyday-life images (how to use emotional resonance images). Not Olly's family, so the words stay about the vision.
   var ASPIRE_PHOTOS = [{"label": "Family Sunday", "dy": 0, "src": "cig-assets/family-sunday.jpg"}, {"label": "Friends at dinner", "dy": 0, "src": "cig-assets/friends-at-dinner.jpg"}, {"label": "Breakfast together", "dy": 0, "src": "cig-assets/breakfast-together.jpg"}, {"label": "Coffee date", "dy": 0, "src": "cig-assets/coffee-date.jpg"}];
   // The two opt-in pages at phone width (ollyhenson.com/training and /scale, 2026-10-28), for the Opt-in page layouts.
@@ -4577,14 +4611,14 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   // Lead gen hooks for The Feeling Finder (2026-10-28, replaced The Love Scale; the layout keeps its "scale" name inside). (words) in brackets = italic.
   // Lead gen hooks for the second training at ollyhenson.com/attract (2026-11-03), keyword ATTRACT.
   var ATTRACT_TITLE = "How to attract your person scientifically (without having to fix yourself)";
-  var ATTRACT_HOOKS = [ATTRACT_TITLE, "Most people think they need fixing first", "Why knowing more hasn't brought love in",
+  var ATTRACT_HOOKS = ["How to attract your person - scientifically 🧪", ATTRACT_TITLE, "Most people think they need fixing first", "Why knowing more hasn't brought love in",
     "We're drawn to people who match how we feel", "Most people try to think their way into love", "The science of attracting your person",
     "Attraction doesn't happen in your head", "Most people skip the one step that matters"];
   var SCALE_LEAD_TITLE = "Find the exact emotion that will attract your life partner ❤️";
   var SCALE_LEAD_HOOKS = [SCALE_LEAD_TITLE, "Part of you doesn't believe it will happen. Here's why.", "What emotion do you feel when you think about dating?",
     "Which emotion attracts your person?", "Find your emotion in 2 minutes", "Where are you right now, and where do you need to be?",
     "The emotion you date from decides who shows up", "3 quick steps to the emotion that attracts your person"];
-  var SCALE_HOOKS = ["Which half are we living in around love?", "The state we're in decides who shows up", "Most of us think about love from the bottom half",
+  var SCALE_HOOKS = ["The higher up this emotional scale we are, the better quality partners we attract.", "The higher up this scale we feel, the better the people we attract.", "Where we sit on this scale decides who we attract.", "Where we are on this scale shows what we believe about love", "Which half are we living in around love?", "The state we're in decides who shows up", "Most of us think about love from the bottom half",
     "Same person. Different state. Different partners.", "Who we attract depends on where we are on this", "Time wasters live at the bottom of this", "The right person shows up up here"];
   var SCALE_BOTTOM = ["We attract people who match how we feel.", "The good news: the top half can be practised.", "It's not what we know. It's how we feel around love.", "Change the state and who shows up changes."];
   // Science (Olly, 2026-10-25: "so it doesn't feel too vague"): what the right emotional state looks like in the body.
@@ -4637,17 +4671,17 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     { label:"Head to heart", src:"cig-assets/head-to-heart.jpg" },
     { label:"Picturing the future", src:"cig-assets/picturing-the-future.jpg" },
     { label:"Heart field", src:"cig-assets/heart-field.jpg" }];
-  var SCI_HOOKS = ["What the right emotional state actually looks like", "Your brain on worry vs your brain on calm", "What worrying about love does to your heart rhythm",
+  var SCI_HOOKS = ["'Feeling' is more scientific than you might think", "How you 'feel' is reflected in every cell of your body. And people can pick up on it.", "And even our heartbeat looks different...", "The difference in your brainwaves: Intellectualization v Emotional Resonance", "'Feeling' is more measurable than you might think", "How you 'feel' shows up in your heartbeat. And people pick up on it.", "Even our brainwaves look different...", "Your heart rhythm: Intellectualization v Emotional Resonance", "Your body believes what you feel every day", "What the right emotional state actually looks like", "Your brain on worry vs your brain on calm", "What worrying about love does to your heart rhythm",
     "Calm isn't just a feeling. It's measurable.", "What happens in our body when we worry about meeting someone", "Overthinking has a brainwave",
     "Same heart. Two very different rhythms.", "The science behind feeling safe in love"];
-  var SCI_BOTTOM = ["That's what we mean by the right emotional state.", "It's not positive thinking. It's how your body actually feels.",
+  var SCI_BOTTOM = ["Your heartbeat actually changes depending on how you 'feel'", "Your heart rhythm actually changes with how you 'feel'", "Your body is your subconscious. Change how it feels, and the belief follows.", "That's what we mean by the right emotional state.", "It's not positive thinking. It's how your body actually feels.",
     "You can't think your way there. You can practise it.", "Slow breathing and appreciation move us towards the calm side.", "10 minutes a day trains the second one.", "It's not one good meditation. It's the state we practise every day."];
-  var SCI_ROWS = "| Survival state | Elevated state\nBrainwaves | Fast, busy beta | Slower, calmer alpha\nHeart rhythm | Jagged and erratic | Smooth and coherent\nBody | Fight or flight | Rest and digest\nFeels like | Worry, frustration | Safe, joyful, free\nWho we notice | People who keep us guessing | Calm, kind people";
+  var SCI_ROWS = "| Intellectualization | Emotional Resonance\nMind | Overthinking and loud | Calm and present\nHeart | Closed off | Open and warm\nNervous system | Fight or flight | Rest and digest\nFeels like | Worry, frustration | Safe, joyful, free\nWhat we attract | The wrong people | The right people"; // Olly's posted table (2026-12-05)
   var RESULTS = ["This message made my week", "Messages like this never get old", "This is why I do what I do", "Small shifts like this matter", "Look what landed in my inbox"];
 
   // the line at the top of each belief style (editable, Olly 2026-10-25) and whether to leave room for a sticker
-  var LEADS = { told:"Most of us were told", crossed:"What most of us were told", post:"Most of us were told", photo:"Most of us were told", dm:"A question I get asked a lot", unpop:"Unpopular opinion", bnotes:"Something most of us were told" };
-  var st = { kind:"lead", layout:"page", bstyle:"told", lead:JSON.parse(JSON.stringify(LEADS)), stk:true, sc:"", scStyle:"full", scRing:"", scNote:"Most of us think about love from here", scBottom:"", sci:"", sciStyle:"waves", sciBottom:"", sciRows:SCI_ROWS, sciW1:"Stressed, overthinking", sciW1s:"Fast, busy beta waves", sciW2:"Calm, present", sciW2s:"Slower, smoother alpha waves", sciPhoto:0, sciMv:{}, thumb:THUMB,hook:"", scHook:"", mythA:"", mythB:"", life:"", asp:"",q:"", oldB:"", crack:"", res:"", shot:"", photo:PHOTOS[0].src, dy:PHOTOS[0].dy, frame:false };
+  var LEADS = { told:"Most of us were told", crossed:"You might be thinking...", post:"You might be thinking:", photo:"Most of us were told", dm:"Message received:", unpop:"Time saving info", bnotes:"Something most of us were told" };
+  var st = { kind:"lead", layout:"page", bstyle:"told", lead:JSON.parse(JSON.stringify(LEADS)), stk:true, sc:"", scStyle:"full", scRing:"", scNote:"Most of us think about love from here", scBottom:"", sci:"", sciStyle:"waves", sciBottom:"", sciRows:SCI_ROWS, sciW1:"Intellectualization", sciW1s:"Fast, busy beta waves", sciW2:"Emotional Resonance", sciW2s:"Slower, smoother alpha waves", sciPhoto:0, sciMv:{}, thumb:THUMB,hook:"", scHook:"", mythA:"", mythB:"", life:"", asp:"",q:"", oldB:"", crack:"", res:"", shot:"", photo:PHOTOS[0].src, dy:PHOTOS[0].dy, frame:false };
   var $ = function(id){ return document.getElementById(id); };
   var store = {
     get:function(k){ try { return JSON.parse(localStorage.getItem("tsm-" + k)); } catch(e){ return null; } },
@@ -5589,14 +5623,22 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       fields:[["top", "Top line", 1], ["a", "Option 1", 2], ["b", "Option 2", 2]],
       // Olly, 2026-11-17: no dating tactics. Intellectualization vs emotional resonance, plus the life they want.
       // Olly, 2026-11-19: where the best-fit audience is right now, so a tap feels like being seen
-      bank:[["Still putting myself out there", "Taking a break from it all"], ["Hopeful about love", "Quietly losing hope"], ["Hard work fixes everything", "Love doesn’t work like that"],
+      // Olly's posted (30 Nov - 6 Dec 2026), then subconscious belief versions (2026-12-07)
+      bank:[{ top:"Where are we with love today?", a:"Worried", b:"Excited" },
+        { top:"How are we feeling about love this week?", a:"Anxious", b:"Hopeful" },
+        { top:"Honestly, how's love feeling right now?", a:"Heavy", b:"Exciting" },
+        { top:"Be honest. Deep down…", a:"I believe it'll happen", b:"Part of me doesn't" },
+        { top:"Where are we right now in finding someone to settle down with?", a:"Need help", b:"I can do this!" },
+        { top:"Where are we right now with finding our person?", a:"Stuck", b:"Getting there!" },
+        { top:"Finding someone to build a life with feels…", a:"Hard work", b:"Possible" },
+        { top:"When we picture settling down", a:"It feels possible", b:"It feels far away" }].concat([["Still putting myself out there", "Taking a break from it all"], ["Hopeful about love", "Quietly losing hope"], ["Hard work fixes everything", "Love doesn’t work like that"],
         ["Overthink it", "Feel it out"], ["Fix myself first", "Feel it first"], ["Worry it won’t happen", "Feel like it’s on its way"],
         ["Sunday in with our person", "Sunday out with friends"], ["A house full of kids", "A cosy home for two"], ["Married in a year", "No rush, just the right one"]]
-        .map(function(p, i){ return { top:i % 2 ? "Be honest. Which one?" : "Where are we right now?", a:p[0], b:p[1] }; }) },
+        .map(function(p, i){ return { top:i % 2 ? "Be honest. Which one?" : "Where are we right now?", a:p[0], b:p[1] }; })) },
     // Olly, 2026-11-19: was "rate this love advice" (read as dating advice). Now how true an honest line is for them right now.
     e_rate: { nophoto:1, hint:"How true is this for us right now? One honest first-person line about where we are with love (stopped dating, tired of trying, scared it won't happen), for people to slide. Add Instagram's emoji slider sticker in the marked space.",
       fields:[["top", "Top line", 1], ["advice", "The honest line, first person, under 14 words", 2], ["note", "Line at the bottom (optional)", 1]],
-      bank:["I’ve stopped dating because it kept hurting.", "Love feels like one more thing to work at.", "Hard work got me everything else. Not love.",
+      bank:["I know what I want. I just don’t believe I’ll get it.", "I’ve stopped dating because it kept hurting.", "Love feels like one more thing to work at.", "Hard work got me everything else. Not love.",
         "Part of me is scared it won’t happen for me.", "I’ve tried everything and I’m tired.", "I know the answer’s inside me. I just can’t feel it.",
         "I’m ready to settle down. I just haven’t met them.", "When it starts, it never seems to last."]
         .map(function(a, i){ return { top:i % 2 ? "Be honest. How true is this?" : "How true is this for you right now?", advice:a, note:"Slide: not me → so me" }; }) },
@@ -5606,9 +5648,14 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         ["Hot and cold texting.", "They text when they say they will."], ["Only ever makes last-minute plans.", "Plans the date and shows up on time."],
         ["We feel anxious after every date.", "We feel calm and like ourselves after a date."], ["Dodges any talk about the future.", "Open about wanting something long-term."]]
         .map(function(p){ return { top:"Red flag vs green flag", red:p[0], green:p[1] }; }) },
-    b_unpop: { hint:"Unpopular opinion: one bold line that cracks an old belief. Change the label in \"Line at the top\". Add an Agree / Disagree poll in the marked space.",
+    b_unpop: { hint:"Unpopular opinion: one bold line that cracks an old belief. Change the label in \"Line at the top\" (Olly posts it as TIME SAVING INFO). Add an Agree / Disagree poll in the marked space.",
       fields:[["op", "The opinion", 3], ["note", "Small line underneath (optional)", 2]],
-      bank:[{ op:"We don't need to heal everything before love finds us.", note:"The happy couples I know still have their baggage." },
+      bank:[{ op:"If you spent less time trying to fix yourself and more time making yourself 'feel' good - you'd find your person", note:"Don't let intellectualization keep you trapped for another year" },
+        { op:"If you spent less time learning about love and more time 'feeling' it - you'd meet your person", note:"Intellectualization keeps us busy. It doesn't bring love." },
+        { op:"Less fixing yourself. More 'feeling' good. That's how you meet your person.", note:"Don't let intellectualization take another year" },
+        { op:"Most of us don't need more healing. We need to believe it can happen.", note:"Part of us still doesn't - and that's what people pick up on." },
+        { op:"If it hasn't happened yet, it's not because we don't know enough.", note:"It's a subconscious belief that it can't happen for us." },
+        { op:"We don't need to heal everything before love finds us.", note:"The happy couples I know still have their baggage." },
         { op:"Another relationship book won't bring the right person any closer.", note:"How we feel around love matters more than what we know." },
         { op:"Knowing our attachment style isn't the missing piece.", note:"Most happy couples have never heard of attachment styles." },
         { op:"More dates won't fix dating.", note:"More dates in the same state bring more of the same people." },
@@ -5618,17 +5665,29 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     // Work vs love (Olly, 2026-11-19): the achiever angle. What works at work, ticked; the same thing in love, crossed.
     b_work: { hint:"Work vs love, the achiever angle: the same approach (strategy, process, solving problems, working harder, analysing, controlling the outcome) listed twice, ticked AT WORK and crossed IN LOVE. 2 to 4 items, under 5 words each, usually the same items in both lists. The last line names what it leaves us with (empty, transactional, no spark) or what love needs instead (a feeling, not a plan).",
       fields:[["title", "Title", 2], ["work", "At work (ticked, one per line)", 4], ["love", "In love (crossed, one per line)", 4], ["end", "Last line (optional)", 1]],
-      bank:[{ title:"Why so many successful people struggle in love", work:"Make a strategy\nFollow the process\nSolve the problem", love:"Make a strategy\nFollow the process\nSolve the problem", end:"Love isn’t a problem to solve." },
+      bank:[{ title:"Finding love isn't something you can 'achieve'", work:"Create the plan\nWork hard\nGet the result", love:"Create the plan\nWork hard\nGet the result", end:"Love can't be 'achieved' - it's felt." },
+        { title:"Love isn't another goal to 'hit'", work:"Set the target\nPut the hours in\nHit the goal", love:"Set the target\nPut the hours in\nHit the goal", end:"Love isn't hit - it's felt." },
+        { title:"Why love can't be 'managed'", work:"Make the plan\nManage every step\nDeliver the result", love:"Make the plan\nManage every step\nDeliver the result", end:"Love can't be managed - it's felt." },
+        { title:"Why hard work hasn't brought love", work:"Set the goal\nBelieve we'll hit it\nGet the result", love:"Set the goal\nBelieve we'll hit it\nGet the result", end:"At work we believe it. In love, part of us doesn't." },
+        { title:"Why so many successful people struggle in love", work:"Make a strategy\nFollow the process\nSolve the problem", love:"Make a strategy\nFollow the process\nSolve the problem", end:"Love isn’t a problem to solve." },
         { title:"What works at work doesn’t work in love", work:"Analyse everything\nPlan every step\nPush harder", love:"Analyse everything\nPlan every step\nPush harder", end:"It just feels empty and transactional." },
         { title:"Great at business. Stuck in love?", work:"Strategy\nHard work\nControl the outcome", love:"Strategy\nHard work\nControl the outcome", end:"Love needs a feeling, not a plan." }] },
     b_xlist: { hint:"Crossed-off list: things we DON'T need to do to find our person, each crossed off. They're the intellectualization habits (working out attachment styles, healing everything first, another book or course, fixing ourselves, more dating rules). One item per line, 3 to 6 items, under 6 words each. The optional last line names what actually matters: how we feel around love every day.",
       fields:[["title", "Title", 2], ["items", "Items to cross off (one per line)", 6], ["end", "Last line (optional)", 1]],
-      bank:[{ title:"Things you don’t need to do to find your person", items:"Work out your attachment style\nHeal every past wound first\nRead another book on love\nFix everything about yourself\nLearn more dating rules", end:"Just feel the way love will feel." },
+      bank:[{ title:"What we do NOT need to do to find love", items:"Read another book on love\nCreate a perfect plan\nTry to fix ourselves first\nTry to have it all figured out\nTry to force it to happen", end:"" },
+        { title:"What we DON'T need to do to meet our person", items:"Learn another attachment theory\nHave a 5 year plan\nHeal every single wound\nFigure it all out first\nPush ourselves to date more", end:"" },
+        { title:"Things finding love does NOT need", items:"Another course on love\nThe perfect strategy\nFixing ourselves first\nKnowing exactly how it'll happen\nForcing it", end:"" },
+        { title:"What we don't need to believe it can happen", items:"Another book on love\nTo be fully healed\nThe perfect plan\nMore dating rules", end:"We just need to 'feel' it can happen - every day." },
+        { title:"Things you don’t need to do to find your person", items:"Work out your attachment style\nHeal every past wound first\nRead another book on love\nFix everything about yourself\nLearn more dating rules", end:"Just feel the way love will feel." },
         { title:"What finding love doesn’t need", items:"More inner work\nPerfect timing\nTo be fully healed first\nTo stop wanting it\nA new set of rules", end:"It needs the right emotional state." },
         { title:"You don’t need any of this to meet your person", items:"Another course\nTo love yourself perfectly first\nTo understand every pattern\nTo have it all figured out", end:"Just how you feel, every day." }] },
     b_wish: { hint:"Things I wish I knew: three short lessons from your own story, a line or two each.",
       fields:[["title", "Title", 2], ["l1", "1", 2], ["l2", "2", 2], ["l3", "3", 2]],
-      bank:[{ title:"3 things I wish I knew about love sooner", l1:"It was never about knowing more.", l2:"How I felt around love decided who showed up.", l3:"Calm can be practised, like anything else." },
+      bank:[{ title:"Things I wish I knew before meeting the right person", l1:"You can't read your way into love", l2:"Trying to force yourself to date makes it more difficult to meet the right person", l3:"If something doesn't improve your belief that you can meet someone - scrap it" },
+        { title:"Things I wish someone told me before I met my wife", l1:"You can't study your way into love", l2:"Forcing yourself onto dates makes it harder, not easier", l3:"If it doesn't help you believe it can happen - drop it" },
+        { title:"3 things I'd tell anyone looking for their person", l1:"Another book won't bring them closer", l2:"Pushing yourself to date only adds pressure", l3:"Anything that doesn't grow your belief it can happen - let it go" },
+        { title:"Things I wish more people knew about love", l1:"Knowing what you want isn't the same as believing you'll get it", l2:"Your body believes what you feel every day, not what you read", l3:"Feel it first - the belief follows" },
+        { title:"3 things I wish I knew about love sooner", l1:"It was never about knowing more.", l2:"How I felt around love decided who showed up.", l3:"Calm can be practised, like anything else." },
         { title:"What I wish I knew before I met my wife", l1:"Fixing myself wasn't the missing piece.", l2:"More books and courses didn't change who showed up.", l3:"Feeling it first is what made it real." },
         { title:"3 things I'd tell my single self", l1:"Stop studying love. Start feeling it.", l2:"The right person doesn't need convincing.", l3:"10 minutes a day changes how we show up." }] },
     l_pov: { hint:"POV: one line over your photo, like the text on a Reel. Short and specific.",
@@ -5640,7 +5699,11 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       bank:["Little moments I didn't think I'd have", "Recent moments. Nothing missing.", "A few of my favourite ordinary days", "The calm kind of love, in photos"].map(function(t){ return { line:t }; }) },
     a_ba: { nophoto:1, hint:"Before / after: the same moment in a survival state, then in an elevated state. Keep the second one ordinary and good, never flat.",
       fields:[["top", "Top line", 2], ["la", "First label", 1], ["a", "Survival side", 3], ["lb", "Second label", 1], ["b", "Elevated side", 3]],
-      bank:[{ top:"Same Sunday. Two different states.", la:"Survival", a:"Worrying it’ll never happen. Wondering what’s wrong with us. Planning how to fix it.", lb:"Elevated", b:"Coffee in the sun. Feeling like it’s on its way. Excited, not anxious." },
+      bank:[{ top:"Two different types of Monday evenings", la:"Survival", a:"Panicking. Wondering if it will ever happen for us.", lb:"Elevated", b:"Feeling safe and settled. Quietly sure our person is on the way. Looking forward to tomorrow." },
+        { top:"Two different types of Friday nights", la:"Survival", a:"Scrolling. Wondering why it's so easy for everyone else.", lb:"Elevated", b:"Feeling good in our own skin. Sure our person is on the way. Excited for the weekend." },
+        { top:"Two different ways to wake up on a Sunday", la:"Survival", a:"Lying there, worrying it'll never happen for us.", lb:"Elevated", b:"Calm and happy. Quietly sure our person is out there. Looking forward to the day." },
+        { top:"Two different types of Sunday mornings", la:"Doesn't believe it", a:"Scrolling. Quietly wondering if it's just not meant for us.", lb:"Believes it", b:"Coffee in the sun. Calm. Sure our person is out there." },
+        { top:"Same Sunday. Two different states.", la:"Survival", a:"Worrying it’ll never happen. Wondering what’s wrong with us. Planning how to fix it.", lb:"Elevated", b:"Coffee in the sun. Feeling like it’s on its way. Excited, not anxious." },
         { top:"Same wedding invite. Two different states.", la:"Survival", a:"Happy for them. Quietly wondering why it’s never us.", lb:"Elevated", b:"Happy for them. Quietly sure ours is on the way." },
         { top:"Same evening. Two different states.", la:"Survival", a:"Another podcast on why we’re still single. Overthinking all of it.", lb:"Elevated", b:"Ten minutes feeling how life with our person will feel. Then a great night." }] },
     a_check: { nophoto:1, hint:"Checklist: what calm love looks like, ticked off. One item per line, 3 to 6 items.",
@@ -5661,12 +5724,20 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         { top:"Our body says it before we do", la:"What we tell ourselves", a:"I'm ready for love\nI know what I want\nI've done the work", lb:"What our body shows", b:"Bracing for it to go wrong\nHolding back\nA racing heart", nl:"The research", fact:LR_HAT, bottom:"People respond to how we feel, not what we know.", src:LR_SRC_HAT }] },
     lr_believe: { hint:"Two readings: one ordinary moment read by the part of us that doesn't believe love can happen, then by the part that feels it can (expecting rejection, LOVE RESEARCH 2). Never texting, apps or dates: everyday moments.",
       fields:[["top", "Top line", 2], ["ml", "Moment label", 1], ["moment", "The moment", 2], ["la", "First label", 1], ["a", "First reading", 2], ["lb", "Second label", 1], ["b", "Second reading", 2], ["nl", "Research label", 1], ["fact", "The research", 3], ["bottom", "Bottom line", 2], ["src", "Source line", 1]],
-      bank:[{ top:"When we don't believe it can happen", ml:"The moment", moment:"They seem a bit quiet tonight.", la:"Part of us doesn't believe", a:"“Maybe I'm too much.”", lb:"We feel it can happen", b:"“They've probably had a long day.”", nl:"The research", fact:LR_DOW, bottom:"The belief decides what we see.", src:LR_SRC_DOW },
+      bank:[{ top:"Same moment. Two different beliefs.", ml:"The moment", moment:"A friend shares their engagement news.", la:"Intellectualization", a:"“That's awesome but why can't this happen for me too? What's wrong with me?”", lb:"Emotional Resonance", b:"“I can't wait to have this happen too!”", nl:"The research", fact:LR_DOW, bottom:"", src:LR_SRC_DOW },
+        { top:"Same news. Two different beliefs.", ml:"The moment", moment:"A friend tells us they're having a baby.", la:"Intellectualization", a:"“So happy for them… but when is it my turn?”", lb:"Emotional Resonance", b:"“That's amazing - that's going to be us too!”", nl:"The research", fact:LR_DOW, bottom:"", src:LR_SRC_DOW },
+        { top:"Same wedding. Two different beliefs.", ml:"The moment", moment:"We're a guest at a friend's wedding.", la:"Intellectualization", a:"“Will I ever have this? What am I doing wrong?”", lb:"Emotional Resonance", b:"“I love this. Ours is coming.”", nl:"The research", fact:LR_DOW, bottom:"", src:LR_SRC_DOW },
+        { top:"What we believe decides what we see", ml:"The moment", moment:"A couple walks past holding hands.", la:"Intellectualization", a:"“That'll never be me.”", lb:"Emotional Resonance", b:"“That's so nice. That'll be us soon.”", nl:"The research", fact:LR_DOW, bottom:"", src:LR_SRC_DOW },
+        { top:"When we don't believe it can happen", ml:"The moment", moment:"They seem a bit quiet tonight.", la:"Part of us doesn't believe", a:"“Maybe I'm too much.”", lb:"We feel it can happen", b:"“They've probably had a long day.”", nl:"The research", fact:LR_DOW, bottom:"The belief decides what we see.", src:LR_SRC_DOW },
         { top:"Same moment. Two different beliefs.", ml:"The moment", moment:"They're busy this weekend.", la:"Part of us doesn't believe", a:"“Here we go again.”", lb:"We feel it can happen", b:"“Fair enough. Next weekend then.”", nl:"The research", fact:LR_DOW, bottom:"We see what we expect to see.", src:LR_SRC_DOW },
         { top:"What we expect is what we notice", ml:"The moment", moment:"They didn't laugh at our joke.", la:"Part of us doesn't believe", a:"“I've ruined it.”", lb:"We feel it can happen", b:"“Not their kind of humour. That's fine.”", nl:"The research", fact:LR_DOW, bottom:"Feel it can happen and the same moment feels different.", src:LR_SRC_DOW }] },
     lr_dial: { hint:"Radio dials (the radio analogy): tuned to a survival feeling we notice the wrong people, tuned to an elevated feeling we notice the right ones (attention, LOVE RESEARCH 3). The right person is steady AND fun, never boring.",
       fields:[["top", "Top line", 2], ["la", "First dial label", 1], ["a", "Who we notice (first)", 2], ["lb", "Second dial label", 1], ["b", "Who we notice (second)", 2], ["ln", "Small line above", 1], ["sl", "Left of the dial", 1], ["el", "Right of the dial", 1], ["fact", "The research", 2], ["bottom", "Bottom line", 2], ["src", "Source line", 1]],
-      bank:[{ top:"Fear decides who we notice", la:"Tuned to worry", a:"The ones who keep us guessing", lb:"Tuned to calm", b:"Kind, steady people who feel the same", ln:"We notice", sl:"Survival", el:"Elevated", fact:"In studies, bad feelings narrowed attention. Good feelings widened it.", bottom:"We only pick up the station we're tuned to.", src:LR_SRC_FRB },
+      bank:[{ top:"How we feel changes who we actually notice", la:"Tuned to exhaustion", a:"People who keep us exhausted", lb:"Tuned to joy", b:"People who make us feel great", ln:"We notice", sl:"Survival", el:"Elevated", fact:"", bottom:"", src:"" },
+        { top:"How we feel decides who we're drawn to", la:"Tuned to worry", a:"People who keep us guessing", lb:"Tuned to calm", b:"People who feel like home", ln:"We notice", sl:"Survival", el:"Elevated", fact:"", bottom:"", src:"" },
+        { top:"Our mood changes who we actually see", la:"Tuned to doubt", a:"People who aren't ready", lb:"Tuned to excitement", b:"People who want the same thing", ln:"We notice", sl:"Survival", el:"Elevated", fact:"", bottom:"", src:"" },
+        { top:"Our belief decides who we notice", la:"Tuned to 'it won't happen'", a:"People who prove us right", lb:"Tuned to 'it's on its way'", b:"People who are ready for the same thing", ln:"We notice", sl:"Survival", el:"Elevated", fact:"", bottom:"", src:"" },
+        { top:"Fear decides who we notice", la:"Tuned to worry", a:"The ones who keep us guessing", lb:"Tuned to calm", b:"Kind, steady people who feel the same", ln:"We notice", sl:"Survival", el:"Elevated", fact:"In studies, bad feelings narrowed attention. Good feelings widened it.", bottom:"We only pick up the station we're tuned to.", src:LR_SRC_FRB },
         { top:"We only hear the station we're on", la:"Tuned to impatience", a:"Whoever gives us a rush", lb:"Tuned to joy", b:"Someone it feels easy to be ourselves with", ln:"We notice", sl:"Survival", el:"Elevated", fact:"In studies, bad feelings narrowed attention. Good feelings widened it.", bottom:"Change the station, not the radio manual.", src:LR_SRC_FRB },
         { top:"Why the wrong people feel so exciting", la:"Tuned to anxiety", a:"Mixed signals that feel like chemistry", lb:"Tuned to safety", b:"Steady people who are still fun", ln:"We notice", sl:"Survival", el:"Elevated", fact:"In studies, bad feelings narrowed attention. Good feelings widened it.", bottom:"It's not what we know. It's what we're tuned to.", src:LR_SRC_FRB }] },
     lr_trained: { hint:"Belief is trained: people who repeatedly brought back the feeling of being safe and loved changed how they saw love (LOVE RESEARCH 4). Items start with what changed; an item starting with Less gets a down arrow.",
@@ -5676,7 +5747,12 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         { top:"What repeating a feeling does", intro:LR_CR, steps:"Again and again, over several sessions", la:"Afterwards", items:"Expected better things from love\nSaw themselves more kindly\nLess anxious about love", cmp:"The comparison group didn't change.", bottom:"The feeling comes first. The belief catches up.", src:LR_SRC_CR }] },
     lr_friends: { hint:"The crack: our friends did less inner work and found love because they had a connection (positivity resonance, LOVE RESEARCH 5). Never knock the reader's work or their friends.",
       fields:[["top", "Top line", 2], ["cap", "Under the people", 1], ["la", "Box label", 1], ["items", "Box (one per line)", 2], ["nl", "Research label", 1], ["fact", "The research", 3], ["bottom", "Bottom line", 2], ["src", "Source line", 1]],
-      bank:[{ top:"How our friends found love without the work", cap:"A shared moment of feeling good together", la:"What they had", items:"Less theory\nMore connection", nl:"The research", fact:LR_FR, bottom:"Connection is felt, not learned.", src:LR_SRC_FR },
+      bank:[{ top:"Ever notice how our friends who've met someone didn't do all of this 'work' on themselves?", cap:"Two people feeling at ease together", la:"What they had", items:"No perfect plan\nA real connection", nl:"The research", fact:LR_FR, bottom:"Awesome relationships unfold not based on what you know intellectually, they happen through an emotional connection.", src:LR_SRC_FR },
+        { top:"Our friends who settled down never read a book on love", cap:"Two people feeling at ease together", la:"What they had", items:"No strategy\nA real connection", nl:"The research", fact:LR_FR, bottom:"", src:LR_SRC_FR },
+        { top:"Did our friends work out their attachment style before they met someone?", cap:"Two people feeling at ease together", la:"What they had", items:"No perfect plan\nJust a real connection", nl:"The research", fact:LR_FR, bottom:"", src:LR_SRC_FR },
+        { top:"Our friends didn't learn more. They just believed it would happen.", cap:"Two people feeling at ease together", la:"What they had", items:"No doubt it would happen\nA real connection", nl:"The research", fact:LR_FR, bottom:"", src:LR_SRC_FR },
+        { top:"Even studies are showing how love is 'felt' not 'learned'", cap:"Two people feeling at ease together", la:"What they had", items:"No perfect plan\nA real connection", nl:"The research", fact:LR_FR, bottom:"", src:LR_SRC_FR },
+        { top:"How our friends found love without the work", cap:"A shared moment of feeling good together", la:"What they had", items:"Less theory\nMore connection", nl:"The research", fact:LR_FR, bottom:"Connection is felt, not learned.", src:LR_SRC_FR },
         { top:"They didn't read the books. They felt it.", cap:"A shared moment of feeling good together", la:"What they had", items:"No strategy\nJust a real connection", nl:"The research", fact:LR_FR, bottom:"Love is something we feel together, not something we figure out.", src:LR_SRC_FR },
         { top:"Love isn't a theory. It's a moment.", cap:"A shared moment of feeling good together", la:"What it looks like", items:"Laughing together\nFeeling safe together", nl:"The research", fact:LR_FR, bottom:"Those moments start with how we feel.", src:LR_SRC_FR }] },
     lr_dyk: { hint:"Did you know: one finding from LOVE RESEARCH with its real number (6 weeks or 104 people only), then a bottom line that bridges to the daily practice.",
@@ -5685,69 +5761,119 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         { top:"Did you know?", num:"104", unit:"people", fact:"In two experiments with 104 people, good feelings widened what people noticed. Bad feelings narrowed it.", cite:"Fredrickson & Branigan 2005, Cognition and Emotion", bottom:"Fear decides who we notice.", src:"Positive emotions and attention" }] },
     intel: { hint:"Intellectualization explained (from Olly's email, 2026-11-25): the panic thought, the two paths it drives (forcing ourselves to date, looking for more to fix), neither leads to love, the psychiatrist's term (never psychologist's), what it does, then how love actually happens. 'We', never 'you'. Short lines. No dating tactics.",
       fields:[["top", "Top line", 2], ["l1", "First box label", 1], ["q", "The panic thought", 2], ["p1", "First path", 2], ["p2", "Second path", 2], ["no", "Line under the paths", 1], ["tl", "Small line above the term", 1], ["term", "The term", 1], ["what", "What it does", 3], ["bottom", "Bottom line", 2]],
-      bank:[{ top:"Why trying harder hasn't brought love", l1:"Our mind panics", q:"“What if it never happens for me?”", p1:"So we force ourselves to date", p2:"Or we look for more to fix in ourselves", no:"Neither leads to love.", tl:"The psychiatrist's term for this", term:"Intellectualization", what:"It makes it feel like there's always more to do or fix before love can happen.", bottom:"Love happens when two people simply enjoy being together." },
+      bank:[{ top:"Why learning more hasn't changed anything", l1:"Deep down", q:"“Part of me doesn't believe this can happen for me.”", p1:"So we read, learn and work on ourselves", p2:"Or we force ourselves to date", no:"Neither touches the belief.", tl:"The psychiatrist's term for this", term:"Intellectualization", what:"Trying to think our way past a belief we feel in our body.", bottom:"Change the belief, and everything we do changes." },
+        { top:"Why trying harder hasn't brought love", l1:"Our mind panics", q:"“What if it never happens for me?”", p1:"So we force ourselves to date", p2:"Or we look for more to fix in ourselves", no:"Neither leads to love.", tl:"The psychiatrist's term for this", term:"Intellectualization", what:"It makes it feel like there's always more to do or fix before love can happen.", bottom:"Love happens when two people simply enjoy being together." },
         { top:"Tired of overthinking love?", l1:"What it sounds like", q:"“Is it even possible for me?”", p1:"Putting ourselves out there, hoping it works", p2:"Another book, another course, another fix", no:"None of it feels like love.", tl:"The psychiatrist's term for this", term:"Intellectualization", what:"Trying to solve love with our head, when love is something we feel.", bottom:"Our friends didn't solve love. They enjoyed being together." },
         { top:"The real reason love feels so hard", l1:"When we worry it won't happen", q:"“What am I doing wrong?”", p1:"We try to force it", p2:"We try to fix ourselves", no:"Both keep love further away.", tl:"The psychiatrist's term for this", term:"Intellectualization", what:"Our brain stuck in panic and problem-solving mode, so love never feels possible.", bottom:"Love unfolds when we stop solving and start enjoying." }] },
     eres: { hint:"Emotional Resonance as a journey (Olly, 2026-11-25): feeling it first (a woman with her hand on her heart), what it builds (confidence, energy and belief to meet someone), meeting her person, then the life beyond dating, and the connection without sabotage or worry. 'We', never 'you'. Short lines. No dating tactics. Photos: cig-assets/er-heart.jpg, er-couple.jpg, er-family.jpg.",
       fields:[["head", "Header (shown in capitals)", 1], ["what1", "Step 1, next to her photo", 3], ["c1", "Step 2, next to the couple photo", 2], ["c2", "Step 3, next to the family photo", 2], ["what2", "Bottom line", 3]],
-      bank:[{ head:"Emotional Resonance", what1:"Builds the confidence, energy and belief we need to meet someone.", c1:"We meet our person", c2:"We build a life together", what2:"And we connect without sabotaging it or worrying it'll go wrong." },
+      bank:[{ head:"Emotional Resonance", what1:"Feeling the love we want ahead of time, teaches us to believe it's already happened subconsciously", c1:"We then act, think and feel from this place which allows us to meet people that resonate with this new belief", c2:"We then get to enjoy a love story unfolding without overthinking or self-sabotaging", what2:"" },
+        { head:"Emotional Resonance", what1:"Feeling the relationship we want before it happens, teaches our body to believe it's already real", c1:"We then show up from this place and meet people who resonate with this new belief", c2:"We then get to enjoy it unfolding without overthinking or sabotaging it", what2:"" },
+        { head:"Emotional Resonance", what1:"Our body is our subconscious. When it feels the relationship first, it believes it can happen", c1:"We show up calm and grounded - and meet people who feel the same", c2:"A love story that unfolds without forcing it", what2:"" },
+        { head:"Emotional Resonance", what1:"Builds the confidence, energy and belief we need to meet someone.", c1:"We meet our person", c2:"We build a life together", what2:"And we connect without sabotaging it or worrying it'll go wrong." },
         { head:"Emotional Resonance", what1:"Feeling the love we want every day gives us the confidence, energy and belief to meet someone.", c1:"Someone we can be ourselves with", c2:"A family of our own", what2:"And when we meet them, we don't overthink it. We just enjoy it." },
         { head:"Emotional Resonance", what1:"Practicing the feeling first builds the confidence, energy and belief to meet someone.", c1:"Then we meet them", c2:"Then we build our life together", what2:"No sabotaging it. No waiting for it to go wrong. Just a real connection." }] },
     intelj: { hint:"Intellectualization as a journey, the mirror of the Emotional Resonance Story (Olly, 2026-11-25): step 1 overthinking, catastrophizing and worrying; step 2 time wasters, nothing connecting; step 3 single and lonely for years; bottom line, the worry keeps making it worse. 'We', never 'you'. Short lines. No dating tactics. Photos: cig-assets/ij-overthinking.jpg, ij-time-wasters.jpg, ij-lonely.jpg.",
       fields:[["head", "Header (shown in capitals)", 1], ["what1", "Step 1, next to the overthinking photo", 3], ["c1", "Step 2, next to the time wasters photo", 2], ["c2", "Step 3, next to the lonely photo", 2], ["what2", "Bottom line", 3]],
-      bank:[{ head:"Intellectualization", what1:"Overthinking, catastrophizing and worrying it'll never happen for us.", c1:"We keep meeting time wasters", c2:"We stay single for years", what2:"And the longer it goes on, the more we worry. So it only gets worse." },
+      bank:[{ head:"Intellectualization", what1:"Constantly thinking we need to fix ourselves and then we'll find love", c1:"Attracts people and circumstances that reinforce our lack of belief in it happening for us", c2:"Years pass by stuck in the same loop", what2:"" },
+        { head:"Intellectualization", what1:"Always thinking there's one more thing to fix before love can happen", c1:"We meet people and situations that confirm our doubt it will happen", c2:"Another year goes by in the same loop", what2:"" },
+        { head:"Intellectualization", what1:"Part of us doesn't believe it can happen. So we overthink, fix and learn more", c1:"Nothing changes the belief, so we keep meeting the wrong people", c2:"Which proves the belief right. And the loop continues.", what2:"" },
+        { head:"Intellectualization", what1:"Overthinking, catastrophizing and worrying it'll never happen for us.", c1:"We keep meeting time wasters", c2:"We stay single for years", what2:"And the longer it goes on, the more we worry. So it only gets worse." },
         { head:"Intellectualization", what1:"Our mind panics: “What if it never happens for me?”", c1:"Nothing ever really connects", c2:"Another year on our own", what2:"Then the worry gets louder. And the loop keeps going round." },
         { head:"Intellectualization", what1:"Trying to solve love with our head. Overthinking every step.", c1:"People who keep us guessing", c2:"Lonely, and doubting it's possible", what2:"It doesn't fix itself. Worrying more only makes it worse." }] },
     // ---- 10 new designs (Olly, 2026-11-27: "ten more types of story variations"). Lines from our best member first, then the core argument and the best applicants. ----
     b_search: { nophoto:1, hint:"Search bar, belief breaking: the thing most of us have quietly searched about love (from real pain: done the work and still single, held back in love, attracted to inconsistent people, love feeling complicated), 3 suggestions underneath in the same voice, then the crack as the last line. Never dating tactics or apps.",
       fields:[["top", "Top line", 2], ["q", "What's typed in the search bar", 2], ["sugg", "Suggestions (one per line, 3)", 3], ["end", "The crack, at the bottom", 2]],
-      bank:[{ top:"What most of us have searched", q:"why am I still single when I've done the work", sugg:"why do I feel held back in love\nhow to stop attracting inconsistent people\nwhat's wrong with me", end:"Nothing's wrong with us. It's how we feel around love, not what we know." },
+      bank:[{ top:"Can you relate?", q:"why can't I find someone to build a life with?", sugg:"why do I keep worrying about love?\nwhat do I need to do to meet someone?\nwhy was it so easy for others to meet someone to build a life with?", end:"" },
+        { top:"Can you relate?", q:"why can't I meet someone to settle down with?", sugg:"why do I feel so anxious about love?\nwhat am I doing wrong?\nwhy does everyone else find someone so easily?", end:"" },
+        { top:"Sound familiar?", q:"will I ever meet my person?", sugg:"why is it taking so long to meet someone?\nhow do I stop worrying about being single?\nwhy did my friends find someone so easily?", end:"" },
+        { top:"Can you relate?", q:"why don't I believe I'll meet someone?", sugg:"how to believe love can happen for me\nwhy does it feel like it's not meant for me\nhow to stop doubting I'll find my person", end:"" },
+        { top:"What most of us have searched", q:"why am I still single when I've done the work", sugg:"why do I feel held back in love\nhow to stop attracting inconsistent people\nwhat's wrong with me", end:"Nothing's wrong with us. It's how we feel around love, not what we know." },
         { top:"Searched at midnight. Again.", q:"how do I know if I'm ready for love", sugg:"how to heal before a relationship\nwhat's my attachment style\nhow to become secure", end:"We don't need to be ready. We need to feel it can happen." },
         { top:"The search that never ends", q:"why does finding love feel so complicated", sugg:"how to stop overthinking love\nwhat's my limiting belief\nwhat am I doing wrong", end:"Love isn't figured out. It's felt." }] },
     b_receipt: { nophoto:1, hint:"The receipt, belief breaking: what all the inner work has cost us (attachment styles, healing every wound, nervous system regulation, mindset work, manifestation, another course), one item per line as 'item | cost' (time like 2 yrs, or a word like tried / again), the TOTAL (still single), then the crack. Never knock the work, never red flags or dating rules.",
       fields:[["title", "Title on the receipt", 2], ["items", "Items (one per line: item | cost)", 5], ["tl", "Total label", 1], ["tv", "Total", 1], ["end", "The crack, under the receipt", 2]],
-      bank:[{ title:"What finding love has cost us", items:"Attachment style books | 2 yrs\nHealing every wound | 3 yrs\nNervous system work | 1 yr\nAnother course | $$$", tl:"TOTAL", tv:"Still single", end:"It was never another thing to fix." },
+      bank:[{ title:"What we've tried so far", items:"Another book on love | again\nTherapy and inner work | years\nManifesting | tried\nA course on dating | $$$", tl:"MISSING", tv:"Emotional Resonance", end:"" },
+        { title:"Everything we've tried so far", items:"Another podcast on love | again\nYears of inner work | years\nAttachment styles | tried\nDating coach | $$$", tl:"MISSING", tv:"Emotional Resonance", end:"" },
+        { title:"Money wasted on trying to find love", items:"Reading books on love | tried\nListening to podcasts | tried\nLearning attachment style | tried\nManifestation | tried", tl:"TOTAL", tv:"Exhausted", end:"" },
+        { title:"Time spent trying to find love", items:"Reading about love | years\nWorking on ourselves | years\nManifesting | tried\nDating rules | tried", tl:"TOTAL", tv:"Still tired", end:"" },
+        { title:"Everything we've tried", items:"Healing past wounds | years\nAttachment styles | tried\nAnother course | $$$\nBelieving it can happen | not yet", tl:"MISSING", tv:"The belief", end:"" },
+        { title:"What finding love has cost us", items:"Attachment style books | 2 yrs\nHealing every wound | 3 yrs\nNervous system work | 1 yr\nAnother course | $$$", tl:"TOTAL", tv:"Still single", end:"It was never another thing to fix." },
         { title:"Years of doing the work", items:"Fixing our patterns | 4 yrs\nBecoming secure | 2 yrs\nMindset work | 1 yr\nOne more book | again", tl:"TOTAL", tv:"Still waiting", end:"Love doesn't need more work. It needs the right feeling." },
         { title:"Everything we tried first", items:"Manifestation | tried\nMindset work | tried\nNervous system regulation | tried\nFeeling it every day | not yet", tl:"MISSING", tv:"How it feels", end:"Who we attract follows how we feel." }] },
     b_sheet: { nophoto:1, hint:"Love spreadsheet, THE ACHIEVER ANGLE: love planned like a work project in a spreadsheet. Two column headings, then 3 to 4 rows as 'item | value' where everything is done or ticked except the last row, the feeling, which is empty, a question mark or zero (it gets highlighted). Bottom line: love doesn't work like work.",
       fields:[["title", "Title", 2], ["cols", "Column headings (A | B)", 1], ["rows", "Rows (one per line: item | value; the last row is highlighted)", 4], ["end", "Bottom line", 2]],
-      bank:[{ title:"How we plan love like work", cols:"Love plan | Status", rows:"Know what we want | Done\nRead the books | Done\nWorked on our patterns | Done\nFeel it's possible | Empty", end:"Love doesn't read spreadsheets. It follows how we feel." },
+      bank:[{ title:"Our love plan", cols:"Task | Status", rows:"Know what we want | Done\nDone the inner work | Done\nRead the books | Done\nBelieve it can happen | ?", end:"The plan was never the problem. The belief was." },
+        { title:"How we plan love like work", cols:"Love plan | Status", rows:"Know what we want | Done\nRead the books | Done\nWorked on our patterns | Done\nFeel it's possible | Empty", end:"Love doesn't read spreadsheets. It follows how we feel." },
         { title:"We treat love like a project", cols:"Requirement | Ticked", rows:"Kind | Yes\nWants a family | Yes\nCommitted | Yes\nWe feel safe and excited | ?", end:"The checklist was never the problem. The feeling was missing." },
         { title:"The achiever's love tracker", cols:"Task | Hours", rows:"Researching love | 200\nAnalysing what went wrong | 150\nPlanning the next step | 100\nFeeling it | 0", end:"At work, effort wins. In love, the feeling does." }] },
+    // Big question (Olly, 2026-12-07): purple background, one big line, nothing else
+    b_bigq: { nophoto:1, hint:"Big question, belief breaking: one big line on a purple background that cracks the belief, usually a question about believing it's possible (Olly's own line first). Under 14 words. The small line under it is optional and usually empty.",
+      fields:[["q", "The big line", 3], ["note", "Small line under it (optional)", 2]],
+      bank:[{ q:"How can it ever happen if we don't believe it's possible?", note:"" },
+        { q:"How can we meet our person if part of us doesn't believe it's possible?", note:"" },
+        { q:"Why would it happen if deep down we don't believe it can?", note:"" },
+        { q:"How can love find us if we don't believe it's possible for us?", note:"" }] },
     b_headheart: { nophoto:1, hint:"Head vs heart, belief breaking: what our head knows about love (clear on what we want, a steady person is good for us) on top, what our heart still feels (bracing to get hurt, scared it'll feel like the ick, can't feel it yet) underneath, then the crack: the heart can be trained to feel it too. Never say the right partner feels boring or flat.",
       fields:[["top", "Top line", 2], ["head", "Our head says", 2], ["heart", "Our heart feels", 2], ["end", "Bottom line", 2]],
-      bank:[{ top:"Most of us know this feeling", head:"We know what's good for us", heart:"We just can't feel it yet", end:"Love starts when the heart catches up with the head." },
+      bank:[{ top:"Why knowing isn't enough", head:"“I know exactly who I want. I know what I need.”", heart:"“I still don't feel it will happen for me.”", end:"Who we attract follows how we feel, not what we know." },
+        { top:"Head vs heart", head:"“I know exactly what I want in a partner.”", heart:"“I just don't feel it's going to happen.”", end:"Our head is clear. Our heart needs to catch up." },
+        { top:"Why knowing what we want isn't enough", head:"“I've written the list. I know what I want.”", heart:"“But I don't feel like it'll happen for me.”", end:"Love follows the heart, not the list." },
+        { top:"Most of us know this feeling", head:"“I know love is possible for other people.”", heart:"“But part of me doesn't believe it'll happen for me.”", end:"That part lives in the body - so that's where it changes." },
+        { top:"Most of us know this feeling", head:"We know what's good for us", heart:"We just can't feel it yet", end:"Love starts when the heart catches up with the head." },
         { top:"Head vs heart", head:"“Steady and available. Perfect on paper.”", heart:"“Part of me is scared it'll give me the ick.”", end:"Consistency can feel attractive. That's a feeling we can train." },
         { top:"Why knowing isn't enough", head:"Clear on what we want", heart:"Still bracing to get hurt again", end:"Who we attract follows how we feel, not what we know." }] },
     e_abc: { nophoto:1, hint:"Which one is you? Three honest answers for where the best applicants are right now (quietly stopped dating, tried everything, know what they want but can't feel it, tired of trying, scared it won't happen, held back), short, first person. People reply with a letter. No sticker, no dating tactics.",
       fields:[["top", "The question", 2], ["a", "A", 2], ["b", "B", 2], ["c", "C", 2], ["cta", "Line at the bottom", 1]],
-      bank:[{ top:"Which one is you right now?", a:"I've quietly stopped dating", b:"I've tried everything", c:"I know what I want but can't feel it", cta:"Reply A, B or C" },
+      bank:[{ top:"How you feeling this week?", a:"Don't know if I'm going to meet someone - I'm worried", b:"Pretty tired with all of it", c:"Hopeful - I know I can do this", cta:"Reply A, B or C" },
+        { top:"How's this week been?", a:"Worried it's never going to happen", b:"Too tired to even think about it", c:"Quietly hopeful - it feels closer", cta:"Reply A, B or C" },
+        { top:"Where's your head at with love?", a:"Overthinking all of it", b:"Done trying for now", c:"Excited - I know it's coming", cta:"Reply A, B or C" },
+        { top:"Be honest. Deep down…", a:"I believe it'll happen for me", b:"Some days I believe it", c:"Part of me doesn't think it will", cta:"Reply A, B or C" },
+        { top:"Which one is you right now?", a:"I've quietly stopped dating", b:"I've tried everything", c:"I know what I want but can't feel it", cta:"Reply A, B or C" },
         { top:"Be honest. Which one?", a:"I'm tired of trying", b:"I'm scared it won't happen for me", c:"I'm ready, but something holds me back", cta:"Reply A, B or C" },
         { top:"What's in the way for you?", a:"Too much conflicting advice", b:"There's always something else to fix", c:"I don't believe it's possible anymore", cta:"Reply A, B or C" }] },
     e_blank: { nophoto:1, hint:"Fill in the blank: the start of an honest sentence about love for people to finish in a reply (what would make love feel easier, what they want most, how they'd know they'd met their person). The blank line is drawn for them. No sticker, no dating tactics.",
       fields:[["top", "Top line", 1], ["pre", "The sentence, before the blank", 3], ["post", "After the blank (optional)", 1], ["cta", "Line at the bottom", 1]],
-      bank:[{ top:"Finish this sentence", pre:"Love would feel easier if I", post:"", cta:"Reply and tell me" },
+      bank:[{ top:"Be honest", pre:"When I think about love lately, I mostly feel", post:"", cta:"Reply with one word" },
+        { top:"Be honest", pre:"When I picture meeting my person, I feel", post:"", cta:"Reply with one word" },
+        { top:"One word", pre:"Right now, love feels", post:"", cta:"Reply with one word" },
+        { top:"Be honest", pre:"Deep down, I think love hasn't happened for me yet because", post:"", cta:"Reply and tell me" },
+        { top:"Finish this sentence", pre:"Love would feel easier if I", post:"", cta:"Reply and tell me" },
         { top:"Finish this sentence", pre:"The thing I want most in a relationship is", post:"", cta:"Reply and tell me" },
         { top:"Be honest", pre:"I'll know I've met my person when I feel", post:"", cta:"Reply and tell me" }] },
     a_signs: { nophoto:1, hint:"Signs it's working (journey content our best member asked for): 3 signs the daily practice is changing how we feel around love (old memories of being in love come back, feeling it not just thinking it, feeling magnetic and unattached, it feels possible again, not reaching for the next method). Short lines, never promise a partner by a date.",
       fields:[["title", "Title", 2], ["bar", "Label on the progress bar", 1], ["s1", "Sign 1", 2], ["s2", "Sign 2", 2], ["s3", "Sign 3", 2], ["end", "Bottom line", 2]],
-      bank:[{ title:"3 signs it's working", bar:"Working", s1:"Old memories of being in love come back", s2:"We stop overthinking every step", s3:"It starts to feel possible again", end:"That's the state that attracts our person." },
+      bank:[{ title:"3 signs you're going to meet someone awesome", bar:"Changing", s1:"You are excited about life", s2:"You feel light and playful", s3:"You feel comfortable in your own skin", end:"" },
+        { title:"3 signs you're about to meet someone great", bar:"Changing", s1:"You're excited about life again", s2:"You feel lighter and more playful", s3:"You feel at home in your own skin", end:"" },
+        { title:"3 signs you're ready to meet someone amazing", bar:"Changing", s1:"Life feels exciting again", s2:"You're laughing more and overthinking less", s3:"You feel good being you", end:"" },
+        { title:"3 signs the belief is changing", bar:"Changing", s1:"Thinking about love feels exciting, not heavy", s2:"You stop looking for the next thing to fix", s3:"It feels like it's on its way", end:"" },
+        { title:"3 signs it's working", bar:"Working", s1:"Old memories of being in love come back", s2:"We stop overthinking every step", s3:"It starts to feel possible again", end:"That's the state that attracts our person." },
         { title:"Signs the feeling is changing", bar:"Changing", s1:"We feel it, not just think it", s2:"We feel more magnetic, less attached", s3:"We stop looking for the next method", end:"Keep going. It's working." },
         { title:"How we know it's working", bar:"Working", s1:"The resistance shows up, then fades", s2:"Love feels lighter to think about", s3:"We picture our future and smile", end:"The feeling changes first. Then who we notice." }] },
-    a_normal: { nophoto:1, hint:"What's normal (journey content our best member asked for): what the first days of the daily practice can feel like, as 'label | what happens' per line. The label is a day (Day 1, Day 6) or a word (Then, Keep going). Day 6 is when the body pushes back (restless, can't connect); that resistance is the old self and it means it's working. Never invent results or later day numbers.",
+    a_normal: { nophoto:1, hint:"Steps (what Olly posts most, 2026-12-07): the 3 steps to finding someone to settle down with as 'Step 1 | ...' rows: get clear on what we want, practice feeling like we already have it, meet people who reflect how we feel. Or, now and then, What's normal (journey content our best member asked for): what the first days of the daily practice can feel like, as 'label | what happens' per line. The label is a day (Day 1, Day 6) or a word (Then, Keep going). Day 6 is when the body pushes back (restless, can't connect); that resistance is the old self and it means it's working. Never invent results or later day numbers.",
       fields:[["title", "Title", 2], ["days", "Rows (one per line: Day 6 | what happens)", 4], ["end", "Bottom line", 2]],
-      bank:[{ title:"What's normal at the start", days:"Day 1 | It feels good, even exciting\nDay 6 | Our body pushes back\nThen | The old us gets quieter", end:"The resistance means it's working." },
+      bank:[{ title:"Steps to finding someone to settle down with", days:"Step 1 | We get clear on what we want\nStep 2 | We practice 'feeling' like we already have it\nStep 3 | We meet people that reflect how we feel and things unfold beautifully", end:"" },
+        { title:"How to find someone to build a life with", days:"Step 1 | Get clear on who we want\nStep 2 | Practice 'feeling' like we're already with them\nStep 3 | Meet people who reflect how we feel and let it unfold", end:"" },
+        { title:"3 steps to meeting your person", days:"Step 1 | Write down the relationship we want\nStep 2 | 'Feel' it every day as if it's already here\nStep 3 | Meet people who match that feeling", end:"" },
+        { title:"How the belief changes", days:"Step 1 | We write down the relationship we want\nStep 2 | We teach our body to 'feel' it every day\nStep 3 | Our body starts to believe it - and so do we", end:"" },
+        { title:"What's normal at the start", days:"Day 1 | It feels good, even exciting\nDay 6 | Our body pushes back\nThen | The old us gets quieter", end:"The resistance means it's working." },
         { title:"If it feels hard at first", days:"Day 1 | We feel the emotion, not just think it\nDay 6 | Restless. Can't connect. Want to quit.\nKeep going | The old self stops pushing back", end:"That push back is the old us. It's normal." },
         { title:"What nobody tells us", days:"Day 1 | We remember what love felt like\nDay 6 | Resistance shows up\nThen | It starts to feel natural", end:"Pushing back means it's changing." }] },
     a_battery: { nophoto:1, hint:"Heart battery: our emotional state as a phone battery. Low (survival mode: worry it'll never happen, tired of trying, bracing to get hurt) vs full (elevated: safe, calm, excited about love). Bottom line: who we attract depends on which one we're running on, or how we charge it (10 minutes a day). 'We', never 'you'.",
       fields:[["top", "Top line", 2], ["pa", "Low battery %", 1], ["la", "Low label", 1], ["a", "Low: how it feels", 2], ["pb", "Full battery %", 1], ["lb", "Full label", 1], ["b", "Full: how it feels", 2], ["end", "Bottom line", 2]],
-      bank:[{ top:"Which one are we running on?", pa:"12%", la:"Survival mode", a:"Worrying it'll never happen", pb:"100%", lb:"Elevated", b:"Feeling safe and excited about love", end:"Who we attract depends on which one we're running on." },
+      bank:[{ top:"How's your love battery?", pa:"9%", la:"Intellectualization", a:"Anxious, worried and tired with it all", pb:"100%", lb:"Emotional Resonance", b:"Excited for life and feeling so good right now", end:"" },
+        { top:"What's your love battery on today?", pa:"9%", la:"Intellectualization", a:"Overthinking and running on empty", pb:"100%", lb:"Emotional Resonance", b:"Light, excited and feeling great", end:"" },
+        { top:"Love battery check", pa:"9%", la:"Intellectualization", a:"Done with waiting. Doubting it'll happen.", pb:"100%", lb:"Emotional Resonance", b:"Calm, happy and sure it's coming", end:"" },
+        { top:"How much do we believe it can happen?", pa:"9%", la:"Intellectualization", a:"Part of me doesn't think it's possible", pb:"100%", lb:"Emotional Resonance", b:"I know it's on its way", end:"" },
+        { top:"Where's your love battery right now?", pa:"9%", la:"Intellectualization", a:"Tired of waiting. Losing hope it will happen.", pb:"100%", lb:"Emotional Resonance", b:"Safe, settled and sure love is on its way", end:"" },
+        { top:"Which one are we running on?", pa:"12%", la:"Survival mode", a:"Worrying it'll never happen", pb:"100%", lb:"Elevated", b:"Feeling safe and excited about love", end:"Who we attract depends on which one we're running on." },
         { top:"Our heart at 12%", pa:"12%", la:"Running on worry", a:"Tired of trying. Bracing to get hurt.", pb:"100%", lb:"Charged", b:"Calm, open and sure it's on its way", end:"10 minutes a day is how we charge it." },
         { top:"Low battery love", pa:"8%", la:"Drained", a:"Another year of doing the work", pb:"100%", lb:"Full", b:"Feeling how love will feel, every day", end:"It's not more effort. It's a different state." }] },
     l_jules: { hint:"Before I met Jules: Olly's founder story only, on a polaroid of him (and Jules). The ONLY story: he worked on his emotional state every day, then met Jules and they both just knew. Never the 7-year relationship, a breakup or anything else.",
       fields:[["top", "Top line", 2], ["cap", "Handwritten caption on the polaroid", 1], ["end", "The story, under the polaroid", 3]],
-      bank:[{ top:"Before I met my wife", cap:"Jules and me", end:"Before I met Jules, I worked on my emotional state every day. Then we met and we both just knew." },
-        { top:"The only thing I did differently", cap:"Us", end:"Every day I worked on my emotional state. When I met Jules, we both just knew." },
+      bank:[{ top:"The only thing I did differently", cap:"Jules and me", end:"Every day I worked on my emotional state. When I met Jules, we both just knew." },
+        { top:"Before I met my wife", cap:"Jules and me", end:"Before I met Jules, I worked on my emotional state every day. Then we met and we both just knew." },
+        { top:"The only thing I did differently", cap:"Jules and me", end:"Every day I worked on my emotional state. When I met Jules, we both just knew." },
         { top:"How I met my wife", cap:"Jules and me", end:"I worked on how I felt every day. Then I met Jules and we both just knew." }] },
     r_imsg: { hook:1, hint:"The screenshot as a message in an iMessage-style chat, with your reply underneath. A real message only, shared with permission, names covered.",
       fields:[["reply", "Your reply (optional)", 1]],
@@ -5980,7 +6106,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       ktText(ctx, v.pov, W / 2, 760, 700, 64, 42, 900, 5, 1.2); ctx.restore();
     },
     // Lifestyle: Photo dump (three tilted polaroids, one line on top)
-    l_dump: async function(ctx){
+    l_dump: async function(ctx){ // dumpOff(): per-photo slide, -100 (top / left) to 100 (bottom / right)
       var v = ktv("l_dump"), g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, "#f6efe6"); g.addColorStop(1, "#eaddcf"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); TX(ctx);
       var srcs = [st.photo].concat(PHOTOS.map(function(p){ return p.src; }).filter(function(s){ return s !== st.photo; })).slice(0, 3);
@@ -5990,8 +6116,9 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(p[2] * Math.PI / 180);
         ctx.shadowColor = "rgba(60,30,10,.28)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; ctx.fillStyle = "#ffffff"; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
         ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        var c = Math.min(im.width, im.height);
-        ctx.drawImage(im, (im.width - c) / 2, (im.height - c) / 2, c, c, -ps / 2, -ph / 2 + 30, ps, ps);
+        // which part of the photo shows in the square (Olly 2026-12-07: "move the actual images up and down within the frames")
+        var c = Math.min(im.width, im.height), o = Math.max(-1, Math.min(1, (dumpOff()[i] || 0) / 100));
+        ctx.drawImage(im, (im.width - c) / 2 * (1 + o), (im.height - c) / 2 * (1 + o), c, c, -ps / 2, -ph / 2 + 30, ps, ps);
         ctx.restore();
       });
       boxes(ctx, v.line || " ", 280, 58, 42, 2);
@@ -6101,6 +6228,12 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       var end = String(v.end || "").trim();
       if (end){ ctx.fillStyle = "#7e22ce"; var e = fit(ctx, end, 800, 58, 38, 900, 3); ctx.font = font(800, e.size);
         lines(ctx, e.lines, W / 2, Math.min(top + gh + 140, 1700 - (e.lines.length - 1) * e.size * 1.15), e.size * 1.15); }
+    },
+    b_bigq: async function(ctx){
+      var v = ktv("b_bigq"); purpleBg(ctx); TX(ctx);
+      var note = String(v.note || "").trim();
+      ctx.fillStyle = "#ffffff"; ktText(ctx, v.q || " ", W / 2, note ? 900 : 960, 800, 104, 60, W - 160, 6, 1.15);
+      if (note){ ctx.fillStyle = "#f0abfc"; ktText(ctx, note, W / 2, 1230, 600, 46, 32, W - 200, 3, 1.25); }
     },
     b_headheart: async function(ctx){
       var v = ktv("b_headheart"); purpleBg(ctx); TX(ctx);
@@ -6616,6 +6749,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     store.set("kind", st.kind); store.set("layout", st.layout); store.set("bstyle", st.bstyle);
   }
   // The new templates' controls: the Template row for the type, and one box per text field.
+  function dumpOff(){ var d = store.get("dumpY"); return Array.isArray(d) ? d : [0, 0, 0]; }
   function ktShow(){
     var ks = KSTY[st.kind], kk = ktKey(), kd = KT[kk], box = $("tsm-ksty");
     $("tsm-kstyGroup").hidden = !ks; box.textContent = "";
@@ -6625,7 +6759,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       box.appendChild(b);
     });
     $("tsm-ktGroup").hidden = !kd;
-    if (st.kind === "belief" && (st.bstyle === "wish" || st.bstyle === "xlist" || st.bstyle === "work" || st.bstyle === "search" || st.bstyle === "receipt" || st.bstyle === "sheet" || st.bstyle === "headheart")) $("tsm-leadWrap").hidden = true;
+    if (st.kind === "belief" && (st.bstyle === "wish" || st.bstyle === "xlist" || st.bstyle === "work" || st.bstyle === "search" || st.bstyle === "receipt" || st.bstyle === "sheet" || st.bstyle === "headheart" || st.bstyle === "bigq")) $("tsm-leadWrap").hidden = true;
     if (!kd) return;
     $("tsm-kindHint").textContent = kd.hint;
     if (!kd.hook) $("tsm-hookGroup").hidden = true;
@@ -6643,6 +6777,12 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       inp.value = v[f[0]] || "";
       inp.addEventListener("input", function(){ ktv(kk)[f[0]] = inp.value; ktSave(); render(); });
       fb.append(lab, inp);
+    });
+    if (kk === "l_dump") ["Photo 1 (top)", "Photo 2 (middle)", "Photo 3 (bottom)"].forEach(function(name, i){
+      var lab = document.createElement("label"); lab.className = "label"; lab.htmlFor = "tsm-dump" + i; lab.textContent = name + ": slide the picture (top ← → bottom, or left ← → right for a wide photo)";
+      var r = document.createElement("input"); r.type = "range"; r.id = "tsm-dump" + i; r.min = -100; r.max = 100; r.step = 1; r.value = dumpOff()[i] || 0;
+      r.addEventListener("input", function(){ var d = dumpOff().slice(); d[i] = Number(r.value) || 0; store.set("dumpY", d); render(); });
+      fb.append(lab, r);
     });
   }
   $("tsm-ktNew").addEventListener("click", function(){
@@ -7142,7 +7282,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   if (!store.get("pageDefault")){ store.set("pageDefault", true); last = "page"; }
   if (["page", "attractpage", "scalepage", "video", "player", "notes", "myth", "scalecheck", "comment"].indexOf(last) !== -1) st.layout = last;
   var lastK = store.get("kind"); if (KINDS[lastK]) st.kind = lastK;
-  var lastB = store.get("bstyle"); if (["told", "mythtruth", "crossed", "post", "photo", "dm", "unpop", "bnotes", "wish", "xlist", "work", "search", "receipt", "sheet", "headheart"].indexOf(lastB) !== -1) st.bstyle = lastB;
+  var lastB = store.get("bstyle"); if (["told", "mythtruth", "crossed", "post", "photo", "dm", "unpop", "bnotes", "wish", "xlist", "work", "search", "receipt", "sheet", "headheart", "bigq"].indexOf(lastB) !== -1) st.bstyle = lastB;
   var lastL = store.get("leads"); if (lastL && typeof lastL === "object") Object.keys(LEADS).forEach(function(k){ if (typeof lastL[k] === "string") st.lead[k] = lastL[k]; });
   if (store.get("stk") === false) st.stk = false;
   st.hook = TITLE;
@@ -7198,7 +7338,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     { id:"belief_mythtruth", kind:"belief", bstyle:"mythtruth", hint:KINDS.belief.hint + " Design: MYTH on top, TRUTH underneath, like a fact-check card.", fields:[["old", "The myth, as people say it, under 12 words"], ["crack", "The truth, under 14 words"]], ex:BELIEFS },
     { id:"belief_post", kind:"belief", bstyle:"post", hint:KINDS.belief.hint + " Design: a text post (like a Threads / X post) quoting the old belief, with the crack as the reply.", fields:[["old", "The old belief, under 16 words"], ["crack", "The crack, under 14 words"]], ex:BELIEFS },
     { id:"belief_photo", kind:"belief", bstyle:"photo", hint:KINDS.belief.hint + " Design: over a photo.", fields:[["old", "The old belief, under 12 words"], ["crack", "The crack, under 12 words"]], ex:BELIEFS },
-    { id:"belief_dm", kind:"belief", bstyle:"dm", hint:"Design: an Instagram DM. On top, a question people ask Olly all the time, written generically (never a quote from a real named person). Underneath, Olly's short reply that cracks the old belief behind it.", fields:[["old", "The question, as people ask it, under 16 words"], ["crack", "Olly's reply, under 16 words"]], ex:BELIEFS },
+    { id:"belief_dm", kind:"belief", bstyle:"dm", hint:"Design: an Instagram DM chat, 'Message received'. A short back-and-forth (4 to 6 messages) that starts with something people message Olly all the time, written generically (never a quote from a real named person), and ends on Olly's reply that names the subconscious belief underneath (Olly's posted DMs, 2026-12-07). Their lines are short and plain; Olly asks one question in the middle.", fields:[["chat", "The whole chat, one message per line, alternating: them, Olly, them, Olly... (4 to 6 lines, ends on Olly)"]], ex:[{ chat:"Olly, I'm starting to think that I'm never going to meet someone\nThat makes sense because you've tried so hard to make it happen and nothing's changed.\nSo what can I do?\nWell, when you think about being with someone right now - what emotion do you feel?\nAnxiety\nThat tells you that you don't subconsciously believe it can happen. That's what you need to change" }, { chat:"Olly, why do I feel so much anxiety around love?\nBecause subconsciously, you don't think it's going to happen.\nHow can you tell?\nAre you trying to fix yourself in thinking that it will allow you to meet your person?\nYes, I've really been working on myself.\nThat's awesome, but if none of it shifts this lack of belief in you - you're going to tire yourself out and still be single." }, { chat:"Olly, I know exactly what I want in a partner. Why hasn't it happened?\nDo you believe it will happen for you?\nHonestly? Not really.\nThat's it. Knowing what you want isn't enough - your body has to believe it can happen." }, { chat:"Olly, why does everyone else seem to find someone so easily?\nBecause they don't doubt it'll happen for them.\nAnd I do?\nWhen you picture being with someone - what do you feel?\nHonestly? Like it's not for me.\nThat's the belief. Change that, and everything you do changes." }, { chat:"Olly, I've done so much work on myself. Why am I still single?\nWhat's the work been?\nTherapy, books, attachment styles…\nThat's awesome. But has any of it made you believe it can happen?\nNot really.\nThat's the missing piece. Not more work - the belief." }] },
     { id:"belief_notes", kind:"belief", bstyle:"bnotes", hint:KINDS.belief.hint + " Design: an iPhone Notes page with the old belief crossed out and the crack highlighted.", fields:[["old", "The old belief, under 12 words"], ["crack", "The crack, under 12 words"]], ex:BELIEFS },
     { id:"question", kind:"engagement", style:"", hint:KINDS.engagement.hint, fields:[["text", "The question, under 12 words"]], ex:QUESTIONS },
     { id:"e_tot", kind:"engagement", style:"e_tot" },
@@ -7233,6 +7373,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     { id:"b_receipt", kind:"belief", bstyle:"receipt" },
     { id:"b_sheet", kind:"belief", bstyle:"sheet" },
     { id:"b_headheart", kind:"belief", bstyle:"headheart" },
+    { id:"b_bigq", kind:"belief", bstyle:"bigq" },
     { id:"e_abc", kind:"engagement", style:"e_abc" },
     { id:"e_blank", kind:"engagement", style:"e_blank" },
     { id:"a_signs", kind:"aspire", style:"a_signs" },
@@ -7250,12 +7391,43 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     belief_dm:"DM chat", belief_notes:"Notes app", b_unpop:"bold text", b_wish:"numbered list", b_xlist:"crossed-off list", b_work:"work vs love", scale:"emotional scale chart",
     science:"brainwave chart", s_dyk:"big number", science_heart:"heart rhythm chart", science_heart_split:"two big heart rhythms", science_heart_bad:"one jagged heart rhythm", science_heart_good:"one smooth heart rhythm", science_sync:"heart + brain image", science_table:"table", science_photo:"full photo",
     lr_state:"two lists", lr_believe:"two readings", lr_dial:"radio dials", lr_trained:"progress dots + arrows", lr_friends:"two glowing people", lr_dyk:"big number", intel:"intellectualization explainer", eres:"emotional resonance journey", intelj:"intellectualization journey",
-    b_search:"search bar", b_receipt:"receipt", b_sheet:"spreadsheet", b_headheart:"head / heart cards", e_abc:"A / B / C choices", e_blank:"fill in the blank", a_signs:"progress bar", a_normal:"day-by-day calendar", a_battery:"phone battery", l_jules:"polaroid" };
+    b_search:"search bar", b_receipt:"receipt", b_sheet:"spreadsheet", b_headheart:"head / heart cards", b_bigq:"one big line", e_abc:"A / B / C choices", e_blank:"fill in the blank", a_signs:"progress bar", a_normal:"day-by-day calendar", a_battery:"phone battery", l_jules:"polaroid" };
   DAY_T.forEach(function(t){
     var kk = t.style ? t.style : t.bstyle && t.bstyle !== "told" ? "b_" + t.bstyle : t.sciStyle === "dyk" ? "s_dyk" : "";
     if (kk && KT[kk]){ t.kt = kk; t.hint = KT[kk].hint; t.fields = KT[kk].fields.map(function(f){ return [f[0], f[1]]; }); t.ex = KT[kk].bank; }
     t.type = t.type || STORY_CAL_TYPE[t.kind] || "";
   });
+  // Olly, 2026-12-07: "really similar to the versions posted last week". Batches only use the designs he posted
+  // 30 Nov - 6 Dec, and each template's first examples are his posted Story plus very close versions of it.
+  var POSTED_T = ["e_abc", "e_tot", "e_blank", "b_xlist", "a_ba", "lr_dial", "belief_crossed", "belief_post", "belief_mythtruth", "belief_notes", "belief_dm",
+    "aspire_photo", "lead_feeling", "lead_attract", "intelj", "eres", "a_normal", "b_unpop", "lr_friends", "lr_believe", "science_heart_split", "science_heart",
+    "science", "science_table", "scale", "a_signs", "b_receipt", "a_battery", "b_work", "b_search", "b_wish", "b_headheart", "b_bigq", "l_jules"];
+  var POSTED_EX = {
+    belief_crossed:[{ old:"I just need to learn a bit more about love and then I'll meet my person", crack:"There's nothing left to learn. You just need to believe it can happen for you." },
+      { old:"I'll meet the right person once I feel worthy enough.", crack:"But did our friends and family do that before they settled down?" },
+      { old:"I just need to understand love a bit better and then it'll happen", crack:"We already understand it. We just need to believe it can happen for us." },
+      { old:"I'll meet the right person once I love myself enough.", crack:"Did the couples we know wait until they loved themselves perfectly?" }],
+    belief_post:[{ old:"I've worked hard at everything else in my life. Love should respond to effort too.", crack:"Love doesn't respond to effort. It responds to how we feel." },
+      { old:"I've put the work in everywhere else. Love should pay off too.", crack:"Love doesn't pay out for effort. It follows how we feel." },
+      { old:"I'm good at everything I put my mind to. Love should be the same.", crack:"Love doesn't follow effort. It follows how we feel." }],
+    belief_mythtruth:[{ old:"I'll meet someone when life slows down and everything is perfect.", crack:"It will happen when you believe it will. Waiting for life to slow down is pointing to a deeper belief that you don't think it can happen" },
+      { old:"It'll happen once work calms down and life is sorted.", crack:"It happens when you believe it will. Waiting for life to be sorted points to a belief that it can't happen yet." },
+      { old:"I'll meet someone once I've got myself sorted.", crack:"It happens when you believe it will. Waiting to be sorted is a deeper belief that you don't think it can happen yet." }],
+    belief_notes:[{ old:"Learn attachment style, learn dating rules and read more books on love", crack:"Build the subconscious belief that it can happen using Emotional Resonance" },
+      { old:"Learn the rules, read the books, work out my attachment style", crack:"Build the belief that it can happen - with Emotional Resonance" },
+      { old:"Do more inner work, heal more, read another book", crack:"Teach your body to believe it can happen - that's Emotional Resonance" }],
+    lead_feeling:[SCALE_LEAD_TITLE], lead_attract:["How to attract your person - scientifically 🧪"],
+    science_heart_split:[{ text:"'Feeling' is more scientific than you might think", bottom:"Your heartbeat actually changes depending on how you 'feel'" },
+      { text:"'Feeling' is more measurable than you might think", bottom:"Your heart rhythm actually changes with how you 'feel'" }],
+    science_heart:[{ text:"How you 'feel' is reflected in every cell of your body. And people can pick up on it.", bottom:"" },
+      { text:"And even our heartbeat looks different...", bottom:"" }, { text:"How you 'feel' shows up in your heartbeat. And people pick up on it.", bottom:"" }],
+    science:[{ text:"The difference in your brainwaves: Intellectualization v Emotional Resonance", bottom:"" }, { text:"Even our brainwaves look different...", bottom:"" }],
+    science_table:[{ text:"Which one are you most in right now?", bottom:"" }, { text:"Which one are we living in right now?", bottom:"" }],
+    scale:[{ text:"The higher up this emotional scale we are, the better quality partners we attract.", bottom:"We attract people who match how we feel." },
+      { text:"The higher up this scale we feel, the better the people we attract.", bottom:"We attract people who match how we feel." }]
+  };
+  DAY_T.forEach(function(t){ if (POSTED_EX[t.id]) t.ex = POSTED_EX[t.id]; });
+  var DAY_POOL = DAY_T.filter(function(t){ return POSTED_T.indexOf(t.id) >= 0; });
   function dayT(id){ return DAY_T.filter(function(t){ return t.id === id; })[0]; }
 
   function dayApply(s){
@@ -7271,9 +7443,10 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     var kk = ktKey();
     if (kk){ var v = Object.assign({}, KT[kk].bank[0]); KT[kk].fields.forEach(function(x){ if (f[x[0]] != null) v[x[0]] = String(f[x[0]]); }); st.kt[kk] = v; }
     else if (t.kind === "lead") st[kdef().text] = String(f.text || "");
-    else if (t.kind === "belief"){ if (f.old) st.oldB = String(f.old); if (f.crack) st.crack = String(f.crack); }
-    else if (t.kind === "scale"){ if (f.text) st.sc = String(f.text); if (f.bottom) st.scBottom = String(f.bottom); }
-    else if (t.kind === "science"){ if (f.text) st.sci = String(f.text); if (f.bottom) st.sciBottom = String(f.bottom); }
+    else if (t.kind === "belief" && t.bstyle === "dm" && f.chat){ var cl = String(f.chat).split("\n").map(function(x){ return x.trim(); }).filter(Boolean); st.convo = cl.map(function(x, i){ return { who:i % 2 ? "me" : "them", t:x }; }); st.oldB = cl[0] || ""; st.crack = cl[1] || ""; }
+    else if (t.kind === "belief"){ if (f.old) st.oldB = String(f.old); if (f.crack) st.crack = String(f.crack); if (t.bstyle === "dm") st.convo = [{ who:"them", t:st.oldB }, { who:"me", t:st.crack }]; }
+    else if (t.kind === "scale"){ if (f.text) st.sc = String(f.text); if (f.bottom != null) st.scBottom = String(f.bottom); }
+    else if (t.kind === "science"){ if (f.text) st.sci = String(f.text); if (f.bottom != null) st.sciBottom = String(f.bottom); }
     else st[KINDS[t.kind].text] = String(f.text || "");
     return true;
   }
@@ -7281,6 +7454,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     var kk = ktKey();
     if (kk) return Object.assign({}, st.kt[kk]);
     if (st.kind === "lead") return { text: st[kdef().text] };
+    if (st.kind === "belief" && st.bstyle === "dm") return { chat: (st.convo || []).map(function(m){ return m.t; }).join("\n") };
     if (st.kind === "belief") return { old: st.oldB, crack: st.crack };
     if (st.kind === "scale") return { text: st.sc, bottom: st.scBottom };
     if (st.kind === "science") return { text: st.sci, bottom: st.sciBottom };
@@ -7365,22 +7539,24 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   // Every other day gets one, rotating intelj -> eres -> intel, so each comes round every 6 days.
   function dayCycle(date){
     var k = Math.round(new Date(date + "T00:00:00Z").getTime() / 86400000), slot = ((k % 6) + 6) % 6;
-    var pick = { 0:"intelj", 2:"eres", 4:"intel" }[slot];
+    var pick = { 0:"intelj", 3:"eres" }[slot]; // intel wasn't posted (2026-12-07)
     return pick ? "\n\nTHIS DAY'S CORE STORY: include exactly 1 Story using template " + pick + " (" + DAY_LOOK[pick] + "). Don't use the other two of intel / intelj / eres today." : "\n\nToday don't use the intel, intelj or eres templates (they rotate on other days).";
   }
-  function dayTemplates(){
-    return DAY_T.map(function(t){
+  function dayTemplates(date){
+    var k = date ? Math.round(new Date(date + "T00:00:00Z").getTime() / 86400000) : 0;
+    function exs(ex){ return (ex || []).slice(0, 3); }
+    return DAY_POOL.map(function(t){
       return "- " + t.id + " (" + t.type + ", look: " + (DAY_LOOK[t.id] || t.id) + "): " + t.hint + "\n  fields: " + t.fields.map(function(f){ return f[0] + " = " + f[1]; }).join("; ")
-        + "\n  style examples (never copy): " + JSON.stringify((t.ex || []).slice(0, 3));
+        + "\n  Olly's posted Story first, then close versions of it. Write a VERY close version of one of these: " + JSON.stringify(exs(t.ex));
     }).join("\n");
   }
   function dayPrompt(date, n, extra){
     return "You plan Olly Henson's Instagram Stories for one day (The Attraction Formula: he helps singles attract a committed relationship by getting into the right emotional state around love). Each Story becomes a finished 1080 x 1920 image in his Story Image Maker: you pick a template and write its text. The maker sizes and places the text, so your only job is the words.\n\n"
       + CORE + "\n\n" + RULES + "\n\n" + RESEARCH_FACTS + "\n\n" + LOVE_RESEARCH
-      + "\n\nSTORY TOPICS (Olly, 2026-11-17, overrides every example and bank)\n- NO dating tactics. Never red flags / green flags, texting, texting back, ghosting, matches going quiet, dating apps, first dates, dating rules or what to do on a date. It's deeper than dating.\n- Belief, question and relate Stories are about INTELLECTUALIZATION vs EMOTIONAL RESONANCE, so people recognise themselves. Intellectualization: operating from survival emotions (worrying, doubting and stressing about meeting someone), thinking something might be wrong with us, trying to fix ourselves, learning more and trying to control the outcome. Emotional resonance: embodying our highest emotional state every day, so we build the confidence, energy and belief to meet someone and it unfolds naturally.\n- THE ACHIEVER ANGLE (Olly, 2026-11-19): people who intellectualize love are often into self-development, and very often they're successful in their careers or in business. At work the analytical mind works: strategies, processes, solving problems, working harder, controlling the outcome. So they apply the same thing to relationships, and it doesn't work. Love isn't a problem to solve. It leaves them feeling empty and transactional, and it doesn't create the spark they want. Write these so a successful professional or business owner recognises themselves (career, business, strategy, being good at what they do), with respect, never mocking success. Use 'most successful people' or 'we', never a 'you' call-out. The way out is the same core message: the right emotional state, felt every day.\n- Aspiration Stories show the life they want: their life partner, someone to marry, have children with and build a life with. Ordinary, happy, committed and still fun.\n- Science Stories stay as they are: what the right emotional state looks like in the body (brainwaves, heart rhythm, heart and brain coherence).\n- Questions / entertainment Stories exist to get REPLIES and taps: that's half the point of Stories. Write them for Olly's best-fit people, where they are right now: educated professionals who want marriage, children and a life partner; most have quietly stopped dating, have tried everything (therapy, books, courses, manifesting, inner work) and feel tired or a bit hopeless; hard work got them everything else, but not love; with their person they want to feel belonging, safety and peace. Ask about THEIR inner state and their life right now, so answering feels like being understood, not tested: how love feels at the moment, whether they still believe it will happen, what they've tried that left them tired, love feeling like one more thing to work at, what they long to feel, the ordinary life they picture with their person. One tap, one word or one honest sentence to answer. NEVER dating advice, never asking people to rate love or dating advice, never tips, tactics, 'types', standards, where to meet people, apps, texting, dates or flags. e_rate = 'How true is this for you right now?' with one honest first-person line they'll recognise in themselves; e_tot = two honest states they could be in, or two pictures of the life they want.\n\nSTORY RULES\n- Stories are connection content. Reels carry the argument; Stories make people feel understood and keep them coming back. Show, don't lecture.\n- Use \"we\", \"us\" or \"most people\", never a \"you\" call-out that makes someone feel judged.\n- Every line must be short enough to read in two seconds. Respect each field's word limit; shorter is better.\n- Never the old story: no past relationship, breakup, 2019, years of trying or any teachers. Olly's only story: he worked on his emotional state every day, met his wife Jules and they both just knew.\n- Never say the right partner feels boring, flat or less exciting. Calm love is committed AND fun.\n- No manifestation words. Science only from the research list, worded carefully.\n- The plain question (template question) has NO sticker: people answer by replying to the Story, so ask something they can answer in one word or one honest sentence. This or that and the rating slider still leave space for a poll or slider sticker; write lines that make a tap easy.\n"
-      + "\nTHE DAY: " + niceDay(date) + ". " + (n > 1 ? "Plan " + n + " Stories in posting order (first thing to evening). Mix: exactly 1 ACHIEVER Story (the achiever angle above: b_work or b_sheet most days, or the same angle told through belief_post, belief_dm, b_unpop, belief_notes or e_tot), exactly 1 Lead gen (lead_attract most days; lead_feeling, lead_notes, lead_player or lead_video now and then), at least " + Math.min(5, n) + " different types across the " + n + " (Lead gen, Questions / entertainment, Aspiration, Belief breaking, Emotional scale, Science), never the same template twice in the day. NEW TEMPLATES (added 2026-11-27, Olly wants to see them): include at least 2 of b_search, b_receipt, b_sheet, b_headheart, e_abc, e_blank, a_signs, a_normal, a_battery, l_jules every day, different ones from the days before. VARIETY OF LOOK: every Story in the day must have a different look (the look in brackets below), so the day never feels like the same format repeated. Pick at least 3 templates that weren't used on the recent days listed, and favour the ones used least. Science most days, rotating its looks (heart + brain image, heart rhythm chart, full photo, table, brainwave chart, big number); heart and brain coherence and heart rhythm patterns are good topics. Open with something light that gets a tap, put the Lead gen in the second half, and let the day build: relate, crack a belief, show the vision, invite." : "")
+      + "\n\nSTORY TOPICS (Olly, 2026-11-17, overrides every example and bank)\n- NO dating tactics. Never red flags / green flags, texting, texting back, ghosting, matches going quiet, dating apps, first dates, dating rules or what to do on a date. It's deeper than dating.\n- Belief, question and relate Stories are about INTELLECTUALIZATION vs EMOTIONAL RESONANCE, so people recognise themselves. Intellectualization: operating from survival emotions (worrying, doubting and stressing about meeting someone), thinking something might be wrong with us, trying to fix ourselves, learning more and trying to control the outcome. Emotional resonance: embodying our highest emotional state every day, so we build the confidence, energy and belief to meet someone and it unfolds naturally.\n- THE ACHIEVER ANGLE (Olly, 2026-11-19): people who intellectualize love are often into self-development, and very often they're successful in their careers or in business. At work the analytical mind works: strategies, processes, solving problems, working harder, controlling the outcome. So they apply the same thing to relationships, and it doesn't work. Love isn't a problem to solve. It leaves them feeling empty and transactional, and it doesn't create the spark they want. Write these so a successful professional or business owner recognises themselves (career, business, strategy, being good at what they do), with respect, never mocking success. Use 'most successful people' or 'we', never a 'you' call-out. The way out is the same core message: the right emotional state, felt every day.\n- Aspiration Stories show the life they want: their life partner, someone to marry, have children with and build a life with. Ordinary, happy, committed and still fun.\n- Science Stories stay as they are: what the right emotional state looks like in the body (brainwaves, heart rhythm, heart and brain coherence).\n- Questions / entertainment Stories exist to get REPLIES and taps: that's half the point of Stories. Write them for Olly's best-fit people, where they are right now: educated professionals who want marriage, children and a life partner; most have quietly stopped dating, have tried everything (therapy, books, courses, manifesting, inner work) and feel tired or a bit hopeless; hard work got them everything else, but not love; with their person they want to feel belonging, safety and peace. Ask about THEIR inner state and their life right now, so answering feels like being understood, not tested: how love feels at the moment, whether they still believe it will happen, what they've tried that left them tired, love feeling like one more thing to work at, what they long to feel, the ordinary life they picture with their person. One tap, one word or one honest sentence to answer. NEVER dating advice, never asking people to rate love or dating advice, never tips, tactics, 'types', standards, where to meet people, apps, texting, dates or flags. e_rate = 'How true is this for you right now?' with one honest first-person line they'll recognise in themselves; e_tot = two honest states they could be in, or two pictures of the life they want.\n\n\nWHAT OLLY ACTUALLY POSTS (learned from all 49 Stories he posted 30 Nov to 6 Dec 2026, after his own edits; follow it so he doesn't have to edit):\n- Plain, warm, spoken words, like he'd say them: 'Pretty tired with all of it', 'someone awesome', 'feeling so good right now', 'Awesome relationships unfold...'. No polished copywriting.\n- Single quotes around the key word: 'feel', 'feeling', 'felt' not 'learned', 'achieve', 'work'.\n- A ' - ' pause inside a line is his style on Stories: 'Hopeful - I know I can do this', 'make yourself 'feel' good - you'd find your person'.\n- Name the two sides INTELLECTUALIZATION and EMOTIONAL RESONANCE as the labels on comparison designs (battery 9% vs 100%, two readings, brainwaves, table); a_ba keeps Survival / Elevated.\n- Most optional bottom lines are left EMPTY: the design says it. Leave 'end' / 'bottom' / 'what2' empty on b_xlist, b_search, b_receipt, a_signs, a_normal, a_battery, lr_dial, lr_believe, eres, intelj and the single heart chart, unless the line adds something new.\n- The life they want is 'someone to settle down with' / 'someone to build a life with'.\n- Questions ask how they feel right now with simple feeling options: worried / tired / hopeful, Worried or Excited, Need help or I can do this!, 'Reply with one word'.\n- Aspiration photo lines describe the moment and how it feels: 'Cooking together. Nothing to prove. Being ourselves.', 'Time slows down when you're together. That's when you know.', sometimes ending 'Let's make it happen for you'.\n- Science headers say feeling is real and measurable: ''Feeling' is more scientific than you might think', 'How you 'feel' is reflected in every cell of your body. And people can pick up on it.'\n- Cracks land on BELIEF, not just knowledge: 'There's nothing left to learn. You just need to believe it can happen for you.' / 'Waiting for life to slow down is pointing to a deeper belief that you don't think it can happen'. Sometimes the crack is a question: 'But did our friends and family do that before they settled down?'\n- Lead gen: he posts the same two hooks word for word. lead_feeling text = 'Find the exact emotion that will attract your life partner ❤️'. lead_attract text = 'How to attract your person - scientifically 🧪'.\n\nVERY CLOSE TO WHAT OLLY POSTED (Olly, 2026-12-07, overrides every variety rule above and below): every Story is a VERY close version of one of Olly's posted Stories (the first example under its template). Same template, same structure, same concept, same tone, same length and the same kind of words. Change only small details: a different evening or moment, a different option word, a phrase reworded. Never invent a new concept, a new framing or a new list; if a line isn't something Olly posted or a near copy of it, don't write it. Across the batch, rotate through his posted Stories so each one gets a close version before any repeats, and never the exact same wording twice. The subconscious belief comes through the way his posted Stories carry it (nothing left to learn, believe it can happen, the deeper belief that it can't happen).\n\nSTORY RULES\n- Stories are connection content. Reels carry the argument; Stories make people feel understood and keep them coming back. Show, don't lecture.\n- Mostly \"we\", \"us\" or \"most people\". A warm, direct \"you\" is fine in a crack, a sign or a reply (Olly posts lines like \"You just need to believe it can happen for you\"); never a \"you\" call-out that makes someone feel judged.\n- Every line must be short enough to read in two seconds. Respect each field's word limit; shorter is better.\n- Never the old story: no past relationship, breakup, 2019, years of trying or any teachers. Olly's only story: he worked on his emotional state every day, met his wife Jules and they both just knew.\n- Never say the right partner feels boring, flat or less exciting. Calm love is committed AND fun.\n- No manifestation words. Science only from the research list, worded carefully.\n- The plain question (template question) has NO sticker: people answer by replying to the Story, so ask something they can answer in one word or one honest sentence. This or that and the rating slider still leave space for a poll or slider sticker; write lines that make a tap easy.\n"
+      + "\nTHE DAY: " + niceDay(date) + ". " + (n > 1 ? "Plan " + n + " Stories in posting order (first thing to evening). Mix: exactly 1 ACHIEVER Story (b_work or belief_post, the way Olly posted them), exactly 1 Lead gen (lead_feeling most days, lead_attract about twice a week: what Olly posted 30 Nov to 6 Dec), at least " + Math.min(5, n) + " different types across the " + n + " (Lead gen, Questions / entertainment, Aspiration, Belief breaking, Emotional scale, Science), never the same template twice in the day. VARIETY OF LOOK: every Story in the day must have a different look (the look in brackets below), so the day never feels like the same format repeated. Pick at least 3 templates that weren't used on the recent days listed, and favour the ones used least. Science most days, rotating its looks (heart + brain image, heart rhythm chart, full photo, table, brainwave chart, big number); heart and brain coherence and heart rhythm patterns are good topics. Open with something light that gets a tap, put the Lead gen in the second half, and let the day build: relate, crack a belief, show the vision, invite." : "")
       + (n > 1 ? dayCycle(date) : "") + dayContext(date) + (extra || "") + bestAudBrief("stories") + prospectBrief("stories")
-      + "\n\nTEMPLATES (use the id exactly; fill every field it lists):\n" + dayTemplates()
+      + "\n\nTEMPLATES (use the id exactly; fill every field it lists):\n" + dayTemplates(date)
       + "\n\nReply as JSON only: {\"stories\":[{\"t\":\"template id\",\"title\":\"a 3 to 7 word label for the calendar\",\"f\":{\"field name\":\"text\"}}]}. Use \\n inside a field only where the field asks for one item per line.";
   }
   async function dayAsk(prompt){
@@ -7527,13 +7703,15 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       var refresh = function(){ a.href = it.img ? dayLink(it) : "#"; };
       refresh(); a.addEventListener("pointerdown", refresh); a.addEventListener("focus", refresh);
       a.addEventListener("click", function(e){ if (!it.img){ e.preventDefault(); return; } refresh(); it.sent = true; daySave(); setTimeout(dayCards, 60); setTimeout(function(){ dayTakeOff(itD(it)); }, 1500); });
+      var sim = el("button", "btn small", it.simBusy ? "Writing similar version…" : it.simQ ? "⏳ Waiting: starts once the other Stories finish drawing" : "↻ Similar version"); sim.type = "button"; sim.disabled = !!(it.simBusy || it.simQ); sim.title = "A very close version of this same Story, right here."; sim.onclick = function(){ dayRedo(n, sim, false, true); };
+      if (it.simErr){ var se = el("div", "songs", "⚠ " + it.simErr); se.style.color = "#b42318"; c.append(se); }
       var del = el("button", "btn small", "Delete & replace"); del.type = "button"; del.title = "Drops this one and writes a different Story in its place. Your feedback says why.";
       del.onclick = function(){ dayRedo(n, del, true); };
       if (it.own){ // made by Olly in the maker: no rewrite, just remove
         var rm = el("button", "btn small", "Remove"); rm.type = "button";
         rm.onclick = function(){ if (day.busy) return; day.items.splice(n, 1); if (day.editing === n) day.editing = -1; daySave(); dayCards(); };
         c.append(rm, a);
-      } else c.append(ed, fb, redo, del, a);
+      } else c.append(sim, ed, fb, redo, del, a);
       dGrid.appendChild(c);
     });
     dayBox.querySelector("#day-foot").hidden = !day.items.length;
@@ -7579,8 +7757,9 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
   }
   async function dayRenderAll(){
     day.busy = true;
-    for (var n = 0; n < day.items.length; n++){ dSt.textContent = "Drawing Story " + (n + 1) + " of " + day.items.length + "…"; await dayRenderItem(day.items[n]); dayCards(); }
-    day.busy = false; dayPrepAll(); daySave(); dSt.textContent = "✓ " + dayDoneText() + ". Check each one.";
+    try { for (var n = 0; n < day.items.length; n++){ dSt.textContent = "Drawing Story " + (n + 1) + " of " + day.items.length + "…"; await dayRenderItem(day.items[n]); dayCards(); } }
+    finally { day.busy = false; } // never leave the batch stuck as busy (Similar version waits on it)
+    dayPrepAll(); daySave(); dSt.textContent = "✓ " + dayDoneText() + ". Check each one."; dayRunQ();
   }
   function dayDoneText(){ var ds = dayDates(); return day.items.length + " Stories for " + (ds.length > 1 ? shortDay(ds[0]) + " to " + shortDay(ds[ds.length - 1]) : niceDay(ds[0] || day.date)); }
   function dayErr(e){ return e && e.code === "rate_limited" ? "Too many requests just now. Try again in a minute." : e && e.code === "timeout" ? "Claude took too long. Try again." : (e && e.message) || "Something went wrong. Try again."; }
@@ -7604,7 +7783,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     var done = [], err = null;
     for (var dn = 0; dn < days; dn++){
       var dt = addDays(date, dn), want = Math.min(7, total - dn * 7), list = [];
-      var before = done.map(function(i){ return "- " + i.d + " " + i.t + ": " + i.title; }).join("\n");
+      var before = done.map(function(i){ return "- " + i.d + " " + i.t + ": " + i.title + " | " + Object.keys(i.f || {}).map(function(x){ return String(i.f[x] || "").replace(/\s+/g, " "); }).filter(Boolean).join(" / ").slice(0, 220); }).join("\n");
       var extra = (note ? "\n\nOLLY'S NOTE FOR THESE DAYS: " + note : "") + (before ? "\n\nSTORIES ALREADY WRITTEN FOR THE EARLIER DAYS OF THIS BATCH (never repeat or write near copies of these; vary the templates):\n" + before : "");
       for (var tries = 0; tries < 2; tries++){
         dSt.textContent = "Writing " + (days > 1 ? "day " + (dn + 1) + " of " + days + ": " : "") + want + (want === 1 ? " Story" : " Stories") + " for " + niceDay(dt) + "…" + (tries ? " (trying again)" : "");
@@ -7624,7 +7803,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
       for (var q = 0; q < fresh.length; q++){ dSt.textContent = "Drawing " + niceDay(dt) + ", Story " + (q + 1) + " of " + fresh.length + "…"; await dayRenderItem(fresh[q]); dayCards(); }
       daySave();
     }
-    day.busy = false; b.disabled = false; dayPrepAll();
+    day.busy = false; b.disabled = false; dayPrepAll(); dayRunQ();
     if (err){ dSt.className = "status err"; dSt.textContent = (done.length ? "Made " + dayDoneText() + ", then stopped: " : "") + dayErr(err); }
     else if (done.length){ dSt.className = "status"; dSt.textContent = "✓ " + dayDoneText() + ". Check each one."; }
   };
@@ -7640,7 +7819,7 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     var same = day.items.filter(function(x){ return x !== it && itD(x) === itD(it); }).map(function(x){ return x.t; });
     var lead = (dayT(it.t) || {}).kind === "lead";
     var pool = DAY_T.filter(function(t){
-      return t.id !== it.t && same.indexOf(t.id) < 0 && ["intel", "intelj", "eres"].indexOf(t.id) < 0 && ((t.kind === "lead") === lead);
+      return POSTED_T.indexOf(t.id) >= 0 && t.id !== it.t && same.indexOf(t.id) < 0 && ["intel", "intelj", "eres"].indexOf(t.id) < 0 && ((t.kind === "lead") === lead);
     });
     if (!pool.length) return "";
     var use = {};
@@ -7651,11 +7830,23 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
     var best = pool.filter(function(t){ return (use[t.id] || 0) === low; });
     return best[Math.floor(Math.random() * best.length)].id;
   }
-  async function dayRedo(n, btn, replace){
-    var it = day.items[n]; if (!it || day.busy) return;
+  // clicks on Similar version while a batch is still writing wait in this queue (the maker draws one Story at a time)
+  var dayQ = [];
+  function dayRunQ(){
+    while (dayQ.length && !day.busy){ var q = dayQ.shift(), qn = day.items.indexOf(q); q.simQ = false; if (qn >= 0){ dayRedo(qn, null, false, true); return; } }
+    if (!day.busy) dayCards();
+  }
+  async function dayRedo(n, btn, replace, similar){
+    var it = day.items[n]; if (!it) return;
+    if (day.busy){
+      if (similar){ if (!it.simQ){ it.simQ = true; it.simErr = ""; dayQ.push(it); } dayCards(); }
+      else { dSt.className = "status err"; dSt.textContent = "Wait until the Stories finish writing, then press it again."; }
+      return;
+    }
+    if (similar){ it.simBusy = true; it.simErr = ""; dayCards(); }
     var pick = replace ? dayPickReplace(it) : "";
     var fb = String(it.fb || "").trim();
-    btn.disabled = true; day.busy = true; dSt.className = "status"; dSt.textContent = (replace ? "Replacing Story " : "Rewriting Story ") + (n + 1) + "…";
+    if (btn) btn.disabled = true; day.busy = true; dSt.className = "status"; dSt.textContent = (replace ? "Replacing Story " : similar ? "Writing a similar version of Story " : "Rewriting Story ") + (n + 1) + "…";
     if (replace){ it.thumb = ""; dayCards(); }
     try {
       var others = day.items.filter(function(x, k){ return k !== n && itD(x) === itD(it); }).map(function(x){ return "- " + x.t + ": " + x.title; }).join("\n");
@@ -7664,18 +7855,21 @@ if (window.claude?.use) claude.use("sample").then(s => { sampleFn = s; if (!s) {
         : "\nOlly's feedback on it: " + (fb || "none given: write a fresher, stronger version with a different angle")
         + "\nKeep the same template unless the feedback asks for something else, and never use a template another Story that day already uses.\nThe other Stories that day (stay clearly different from them):\n" + others)
         + "\nReturn exactly 1 story in the array.";
+      if (similar) extra = "\n\nSIMILAR VERSION OF ONE STORY: write a very close alternative of this exact Story. \"t\" must be \"" + it.t + "\". Same structure, same concept, same tone and length; change only a few words or small details (the moment, an option, a phrase). Not the same wording as now.\nCurrent version: " + JSON.stringify({ t:it.t, title:it.title, f:it.f }) + "\nReturn exactly 1 story in the array.";
       var list = await dayAsk(dayPrompt(itD(it), 1, extra));
       if (!list.length) throw new Error("Claude didn't return a Story. Try again.");
       if (replace) dayFbAdd("Deleted a " + ((dayT(it.t) || {}).type || it.t) + " Story (" + it.t + ") titled \"" + it.title + "\"" + (fb ? " because: " + fb : ""));
       else if (fb) dayFbAdd(fb);
-      var s = (pick && list.filter(function(x){ return x.t === pick; })[0]) || list[0];
+      var s = ((pick || similar) && list.filter(function(x){ return x.t === (pick || it.t); })[0]) || list[0];
+      if (similar && s.t !== it.t){ var again = await dayAsk(dayPrompt(itD(it), 1, extra)); s = again.filter(function(x){ return x.t === it.t; })[0]; if (!s) throw new Error("Claude kept switching design. Press it again."); }
       if (replace){ var rl = dayRepLog(); rl.unshift(s.t); store.set("dayRepLog", rl.slice(0, 60)); }
       day.items[n] = { t:s.t, title:String(s.title || "").trim(), f:s.f, fb:"", d:it.d || "" };
       daySave(); dayHistSave(itD(it));
       await dayRenderItem(day.items[n]); if (day.editing === n) day.editing = -1; daySave(); dayCards();
-      dSt.textContent = "✓ Story " + (n + 1) + " rewritten";
-    } catch(e){ dSt.className = "status err"; dSt.textContent = dayErr(e); }
-    day.busy = false; btn.disabled = false; dayPrepAll();
+      dSt.textContent = "✓ Story " + (n + 1) + (similar ? ": similar version ready" : " rewritten");
+    } catch(e){ dSt.className = "status err"; dSt.textContent = dayErr(e); if (similar){ it.simErr = "Couldn't write a similar version: " + dayErr(e); } }
+    if (similar) it.simBusy = false;
+    day.busy = false; if (btn) btn.disabled = false; dayCards(); dayPrepAll(); dayRunQ();
   }
   dayBox.querySelector("#day-redraw").onclick = function(){ if (!day.busy) dayRenderAll(); };
   // Add your own (Olly, 2026-11-10: "add my own creation from fresh to the batch"): whatever is in the maker right now

@@ -1,5 +1,80 @@
 # NEXT: where we left off
 
+## 2026-12-07: New Belief breaking design "Big question" (b_bigq, live, v278)
+- Purple background, one big white line ("How can it ever happen if we don't believe it's possible?" first, 3 close versions), optional small pink line. In the maker (Belief breaking > Big question), in DAY_T / DAY_LOOK ("one big line") and POSTED_T so batches and Similar version use it. Rendered.
+
+## 2026-12-07: Photo dump Story: slide each photo in its polaroid (live, v277)
+- l_dump cropped every photo to a centre square (tall photos lost the top). Now 3 sliders under its text fields (Photo 1/2/3), saved in localStorage dumpY: -100 = top/left, 100 = bottom/right. Tested.
+
+## 2026-12-07: Similar version stuck on "Queued" fixed (live, v276)
+- Cause: after a refresh the batch redraws every Story (dayRenderAll) and never ran the queue at the end. dayRenderAll now uses try/finally (can't stay busy) and calls dayRunQ(); label = "Waiting: starts once the other Stories finish drawing". Tested: pressed during Redraw all, ran after.
+
+## 2026-12-07: "Similar version" fixed (live, v275)
+- Olly: button did nothing. Cause: while a batch is still writing (day.busy) dayRedo returned silently, and status only showed at the top. Now: clicks during a batch queue (card says "Queued: starts when the batch is done", dayQ/dayRunQ), the card says "Writing similar version…" then updates, errors show on the card, a design switch retries once. Tested mid-batch with stubbed Claude.
+
+## 2026-12-07: Stories = VERY close to what Olly posted + "Similar version" button (live, v274)
+- Olly: batch was vague ("Our love project plan" = b_sheet, never posted). Bulk + Delete & replace now only use POSTED_T (the 33 designs posted 30 Nov-6 Dec, DAY_POOL); each template's examples = his posted Story + close versions (POSTED_EX for shared banks: belief_*, science*, scale, lead). Prompt rule VERY CLOSE TO WHAT OLLY POSTED replaced SAME MESSAGE, DIFFERENT POST and the 3-in-7 subconscious rule. Core cycle = intelj / eres only.
+- Every card: "↻ Similar version" = dayRedo(n, btn, false, true): same template, a few words changed. Tested with stubbed Claude.
+
+## 2026-12-07: Story batches = same message, different post (live, v273)
+- Olly: same message, but not the exact same type of post. Every concept he posted last week now has 2 close variations next to it in its bank (different moment / options / header, same idea), plus 4 BELIEFS pairs, 4 aspiration lines, science + scale hooks, 2 more DM chats.
+- Prompt: SAME MESSAGE, DIFFERENT POST rule (write a new close variation, never his posted words, no header repeated in the batch or recent calendar, each core point once a day max and in a different design when it returns). Examples per template = his posted one + 3 that rotate by date (dayTemplates(date)). Earlier days of a batch now pass their wording, not just titles.
+- Rendered 7 variations; shortened the friends + head/heart ones to fit.
+
+## 2026-12-07: Hub showed 7/6 on 7 Dec + 'The mistake that keeps smart people single' not recorded
+- 7/6: GHL was right (6 a day). Upload bf24f4810b6c (matched before calendar ids) had no rid and its cal date (12-05) no longer matched the Hub Reel's date, so the Hub never saw it was scheduled for 8 Dec 22:00 and left it on 7 Dec. New upload_server.link_rids() (start-up + every 10 min): unposted uploads without a rid get their calendar Reel's id (same hook, nearest date) and the stage is re-sent. Linked bf24 + b5daedc23889. Simulated Hub after refresh: 6/6, 6/6, 6/6.
+- 'The mistake...': his upload at 10:24 today arrived half-done (inbox/9435dbf81f3c.mov, 257 MB, 'moov atom not found', never listed). Asked Olly to upload it again. Two older broken raws too: 060b1dcd943d (1 Dec), 776e2b867532 (28 Nov).
+- Record still rev 3628 = no Hub tab has saved since the old-tab rule went live: Olly's open tab is old code, told him to refresh.
+
+## 2026-12-07: Old-tab rule: Hub refuses saves from tabs opened before the latest deploy (deployed, build 20261207114453)
+- Why: a Hub tab left open on screen kept running old code and saving (re-marked 8 Dec 'The mistake that keeps smart people single' Posted twice). The 2026-11-15 ETag check only reloads when the tab comes back into view AND has nothing unsaved.
+- tools/deploy-hub.sh stamps every deploy into lib/build.js, index.html (var HUB_BUILD) and public/build.txt. /api/state PUT without the matching build -> 426 {stale}. Page sends build with every save; on 426, and when /build.txt changes (checked every 2 min + on coming back to the tab), it reloads (unsaved edits come back from localStorage and save from the new code).
+- Tabs open from before this deploy can't save at all now (old code shows 'save failed'): refresh them. Not live-tested (PUT test blocked, deploy preview hosts 404 by design); watch for any 'save failed' reports.
+
+## 2026-12-07: Reel uploads all failing "update() got multiple values for argument 'rid'" (fixed, server restarted)
+- Cause: the stage-per-calendar-Reel change passes rid= (calendar row id) into upload_server.update(), whose own first parameter was also named rid. Renamed it to _reel_id. Not caused by the raw-video deletion (all raws still in inbox).
+- 8 failed Reels re-queued; first one matched fine after restart. IMG_5964 also hit "mkl_malloc: failed to allocate memory" = laptop out of RAM (8 GB, ~1 GB free) during transcription; re-queued, retry with Chrome tabs closed if it fails again.
+- Then 'Scheduling failed ... youtube: WinError 10054' (connection dropped): checked GHL had no YouTube post, retried, now booked on all 4. ghl_poster.call() now retries network drops 3x (5s/10s apart).
+- Reel f8e5e510f2e9 hook ran on to '...coming to you if you really want' (spoken run-on past the calendar hook). Fixed with inbox/f8e5e510f2e9.mov.hook.txt = 'The quickest way to feel love is coming to you ♥️' + re-edit (ready).
+- 8 Dec 'The mistake that keeps smart people single' showed Posted AGAIN (record had posted+recorded true, no upload exists). Likely a Hub tab open since before the fix running the old hook-only lookup. Reset (rev 3628) and moved 175 old hook-only 'posted' reelstatus keys to 'id:<rid>' of the posted Reel, so old code can't match a re-used hook any more. If it comes back: something else sets it, look at index.html 8020 (day mark-all) / 9451.
+
+## 2026-12-07: Story generator learns from what Olly POSTED + subconscious belief versions (live, v272)
+- Read all 49 Stories posted 30 Nov-6 Dec (Hub KV record > stories.ideas, images img:<id>). Each one he used became its template's first bank entry (= default text + first style example the bulk prompt sees; examples now show 4). New prompt block WHAT OLLY ACTUALLY POSTS (plain words, 'feel' in quotes, ' - ' pause, INTELLECTUALIZATION / EMOTIONAL RESONANCE labels, optional bottom lines mostly empty, settle down / build a life, fixed Lead gen hooks: lead_feeling most days, lead_attract ~2x a week). Removed the NEW TEMPLATES line. 'you' allowed warmly in cracks.
+- Fixes: bulk DM Story now draws the chat Claude wrote (field 'chat', one message per line; before it kept an old saved chat); empty science/scale bottom lines no longer keep the previous one; brainwave labels + science table default to Intellectualization / Emotional Resonance (his posted table); belief lead labels default to his (You might be thinking..., Message received:, Time saving info).
+- Subconscious belief: SUBCONSCIOUS BELIEF rule (3 of every 7 Stories on the root cause, 'subconscious' word max 2 a day) + a belief version as the 2nd bank entry of ~25 templates, 4 new belief pairs. Rendered 7 test Stories (stubbed Claude, file://), all fit.
+- Next time: repeat this each week from the Hub's posted Stories.
+
+## 2026-12-07: Posted Reels' raw uploads auto-deleted (Olly: originals live on his phone)
+- upload_server.py drop_posted_raws(): at start-up + every 10 min, deletes the inbox raw video of every POSTED Reel (transcripts kept). Not-yet-posted raws stay for re-edits. First run freed 1.6 GB. Untouched: 2 never-edited raws 060b1dcd943d.mov + 776e2b867532.mov (still to check). UPDATE same day (Olly approved): the finished edits (ready/<id>.mp4 + .small.mp4) of POSTED Reels are deleted too; first run freed 56 GB. Covers/thumbnails, plans, logs, transcripts kept (Olly: keep thumbnails for now).
+
+## 2026-12-07: Reel stages now belong to ONE calendar Reel, not a hook (deployed + upload server restarted)
+- Bug: KV reelstatus was keyed by hook text, so a hook planned again inherited the old Reel's Posted (and its slot moved it to the old day). 8 Dec 'The mistake that keeps smart people single' was wrongly Posted+Recorded: reset in the record (rev 3611), back on the calendar to record.
+- Now: Hub page gives every Reel idea.rid; keys 'id:<rid>' or 'td:<hook>|<calendar date>' (idea.calDate = date before a slot moved it); old hook-only keys only count if no other Reel with that hook is posted. Same lookup in functions/api/track/reels.js (reelEntry) + index.html (reelEntry); upload_server.py hub_stage(..., it=job) sends rid + cal.
+
+## 2026-12-07: Reel generator aimed at MEMBERS + best applicants (live, v271)
+- Read 8 members, 29 'good' Hub cards, 22 newest applications. Big finding: the people who JOIN are still dating but keep attracting people who won't commit / it fades after 2-3 months / same story repeats, and nearly all say 'stuck in my head: exactly me'. Fully given-up applicants rarely buy.
+- Content Idea Generator (artifact WsnecJvYahvCKVDevtrUqc + marketing/consciousness-level-checker.html): APPLICANT_THEMES rebuilt (13 themes, members first), best-applicant Reel brief rewritten (half the hooks on members' themes, talk to tired not defeated), 6 new Reel shapes. Also feeds Stories + email themes dropdown.
+- Data pull: GHL contacts by tag (marketing/.env PIT) joined to Hub KV key `record` (wrangler kv key get --remote) state.looms[id].rating/product. Kept in scratchpad only, never the repo.
+
+## 2026-12-06: Mirror training v4 = PURE Zeland concept (Olly: v3 'all over the place')
+- 11 slides, nothing about relationships or the program: image/mirror/reflection, the delay (normal mirror vs reality), today = old reflection, catch-up graph, staring-at-the-reflection loop, mirror never smiles first, doesn't hear 'not', changing the image graph, look at the image not the reflection, summary. Artifact GBJEsetyBJcmVjjJ86yEfG renamed 'Reality Is A Mirror'.
+- v5 (same day): 13 slides. Image = your beliefs (thoughts + feelings + attitude) with its own slide 2; new slide 11 'Hold The Image When Reality Says Otherwise' (trials graph: hold = catches up, drop = more of the same). NEXT: apply it to relationships at the end (Olly's plan).
+
+## 2026-12-06: Mirror training v3 REBUILT FROM SCRATCH (awaiting Olly's review)
+- 14 slides, a picture on every slide: mirror reflects the deep subconscious belief not the wish; belief = thought + feeling repeated; reflection becomes proof loop; try-then-drop-off timeline; no-momentum graph; mirror sees your whole day; same loop in love/money/health/work; the path graph; quitting inside the delay; image = Emotional Resonance; 3 core practices; before/now days; summary. No timeframes.
+- training/build_reality_mirror.py -> the-mirror-of-reality.html -> slideshow the-mirror-of-reality-slideshow.html -> artifact GBJEsetyBJcmVjjJ86yEfG.
+
+## 2026-12-06: Mirror training renamed 'The Mirror: Why Results Show Up After You Change'
+- Cover, close row 1 and page title reworded in training/build_reality_mirror.py; slideshow training/the-mirror-of-reality-slideshow.html -> same artifact GBJEsetyBJcmVjjJ86yEfG (renamed). Matches the classroom preview.
+
+## 2026-12-06: Emotional Resonance Method classroom re-order PREVIEWED (not in Skool yet)
+- Order: Welcome > The Mirror > folder Emotional Resonance Trainings (find, confirm, feel = attention, meditation, maintain = symbol + DSR) > folder Daily Practice Setup (app) > Bonus Materials.
+- Mock Skool preview: delivery/classroom-preview/er-method-classroom.html, artifact https://claude.ai/artifact/2zAjjigW3nEG1ynFQhFGnQ. Awaiting Olly's go: Mirror title (no timeframe), meditation name.
+
+## 2026-12-06: Daily Practice app reset for the OFFICIAL classroom intro video
+- Olly re-recording the app entry video (will be the official classroom video). Deleted his sign-in token + progress (p:) in DP_KV; allow: kept; no member data touched. iPhone reset (app delete, Safari website data) walked through step by step.
+- Reset run twice (a take failed); now one command: tools/dp-reset-demo.sh <email>. OPEN: his private "home" email pops up under the email box (from his My Info contact card, Use Contact Info already off). Next = Contacts → that card → Edit → remove the email for the recording, add back after.
+
 ## 2026-12-06: Cleared posted raws (Olly approved)
 - Deleted 70 raw .mov in reels/inbox (posted + finished mp4 + GHL ids), 18 GB freed; transcripts kept. Kept 8 scheduled (6-7 Dec) + 2 never-edited raws 060b1dcd943d.mov (1 Dec) and 776e2b867532.mov (28 Nov): no transcript/Reel, possibly the 2 Dec lost recordings, to check.
 - 2026-12-07: skills_reel-editor.md updated (posted-only safe set, confirm set first, never touch never-edited raws).

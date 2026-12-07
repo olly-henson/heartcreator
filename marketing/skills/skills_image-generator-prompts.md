@@ -9,6 +9,7 @@ How to write prompts Olly pastes into Google Gemini (or another image generator)
 - **One complete prompt per image, each in its own code block**, so Olly can copy it in one click. Never "paste this style line at the end of each": repeat the whole style line inside every prompt (Olly asked for this: "Just outline the every prompt, so I can just copy it").
 - Put the **file name above each block** (e.g. **1. Ordinary Sunday.jpg**) so he knows which is which.
 - Separate images = separate prompts. Never ask for several images in one prompt.
+- **A new Gemini chat for every image, even when he asks for a batch (2026-12-07).** He asked for all 5 autumn couples in one prompt; I gave one, and Gemini reused the first image so "the faces look really strange". He went back to one prompt at a time. If he asks for a batch again, say it warps the faces and give single prompts. The only same-chat prompt is the short fix-up below.
 - Say where to save them (the exact folder path) once, at the end.
 - **For any hard shot (POV, hands, a set size), also give a short fix-up prompt to paste into the SAME Gemini chat** ("Keep everything exactly the same, but..."). It fixes one thing without losing a good image. Olly re-ran the full POV prompt three times on 2026-11-30 before getting one.
 
@@ -32,6 +33,19 @@ Style: photorealistic, natural candid photography, warm golden-hour light with a
 
 - Warm golden light + a hint of violet sits well on the purple slides (#4B1466 → #150818 → #0A0510).
 - **Keep faces and key subjects away from the edges**: frames crop and tilt slightly.
+
+### Aspiration Story photos (seasonal couple sets, 2026-12-07)
+
+Olly wants them to look natural, "even add some gradients so it takes away the visual that it's AI". Use this style line in every one:
+
+```
+Style: photorealistic, natural candid photography like an unedited 35mm film photo, a gentle haze of light across the frame, subtle film grain, muted natural colours, slight softness, real skin texture, shallow depth of field, natural faces and two normal hands each, no text, no logos, no watermarks. Vertical Instagram Story format, 9:16 aspect ratio (1080x1920 px). Keep faces and key subjects away from the edges, and keep the top 400 px calm and free of anything important.
+```
+
+- 5 scenes a set, ordinary moments people want (a walk, a café, cooking, the sofa, a family with a toddler), a youthful couple in their early 30s, people in the lower half, the top calm for the Story text.
+- Name anything that could carry writing and ban it in that prompt (market stalls, cups, gift tags, wrapping paper, jars, house numbers).
+- Give the "looks too AI" fix-up: "Keep everything exactly the same, but make it look like a real unedited film photo: softer skin with real texture, less perfect lighting, a little more film grain and a gentle haze of light across the frame."
+- When they land in `marketing\cig-assets\`, check each for text, rename by scene and add to `ASPIRE_PHOTOS` in the generator.
 
 ## 4. Size and shape, by where the image goes
 
@@ -107,3 +121,5 @@ A couple in their late 30s having a slow Sunday breakfast together at home, stil
 - **Age: default to early 30s, youthful** (Olly, 2026-11-03, replaces the earlier "mix early 30s to mid 40s" note). Write "a youthful woman in her early 30s" in every prompt.
 
 - **2026-11-30:** POV couple-by-the-fire prompt (3 rewrites). Added 6b: woman's POV by default with the partner behind her, camera first then only what her eyes see, short and literal, no faces; over-the-shoulder fallback; hands described by position in the frame + hand count, never left/right; screens blurred with no words. Added the Instagram Story size row (9:16, 1080x1920, top/bottom 250 px clear) and the same-chat fix-up prompt rule. Why: Gemini drew third person twice, Olly then needed her POV, Story size and his right hand in her left.
+
+- **2026-12-07:** Autumn and Christmas aspiration couple sets. The batched 5-in-one prompt made the faces strange when Gemini reused the image, so section 1 now says a new chat per image even if he asks for a batch. Added the Aspiration Story photo style line (film look, haze of light for his "gradients", grain, muted colours, top 400 px calm) with scene and writing-ban notes.
