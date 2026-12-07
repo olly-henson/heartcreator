@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotional Resonance Method: Classroom Preview</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f8f7f5;color:#202124;font-size:15px}
+  .top{background:#fff;border-bottom:1px solid #e4e4e4;height:56px;display:flex;align-items:center;padding:0 24px;gap:14px}
+  .logo{width:32px;height:32px;border-radius:8px;background:#5b3fd0;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+  .gname{font-weight:700;font-size:16px}
+  .tabs{display:flex;gap:22px;margin-left:30px;font-size:14px;color:#909090}
+  .tabs b{color:#202124;border-bottom:3px solid #202124;padding-bottom:16px;margin-bottom:-19px}
+  .wrap{max-width:1100px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start}
+  .side{background:#fff;border:1px solid #e4e4e4;border-radius:10px;overflow:hidden}
+  .ctitle{padding:18px 18px 10px;font-weight:700;font-size:17px}
+  .prog{margin:0 18px 16px;display:flex;align-items:center;gap:10px;font-size:12px;color:#909090}
+  .bar{flex:1;height:8px;border-radius:4px;background:#eee;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#4caf50;transition:width .3s}
+  .row{display:flex;align-items:center;gap:10px;padding:12px 18px;cursor:pointer;border-top:1px solid #f0f0f0;font-size:14px;line-height:1.35}
+  .row:hover{background:#f6f5fb}
+  .row.on{background:#ece8fb;font-weight:600}
+  .row .ck{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid #ccc;flex:none}
+  .row.done .ck{background:#4caf50;border-color:#4caf50;box-shadow:inset 0 0 0 3px #fff}
+  .set{border-top:1px solid #f0f0f0}
+  .sethead{display:flex;align-items:center;gap:10px;padding:13px 18px;cursor:pointer;font-weight:700;font-size:14px;background:#fafafa}
+  .sethead .chev{margin-left:auto;transition:transform .2s;color:#909090}
+  .set.closed .chev{transform:rotate(-90deg)}
+  .set.closed .lessons{display:none}
+  .set .row{padding-left:34px}
+  .tag{font-size:11px;font-weight:700;color:#5b3fd0;background:#ece8fb;border-radius:4px;padding:2px 6px;margin-left:6px;white-space:nowrap}
+  .main{background:#fff;border:1px solid #e4e4e4;border-radius:10px;overflow:hidden}
+  .video{aspect-ratio:16/9;background:#5b3fd0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;position:relative}
+  .video .t{font-weight:900;font-size:clamp(22px,3.2vw,38px);text-transform:uppercase;line-height:1.1;max-width:85%}
+  .play{position:absolute;bottom:16px;left:16px;width:46px;height:32px;border-radius:8px;background:rgba(0,0,0,.45);display:grid;place-items:center}
+  .play:after{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+  .body{padding:22px 26px 26px}
+  .lt{display:flex;align-items:center;gap:12px}
+  .lt h1{font-size:22px;line-height:1.3}
+  .mark{margin-left:auto;border:1px solid #ccc;border-radius:6px;padding:7px 12px;font-size:13px;cursor:pointer;white-space:nowrap;background:#fff}
+  .mark.done{background:#4caf50;color:#fff;border-color:#4caf50}
+  .desc{margin-top:16px;font-size:16px;line-height:1.65}
+  .desc p{margin-bottom:12px}
+  .desc ul{margin:0 0 12px 20px}
+  .desc li{margin-bottom:6px}
+  .note{margin-top:18px;border-left:4px solid #f5a623;background:#fff8ec;border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55}
+  .note b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#b8731a;margin-bottom:4px}
+  @media (max-width:760px){
+    .tabs{display:none}
+    .wrap{grid-template-columns:1fr;margin:12px auto;padding:0 10px}
+    .main{order:-1}
+    .body{padding:18px}
+    .lt h1{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">HA</div><div class="gname">The Heart Attractor Program</div>
+  <div class="tabs"><span>Community</span><b>Classroom</b><span>Calendar</span><span>Members</span><span>About</span></div></div>
+
+<div class="wrap">
+  <div class="side" id="side">
+    <div class="ctitle">Emotional Resonance Method</div>
+    <div class="prog"><div class="bar"><i id="bar"></i></div><span id="pct">0%</span></div>
+  </div>
+  <div class="main">
+    <div class="video"><div class="t" id="vt"></div><div class="play"></div></div>
+    <div class="body">
+      <div class="lt"><h1 id="lt"></h1><button class="mark" id="mark">Mark done</button></div>
+      <div class="desc" id="desc"></div>
+      <div id="note"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var C = [
+ {id:'welcome', title:'Welcome: Start Here', thumb:'Start Here',
+  desc:'<p>Welcome in. In this classroom you will learn the Emotional Resonance Method, step by step.</p><p><b>Your steps:</b></p><ul><li>Watch The Mirror, so you know why this works and why you keep going</li><li>Confirm your emotional resonance</li><li>Learn to feel it and maintain it</li><li>Learn the Emotional Resonance Meditation</li><li>Set up your Daily Practice app</li></ul>',
+  note:'The steps in the Welcome video get re-recorded to match this exact order.'},
+ {id:'mirror', title:'The Mirror: Why Results Show Up After You Change', thumb:'The Mirror',
+  desc:'<p>Reality works like a mirror. It reflects what you project, but with a delay.</p><p>What it reflects is not your thoughts. It is your deep subconscious belief about whether this can happen for you. That is why thinking it through does not change what shows up, and feeling it in your body does.</p><p>So you keep projecting the right image, every day, until the mirror catches up.</p>',
+  note:'Was "How long it will take you to get results". Renamed so nobody gets a number to latch onto and quit when it passes. Zeland gets one line of credit; the training is about the subconscious belief, not his framework.'},
+ {set:'Emotional Resonance Trainings', lessons:[
+  {id:'confirm', title:'Confirm Your Emotional Resonance', thumb:'Confirm Your Emotional Resonance',
+   desc:'<p>How to know you have found the right feeling, so you are practicing the real thing and not a guess.</p>'},
+  {id:'feel', title:'How To Feel Your Emotional Resonance', thumb:'Feel Your Emotional Resonance',
+   desc:'<p>This is all about managing your attention. Where your attention goes, your feeling follows.</p><p>You will learn how to bring your attention back to the feeling, again and again.</p>'},
+  {id:'maintain', title:'How To Maintain Your Emotional Resonance', thumb:'Maintain Your Emotional Resonance',
+   desc:'<p>How to keep the feeling in your everyday life using two exercises:</p><ul><li><b>Embody Your Symbol</b></li><li><b>Deep Subconscious Release</b></li></ul>'},
+  {id:'med', title:'How To Do The Emotional Resonance Meditation', thumb:'The Emotional Resonance Meditation',
+   desc:'<p>How to do the meditation so it actually lands in your body.</p><p>Together with Embody Your Symbol and Deep Subconscious Release, this is one of your 3 core practices. Do them once a day, at any time.</p><p>The meditation itself lives in your Daily Practice app.</p>'}
+ ]},
+ {set:'Daily Practice Setup', lessons:[
+  {id:'app', title:'Daily Practice: How To Set Up And Use Your App', thumb:'Set Up Your Daily Practice',
+   desc:'<p>How to add the Daily Practice app to your phone and use it every day.</p><ul><li>Your 3 core practices, with a "Watch how" video for each</li><li>Tap each time you practice</li><li>Long form meditations live here too</li></ul>',
+   note:'This is the app intro video you are re-recording now.'}
+ ]}
+];
+
+var flat=[], done={}, cur='welcome', n=0;
+var side=document.getElementById('side');
+function rowEl(l){
+  if(!l.bonus) n++;
+  var r=document.createElement('div'); r.className='row'; r.id='r-'+l.id;
+  r.innerHTML='<span>'+l.title+'</span><span class="ck"></span>';
+  r.onclick=function(){show(l.id)}; flat.push(l); return r;
+}
+C.forEach(function(it){
+  if(!it.set){ side.appendChild(rowEl(it)); return; }
+  var s=document.createElement('div'); s.className='set';
+  var h=document.createElement('div'); h.className='sethead';
+  h.innerHTML='<span>'+it.set+'</span><span class="tag">'+it.lessons.length+' lesson'+(it.lessons.length>1?'s':'')+'</span><span class="chev">&#9662;</span>';
+  h.onclick=function(){s.classList.toggle('closed')};
+  var ls=document.createElement('div'); ls.className='lessons';
+  it.lessons.forEach(function(l){ls.appendChild(rowEl(l))});
+  s.appendChild(h); s.appendChild(ls); side.appendChild(s);
+});
+function show(id){
+  cur=id; var l=flat.filter(function(x){return x.id===id})[0];
+  document.querySelectorAll('.row').forEach(function(r){r.classList.toggle('on',r.id==='r-'+id)});
+  document.getElementById('vt').textContent=l.thumb;
+  document.getElementById('lt').textContent=l.title;
+  document.getElementById('desc').innerHTML=l.desc;
+  document.getElementById('note').innerHTML=l.note?'<div class="note"><b>Note for Olly (not in Skool)</b>'+l.note+'</div>':'';
+  var m=document.getElementById('mark'); m.classList.toggle('done',!!done[id]); m.textContent=done[id]?'Done':'Mark done';
+}
+document.getElementById('mark').onclick=function(){
+  done[cur]=!done[cur];
+  document.getElementById('r-'+cur).classList.toggle('done',done[cur]);
+  var c=Object.keys(done).filter(function(k){return done[k]}).length, p=Math.round(c/flat.length*100);
+  document.getElementById('bar').style.width=p+'%'; document.getElementById('pct').textContent=p+'%';
+  show(cur);
+};
+show('welcome');
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
-"""Builds training/the-mirror-of-reality.html (Olly, 2026-11-29): member training on the mirror principle
-(Reality Transurfing, Vadim Zeland): reality reflects the image you present, with a delay. Keep presenting the
-feeling of already being in the relationship long enough for reality to catch up. Recording week of 2026-11-30.
+"""v4 (Olly 2026-12-06): PURE Reality Transurfing mirror concept only, nothing about relationships or the program.
+Builds training/the-mirror-of-reality.html: member training "The Mirror: Why Results Show Up After You Change".
+v3 rebuilt from scratch 2026-12-06 (Olly): the mirror reflects the deep subconscious belief; beliefs = thoughts + feelings
+repeated over time; switching/stopping builds no momentum; path = the same image every day. No timeframes.
 Same Google Vids frame + helpers as build_bonus_trainings.py (needs the-emotional-resonance-method.html).
 Run: python training/build_reality_mirror.py"""
 import os, re
@@ -54,13 +55,13 @@ def t(x, y, text, size=22, fill='var(--ink)', weight=700, anchor='middle', cls='
 HEART = 'M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z'
 
 
-def person(cx, top=70, scale=1.0, op=1, heart=True):
+def person(cx, top=70, scale=1.0, op=1, heart=True, frown=False):
     """simple standing stick figure, head centre at (cx, top)"""
     k = scale
     g = '<g opacity="%s" transform="translate(%d %d) scale(%s)">' % (op, cx, top, k)
     g += '<circle class="fig" cx="0" cy="0" r="30" fill="#fff"/>'
     g += '<circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/>'
-    g += '<path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>'
+    g += '<path d="%s"' % ('M-9 18 q9 -8 18 0' if frown else 'M-9 12 q9 7 18 0') + ' fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>'
     g += '<path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/>'
     if heart:
         g += ('<circle cx="0" cy="84" r="24" fill="var(--violet)" fill-opacity=".25" class="wallglow"/>'
@@ -94,128 +95,173 @@ def cycle(nodes, color, bg, line, label):
     return s
 
 
+# ---- v4: only Vadim Zeland's mirror principle. No relationships, no program, no timeframes.
+
+
+def mirror(x, y, w, h, inner=''):
+    return ('<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="#fff" stroke="var(--violet)" stroke-width="6"/>' % (x, y, w, h, w // 2)
+            + '<path d="M%d %d l%d -%d M%d %d l%d -%d" stroke="#c4a8e8" stroke-width="5" stroke-linecap="round"/>'
+            % (x + w // 6, y + h // 4, w // 6, w // 6, x + w // 6, y + h // 4 + 40, w // 3, w // 3) * (w >= 150)
+            + inner)
+
+
+def clock(cx, cy):
+    return ('<g transform="translate(%d %d)"><circle r="26" fill="#fff" stroke="var(--violet)" stroke-width="4"/>'
+            '<path d="M0 -14 V0 L10 8" fill="none" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/></g>' % (cx, cy))
+
+
+def me(cx, top, scale=1.0, op=1, frown=False):
+    return person(cx, top, scale, op, heart=False, frown=frown)
+
+
 S = []
 
 # 1 cover
-S.append(slide('Member Training', 'Why Your Person Hasn&rsquo;t <em>Shown Up Yet</em>',
-               'The hidden reason most people quit right before love arrives.',
-               statement('Reality is a mirror. <em>It shows you what you give it, with a delay.</em>',
-                         'Why it feels easy at first, why resistance shows up and why that&rsquo;s the moment to keep going.'),
-               'Cover'))
+g1 = (me(300, 90) + t(300, 358, 'You', 26, 'var(--purple)', 800)
+      + '<path class="sight" d="M370 175 H500"/>' + clock(435, 130)
+      + mirror(510, 15, 200, 315, '<g class="later">' + me(610, 110, .75) + '</g>')
+      + t(610, 358, 'Reality', 26, 'var(--purple)', 800)
+      + t(790, 140, 'Reality is a mirror.', 32, 'var(--ink)', 800, 'start')
+      + t(790, 190, 'It reflects back', 26, 'var(--soft)', 600, 'start')
+      + t(790, 224, 'what you believe,', 26, 'var(--soft)', 600, 'start')
+      + t(790, 274, 'with a delay.', 30, 'var(--purple)', 800, 'start'))
+S.append(slide('Reality Transurfing', 'Reality Is <em>A Mirror</em>', 'Vadim Zeland&rsquo;s idea, explained simply.',
+               full(g1, 'A person stands in front of a mirror and their reflection appears after a delay'), 'Cover'))
 
-# 2 the source
-S.append(slide('Where This Comes From', 'Reality <em>Transurfing</em>', 'A book by the Russian quantum physicist Vadim Zeland.',
-               statement('He calls it <em>the mirror principle.</em>',
-                         'Reality reflects the attitude you present to it. It rings true for me and for so many of the people I work with.')))
+# 2 image, mirror, reflection
+g2 = (me(200, 80) + t(200, 352, 'The image', 26, 'var(--purple)', 800) + t(200, 378, 'Your beliefs', 18, 'var(--soft)', 600)
+      + '<path class="sight" d="M270 170 H500"/>'
+      + mirror(510, 25, 180, 300) + t(600, 352, 'The mirror', 26, 'var(--purple)', 800) + t(600, 378, 'Reality', 18, 'var(--soft)', 600)
+      + '<path class="sight" d="M700 170 H900"/>'
+      + '<g class="later">' + me(1000, 80) + '</g>'
+      + t(1000, 352, 'The reflection', 26, 'var(--purple)', 800) + t(1000, 378, 'Your life', 18, 'var(--soft)', 600))
+S.append(slide('How It Works', 'Image, Mirror, <em>Reflection</em>', 'Your beliefs are the image. Reality reflects them back as your life.',
+               full(g2, 'The image, your thoughts feelings and attitude, goes into the mirror of reality and comes back as the reflection, your life')))
 
-# 3 the mirror
-mirror = (person(230, 80) + t(230, 352, 'The image', 26, 'var(--purple)', 800) + t(230, 378, 'How you feel and what you believe', 18, 'var(--soft)', 600)
-          + '<rect x="560" y="30" width="80" height="300" rx="40" fill="#fff" stroke="var(--violet)" stroke-width="5"/>'
-          '<path d="M584 70 L604 50 M584 110 L616 78" stroke="#c4a8e8" stroke-width="5" stroke-linecap="round"/>'
-          + t(600, 352, 'The mirror', 26, 'var(--purple)', 800) + t(600, 378, 'Reality', 18, 'var(--soft)', 600)
-          + '<path class="sight" d="M300 170 H540"/><path class="sight" d="M660 170 H880"/>'
-          + '<g transform="translate(770 120)"><circle r="26" fill="#fff" stroke="var(--violet)" stroke-width="4"/>'
-          '<path d="M0 -14 V0 L10 8" fill="none" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/></g>'
-          + t(770, 220, 'with a delay', 20, 'var(--violet)', 800)
-          + person(930, 80, 1, .55) + person(1040, 80, 1, .55, heart=False)
-          + t(985, 352, 'The reflection', 26, 'var(--purple)', 800) + t(985, 378, 'Your life, a little later', 18, 'var(--soft)', 600))
-S.append(slide('The Mirror Principle', 'Reality Is <em>A Mirror</em>', 'You present an image. Reality reflects it back, but not straight away.',
-               full(mirror, 'A person with a glowing heart presents an image to a mirror and the reflection, a couple, appears later')))
+# 3 what a belief is
+def bcard(x, w, label, lines, solid=False):
+    s = '<rect x="%d" y="70" width="%d" height="230" rx="20" fill="%s" stroke="%s" stroke-width="3"/>' % (
+        x, w, 'var(--purple)' if solid else '#fff', 'var(--purple)' if solid else 'var(--line)')
+    s += '<text x="%d" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="%s">%s</text>' % (
+        x + w // 2, '#e9dcfb' if solid else 'var(--purple)', label)
+    return s + ''.join(t(x + w // 2, 185 + i * 34, ln, 24, '#fff' if solid else 'var(--ink)', 700) for i, ln in enumerate(lines))
+g2b = (bcard(30, 230, 'THOUGHTS', ['What you keep', 'telling yourself']) + t(290, 200, '+', 50, 'var(--violet)', 800)
+       + bcard(320, 230, 'FEELINGS', ['What you keep', 'feeling']) + t(580, 200, '+', 50, 'var(--violet)', 800)
+       + bcard(610, 230, 'ATTITUDE', ['How you meet', 'what happens']) + t(895, 200, '=', 50, 'var(--violet)', 800)
+       + bcard(930, 240, 'YOUR BELIEFS', ['What the mirror', 'reflects'], True))
+S.append(slide('The Image', 'The Mirror Reflects <em>Your Beliefs</em>', 'Your beliefs are your thoughts, feelings and attitude, together.',
+               full(g2b, 'Thoughts plus feelings plus attitude equal your beliefs, which is what the mirror reflects')))
 
-# 4 now = past
-S.append(slide('What You See Right Now', 'Your Life Now Is <em>An Old Reflection</em>', '',
-               statement('What you see today is the reflection of <em>how you felt before.</em>',
-                         'So if you use your life right now to decide how to feel, you keep sending the mirror the same old image.')))
+# 3 normal mirror vs the mirror of reality
+g3 = (t(40, 100, 'A normal mirror', 24, 'var(--ink)', 800, 'start')
+      + me(340, 55, .5) + '<path class="sight" d="M380 95 H460"/>'
+      + mirror(470, 15, 100, 160, me(520, 60, .4)) + t(620, 104, 'Straight away', 24, 'var(--green)', 800, 'start')
+      + '<path d="M40 192 H1160" stroke="var(--line)" stroke-width="3"/>'
+      + t(40, 290, 'The mirror of reality', 24, 'var(--ink)', 800, 'start')
+      + me(340, 245, .5) + '<path class="sight" d="M380 285 H840"/>' + clock(610, 285)
+      + mirror(850, 205, 100, 160, '<g class="later">' + me(900, 250, .4) + '</g>')
+      + t(1000, 294, 'Later', 24, 'var(--violet)', 800, 'start'))
+S.append(slide('The Delay', 'It Reflects, <em>But Not Straight Away</em>', 'That one difference changes everything.',
+               full(g3, 'A normal mirror reflects you straight away. The mirror of reality reflects you later')))
 
-# 5 the old loop
-S.append(slide('What Most People Do', 'They Start By <em>Looking At Their Life</em>', '',
-               full(cycle([('Observe', ['&ldquo;Still single. No one', 'good is out there.&rdquo;']),
-                           ('Image', ['&ldquo;This is just how', 'love goes for me.&rdquo;']),
-                           ('Reflection', ['More of the same,', 'so more proof.'])],
-                          'var(--red)', '#fff8f7', 'var(--redline)', 'The loop repeats'),
-                    'Observe, then image, then reflection, looping back to observe')))
+# 4 today = an old image
+g4 = ('<path d="M100 200 H1110" stroke="var(--soft)" stroke-width="4" stroke-linecap="round"/><path d="M1096 188 l14 12 l-14 12" fill="none" stroke="var(--soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + t(1110, 236, 'Time', 18, 'var(--soft)', 700, 'end')
+      + '<circle cx="260" cy="200" r="16" fill="var(--violet)"/>' + t(260, 250, 'Before', 24, 'var(--violet)', 800) + t(260, 280, 'The image you sent', 20, 'var(--soft)', 600)
+      + '<path class="draw" d="M260 180 C400 40 820 40 940 180" fill="none" stroke="var(--violet)" stroke-width="4" stroke-dasharray="8 10"/>'
+      + clock(600, 76) + t(600, 130, 'the delay', 20, 'var(--violet)', 800)
+      + '<circle cx="940" cy="200" r="16" fill="var(--green)"/>' + t(940, 250, 'Now', 24, 'var(--green)', 800) + t(940, 280, 'What you see today', 20, 'var(--soft)', 600)
+      + t(600, 350, 'What you see today is the reflection of an old image.', 26, 'var(--ink)', 800))
+S.append(slide('What You See Now', 'Today Is <em>An Old Reflection</em>', '',
+               full(g4, 'A timeline: the image you sent before arrives, after a delay, as what you see today')))
 
-# 6 the new loop
-S.append(slide('What You&rsquo;ll Do Instead', 'Start With <em>The Image</em>', '',
-               full(cycle([('Image', ['Feel like you&rsquo;re already', 'with your person.']),
-                           ('Reflection', ['Small signs start', 'to show up.']),
-                           ('Confirm', ['Notice what matches.', 'Let the rest go.'])],
-                          'var(--green)', 'var(--greenbg)', 'var(--greenline)', 'The image gets stronger'),
-                    'Image, then reflection, then confirm, looping back to a stronger image')))
-
-# 7 the delay graph
-g7 = (axes() + '<rect x="110" y="40" width="580" height="290" fill="var(--violet)" fill-opacity=".06"/>'
+# 5 the delay graph
+g5 = (axes('Time', 'Reality') + '<rect x="110" y="40" width="580" height="290" fill="var(--violet)" fill-opacity=".06"/>'
       + '<path d="M110 90 H1150" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/>'
-      + t(130, 76, 'The feeling you present', 20, 'var(--violet)', 800, 'start')
+      + t(130, 76, 'The image you hold', 20, 'var(--violet)', 800, 'start')
       + '<path class="draw" d="M110 318 L620 312 C760 306 860 120 1150 96" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>'
-      + t(130, 304, 'Your reality', 20, 'var(--green)', 800, 'start')
+      + t(130, 304, 'The reflection', 20, 'var(--green)', 800, 'start')
       + t(400, 200, 'The delay', 30, 'var(--purple)', 800)
-      + '<g class="later"><line x1="830" y1="200" x2="830" y2="330" stroke="var(--green)" stroke-width="3" stroke-dasharray="6 8"/>'
-      + t(980, 250, 'Reality catches up', 22, 'var(--green)', 800) + '</g>')
-S.append(slide('The Delay', 'Reality Takes Time <em>To Catch Up</em>', 'Keep presenting the same feeling and reality rises to meet it.',
-               full(g7, 'Line graph: the feeling stays high and steady, reality stays flat for a while then rises to meet it')))
+      + '<g class="later">' + t(980, 250, 'Reality catches up', 22, 'var(--green)', 800) + '</g>')
+S.append(slide('Hold The Image', 'Reality <em>Catches Up</em>', 'Keep the same image and the reflection rises to meet it.',
+               full(g5, 'Line graph: the image stays steady, reality stays flat for a while, then rises to meet it')))
 
-# 8 the give-up graph
-g8 = (axes() + '<rect x="420" y="40" width="240" height="290" fill="var(--red)" fill-opacity=".06"/>'
-      + t(540, 70, 'Resistance', 22, 'var(--red)', 800)
-      + '<path d="M110 300 L170 80 C300 90 460 180 600 250 V326" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/>'
-      + t(190, 64, 'Excited', 20, 'var(--violet)', 800, 'start')
-      + t(590, 302, 'You give up', 20, 'var(--red)', 800, 'end')
-      + '<path d="M110 318 L600 314" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>'
-      + '<path class="draw" d="M600 314 C760 308 860 130 1150 100" fill="none" stroke="var(--green)" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" opacity=".7"/>'
-      + '<g class="later">' + t(1000, 210, 'Reality was', 22, 'var(--green)', 800) + t(1000, 238, 'about to catch up', 22, 'var(--green)', 800) + '</g>')
-S.append(slide('Why Most People Give Up', 'They Stop <em>Just Before It Shows Up</em>', 'It feels exciting at first. Then nothing seems to change.',
-               full(g8, 'Line graph: excitement rises then falls into resistance and the person gives up just before reality would have risen')))
+# 6 staring at the reflection
+S.append(slide('The Trap', 'Staring At <em>The Reflection</em>', 'Most people react to what they see, so they send the same image back.',
+               full(cycle([('See', ['Look at what', 'reality shows you.']),
+                           ('React', ['&ldquo;This is bad.', 'Nothing changes.&rdquo;']),
+                           ('Send', ['That reaction becomes', 'the new image.'])],
+                          'var(--red)', '#fff8f7', 'var(--redline)', 'More of the same'),
+                    'See the reflection, react to it, and the reaction becomes the image, looping back to more of the same')))
 
-# 9 ups and downs
+# 7 the mirror never smiles first
+g7 = (me(260, 80, 1, 1, True) + t(260, 352, 'You frown', 26, 'var(--red)', 800)
+      + '<path class="sight" d="M330 170 H500"/>'
+      + mirror(510, 25, 180, 300, me(600, 105, .8, 1, True)) + t(600, 352, 'It frowns back', 26, 'var(--red)', 800)
+      + t(790, 150, 'Waiting for the mirror', 28, 'var(--ink)', 700, 'start')
+      + t(790, 188, 'to smile first?', 28, 'var(--ink)', 700, 'start')
+      + t(790, 246, 'It never will.', 32, 'var(--purple)', 800, 'start'))
+S.append(slide('The Rule', 'The Mirror <em>Never Smiles First</em>', 'You have to change the image before the reflection changes.',
+               full(g7, 'A person frowns at the mirror and the mirror frowns back. It will never smile first')))
+
+# 8 the mirror doesn't hear "not"
+g8 = ('<ellipse cx="290" cy="90" rx="250" ry="48" fill="#fff" stroke="#d9cdea" stroke-width="3"/>'
+      + t(290, 99, '&ldquo;I don&rsquo;t want to be stressed&rdquo;', 26, 'var(--ink)', 700)
+      + '<path d="M290 150 V200 m-12 -14 l12 14 l12 -14" fill="none" stroke="var(--soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + t(150, 262, 'What the mirror hears:', 20, 'var(--soft)', 700, 'start')
+      + '<rect x="150" y="280" width="280" height="70" rx="18" fill="#fff" stroke="var(--violet)" stroke-width="3"/>'
+      + t(290, 326, '&ldquo;stressed&rdquo;', 32, 'var(--purple)', 800)
+      + '<path class="sight" d="M440 315 H640"/>'
+      + mirror(650, 25, 160, 300, me(730, 105, .7, 1, True)) + t(730, 360, 'More stress', 24, 'var(--red)', 800)
+      + t(860, 150, 'It reflects what', 26, 'var(--ink)', 700, 'start')
+      + t(860, 186, 'you focus on.', 26, 'var(--ink)', 700, 'start')
+      + t(860, 244, 'It doesn&rsquo;t hear', 28, 'var(--purple)', 800, 'start')
+      + t(860, 280, '&ldquo;not&rdquo;.', 28, 'var(--purple)', 800, 'start'))
+S.append(slide('What It Reflects', 'The Mirror <em>Doesn&rsquo;t Hear &ldquo;Not&rdquo;</em>', 'It reflects the content of your image, not the direction.',
+               full(g8, 'I don&rsquo;t want to be stressed reaches the mirror as stressed, so it reflects more stress')))
+
+# 9 changing the image constantly
 saw = 'M110 300'
 for x0 in (110, 460, 810):
     saw += ' L%d 90 C%d 110 %d 200 %d 260 V312' % (x0 + 50, x0 + 120, x0 + 220, x0 + 290)
     if x0 != 810: saw += ' L%d 300' % (x0 + 350)
-g9 = (axes() + '<path d="%s" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round" stroke-linejoin="round"/>' % saw
+g9 = (axes('Time', 'Reality') + '<path d="%s" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round" stroke-linejoin="round"/>' % saw
       + '<path d="M110 320 C300 316 500 322 700 318 S1000 320 1150 316" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>'
-      + t(180, 72, 'Start', 20, 'var(--violet)', 800) + t(530, 72, 'Start again', 20, 'var(--violet)', 800) + t(880, 72, 'Start again', 20, 'var(--violet)', 800)
-      + ''.join(t(x0 + 275, 292, 'Give up', 20, 'var(--red)', 800, 'end') for x0 in (110, 460, 810))
-      + t(130, 362, 'Reality never moves', 20, 'var(--green)', 800, 'start'))
-S.append(slide('The Ups And Downs', 'Starting Over <em>Again And Again</em>', 'Each restart begins the delay from zero.',
-               full(g9, 'Line graph: the feeling starts, fades and stops three times while reality stays flat')))
+      + t(180, 72, 'New image', 20, 'var(--violet)', 800) + t(530, 72, 'Change it', 20, 'var(--violet)', 800) + t(880, 72, 'Change it again', 20, 'var(--violet)', 800)
+      + t(130, 362, 'The reflection never forms', 20, 'var(--green)', 800, 'start'))
+S.append(slide('The Other Trap', 'Keep Changing The Image, <em>Nothing Forms</em>', 'Every new image starts the delay again.',
+               full(g9, 'Line graph: a new image starts, fades and changes three times while the reflection stays flat')))
 
-# 10 attention spans
-S.append(slide('Why It&rsquo;s Harder Now', 'We&rsquo;ve Been Trained <em>To Expect It Now</em>', '',
-               statement('Short videos, instant replies and swipes have <em>shrunk our attention spans.</em>',
-                         'So when the mirror doesn&rsquo;t reflect straight away, it feels like it isn&rsquo;t working. It is. It&rsquo;s just the delay.')))
+# hold the image when reality says otherwise
+gh = (axes('Time', 'Reality') + '<path d="M110 90 H1150" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/>'
+      + t(130, 76, 'The belief you hold', 20, 'var(--violet)', 800, 'start')
+      + '<rect x="400" y="110" width="270" height="220" fill="var(--red)" fill-opacity=".07"/>'
+      + t(535, 140, 'When everything', 20, 'var(--red)', 800) + t(535, 166, 'feels against you', 20, 'var(--red)', 800)
+      + '<path d="M110 290 C250 286 350 280 420 290 C500 304 560 318 640 312" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>'
+      + '<path class="draw" d="M640 312 C780 300 880 130 1150 100" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M640 312 C800 314 950 318 1150 316" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity=".7"/>'
+      + '<g class="later">' + t(1150, 230, 'Hold the image:', 20, 'var(--green)', 800, 'end') + t(1150, 256, 'reality catches up', 20, 'var(--green)', 800, 'end')
+      + t(1150, 296, 'Drop it: more of the same', 20, 'var(--red)', 800, 'end') + '</g>')
+S.append(slide('The Hardest Part', 'Hold The Image <em>When Reality Says Otherwise</em>', 'The trials are when holding it matters most.',
+               full(gh, 'Line graph: reality dips when everything feels against you. Hold the belief and reality catches up. Drop it and you get more of the same')))
 
-# 11 your image
-S.append(slide('Your Image', 'What You Show <em>The Mirror</em>', '',
-               statement('Your image is <em>your Emotional Resonance.</em>',
-                         'You consistently show the mirror that you&rsquo;re already in this relationship.')))
+# 10 the way out
+S.append(slide('The Way Out', 'Look At The Image, <em>Not The Reflection</em>', 'Decide what you send, then keep sending it.',
+               full(cycle([('Image', ['Decide what', 'you send.']),
+                           ('Hold', ['Keep sending it,', 'whatever you see.']),
+                           ('Reflection', ['Reality catches', 'up with it.'])],
+                          'var(--green)', 'var(--greenbg)', 'var(--greenline)', 'The image gets stronger'),
+                    'Decide the image, hold it whatever you see, and reality catches up, looping back to a stronger image')))
 
-# 12 the two mistakes
-S.append(slide('The Two Mistakes', 'Why The Reflection <em>Never Shows Up</em>', '',
-               compare(('Mistake 1', 'Not Consistent', 'You feel it in the meditation, then spend the rest of the day in doubt and worry. The mirror gets a mixed image.', 'A blurry reflection'),
-                       ('Mistake 2', 'Not Long Enough', 'You hold it for a while, then stop because nothing has changed yet. You quit inside the delay.', 'No reflection yet')).replace('side sol', 'side prob')))
-
-# 13 resistance
-S.append(slide('When Resistance Shows Up', 'This Is The Delay, <em>Not A Sign To Stop</em>', '',
-               rows(['Notice the doubt is a feeling, not a fact',
-                     'Feel it in your body instead of following the thoughts',
-                     'Ask &ldquo;How could this be part of my story?&rdquo;',
-                     '<b class="p">Then go back to your image</b>'])))
-
-# 14 confirm don't observe
-S.append(slide('Every Day', 'Confirm, <em>Don&rsquo;t Observe</em>', '',
-               compare(('Observe', 'Another Weekend Alone', '&ldquo;Nothing&rsquo;s changing. Maybe this doesn&rsquo;t work for me.&rdquo; The mirror gets the old image again.', 'Back to the start'),
-                       ('Confirm', 'I Felt It All Week', '&ldquo;I felt calm and loved most of this week. It&rsquo;s starting to feel normal.&rdquo; The image gets stronger.', 'Reality catching up'))))
-
-# 15 close
-S.append(slide('The Whole Training', 'It&rsquo;s <em>That Simple</em>', '',
-               rows(['Reality is a mirror and it reflects with a delay',
-                     'Start with the image, not with your life right now',
-                     'Feel like you&rsquo;re already with your person, every day',
-                     'When resistance shows up, that&rsquo;s the delay, so keep going'])))
+# 11 close
+S.append(slide('The Whole Idea', 'It&rsquo;s <em>That Simple</em>', '',
+               rows(['Reality is a mirror of your beliefs: your thoughts, feelings and attitude',
+                     'It reflects with a delay, so today is an old image',
+                     'Reacting to the reflection sends the same image back',
+                     'Hold the image, especially when reality says otherwise'])))
 
 body = '<div class="stage" id="stage">\n\n' + '\n'.join(S) + '\n</div>\n'
-page = head.replace('<title>The Emotional Resonance Method</title>', '<title>Why Your Person Hasn&rsquo;t Shown Up Yet</title>') + body + tail
+page = head.replace('<title>The Emotional Resonance Method</title>', '<title>Reality Is A Mirror</title>') + body + tail
 n = [0]
 def num(m):
     n[0] += 1; return '<section class="slide" data-n="%d">' % n[0]
