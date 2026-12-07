@@ -1,5 +1,8 @@
 # NEXT: where we left off
 
+## 2026-12-07: Stories: same message, varied week, library grows by 1 design a week (live, v279)
+- Olly's overview: different purposes/aspects of one message, not samey day to day, a new type each week. Prompt rule now SAME MESSAGE, OLLY'S STYLE, VARIED ACROSS THE WEEK (replaces VERY CLOSE). Pool = POSTED_T + designs sent to the calendar (localStorage dayAddT). dayNewT: one design outside the pool on Tue + Fri, card badge "new type this week". Tested with a stand-in Claude (Tue got lr_state, sending kept it).
+
 ## 2026-12-07: New Belief breaking design "Big question" (b_bigq, live, v278)
 - Purple background, one big white line ("How can it ever happen if we don't believe it's possible?" first, 3 close versions), optional small pink line. In the maker (Belief breaking > Big question), in DAY_T / DAY_LOOK ("one big line") and POSTED_T so batches and Similar version use it. Rendered.
 
