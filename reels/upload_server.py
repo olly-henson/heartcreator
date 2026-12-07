@@ -10,6 +10,7 @@ Then on the phone (same Wi-Fi) open the address it prints, e.g. http://192.168.0
 """
 import difflib, io, json, os, re, shutil, socket, subprocess, sys, threading, time, uuid
 import urllib.request
+from datetime import date
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote
 import ghl_poster as gp
@@ -44,11 +45,11 @@ def save(items):
     os.replace(tmp, STATE)
 
 
-def update(rid, **kw):
+def update(_reel_id, **kw):  # not "rid": callers pass rid= (calendar row id) as a field
     with lock:
         items = load()
         for it in items:
-            if it["id"] == rid:
+            if it["id"] == _reel_id:
                 it.update(kw)
         save(items)
 
@@ -106,11 +107,18 @@ def hub_get(fresh=False):
     return None
 
 
-def hub_stage(title, stage, slot=None):
+def hub_stage(title, stage, slot=None, it=None):
+    """it = the upload: its calendar Reel's id (rid) and calendar date (cal) go along, so the stage lands on THAT Reel,
+    never on another calendar Reel with the same hook (2026-12-07, Olly: a re-used hook showed as Posted / got moved)."""
     if not title:
         return
     try:
         body = {"title": title, "stage": stage}
+        if it:
+            if it.get("rid"):
+                body["rid"] = it["rid"]
+            if it.get("cal") or it.get("date"):
+                body["date"] = it.get("cal") or it.get("date")
         if slot:
             body["slot"] = slot   # the real posting time, so the Hub calendar shows the day it actually goes out (2026-11-05)
         req = urllib.request.Request(HUB_URL + "?key=" + hub_key(), data=json.dumps(body).encode(),
@@ -217,7 +225,9 @@ def worker():
                         cands = candidates(hub, load(), job["id"])
                     m, score = best_match(spoken, cands)
                     job["match"], job["offer"], job["spoken"], job["score"] = (m or {}).get("title", ""), (m or {}).get("offer", "video"), spoken, score
-                    update(job["id"], match=job["match"], offer=job["offer"], spoken=spoken, score=score, date=(m or {}).get("date", ""))
+                    job["rid"], job["cal"] = (m or {}).get("rid", ""), (m or {}).get("cal") or (m or {}).get("date", "")
+                    update(job["id"], match=job["match"], offer=job["offer"], spoken=spoken, score=score, date=(m or {}).get("date", ""),
+                           rid=job["rid"], cal=job["cal"])
                 lf.flush()
                 py = sys.executable.replace("pythonw.exe", "python.exe")
                 cmd = [py, EDITOR, job["raw"], out] + (["--hook", job["match"]] if job.get("match") else [])
@@ -244,7 +254,7 @@ def worker():
             update(job["id"], status="ready", media_url="", media_id="", thumb_url="", file=job["id"] + ".mp4", hook=hook, length=length, caption=cap, captions=caps, offer=job.get("offer"), finished=time.time())
             # 2026-11-11: a re-edit must re-upload, or GHL posts the OLD video (media_url was kept from the first approve)
             if job.get("match"):
-                hub_stage(job["match"], "edited")
+                hub_stage(job["match"], "edited", it=job)
         except Exception as e:
             update(job["id"], status="failed", error=str(e)[-400:])
 
@@ -545,28 +555,29 @@ class H(BaseHTTPRequestHandler):
                 update(rid, ghl=left, post_error="Some posts had already gone out: " + ", ".join(left))
             else:  # back to ready; keeps the uploaded media so a re-approve doesn't upload again
                 update(rid, status="ready", slot="", ghl={}, post_error="", far_ok=False)
-                hub_stage(cur.get("match"), "edited")
+                hub_stage(cur.get("match"), "edited", it=cur)
         elif a == "posted":
             update(rid, status="posted", posted=time.time())
-            hub_stage(cur.get("match"), "posted")
+            hub_stage(cur.get("match"), "posted", it=cur)
         elif a == "unpost":
             update(rid, status="ready")
-            hub_stage(cur.get("match"), "edited")
+            hub_stage(cur.get("match"), "edited", it=cur)
         elif a == "match":  # Olly picked the hook (or "" = use what he said): re-edit with it
             title = body.decode("utf-8", "replace").strip()
             hub = hub_get()
             r = next((x for x in (hub or {}).get("reels", []) if x["title"] == title), None)
             if cur.get("match") and cur.get("match") != title:
-                hub_stage(cur["match"], "")
-            update(rid, status="queued", picked=True, match=title if r else "", offer=(r or {}).get("offer", "video"), date=(r or {}).get("date", ""), error="")
+                hub_stage(cur["match"], "", it=cur)
+            update(rid, status="queued", picked=True, match=title if r else "", offer=(r or {}).get("offer", "video"), date=(r or {}).get("date", ""),
+                   rid=(r or {}).get("rid", ""), cal=(r or {}).get("cal") or (r or {}).get("date", ""), error="")
             wake.set()
         elif a == "delete" and cur.get("status") in ("ready", "failed"):
             with lock:
                 items = [it for it in load() if it["id"] != rid]
                 save(items)
             # 2026-11-08: free its calendar hook, or a re-recorded take can't match it (stuck on "edited")
-            if cur.get("match") and not any(it.get("match") == cur["match"] for it in items):
-                hub_stage(cur["match"], "")
+            if cur.get("match") and not any(it.get("match") == cur["match"] and (it.get("cal") or it.get("date")) == (cur.get("cal") or cur.get("date")) for it in items):
+                hub_stage(cur["match"], "", it=cur)
             for f in (cur.get("raw"), os.path.join(READY, cur.get("file") or "")):
                 for g in (f, (f or "") + ".cover.jpg", (f or "") + ".plan.json"):
                     try:
@@ -584,6 +595,34 @@ class H(BaseHTTPRequestHandler):
                 caps[pl] = txt
             update(rid, captions=caps, **({"caption": txt} if pl == "instagram" or not caps else {}))
         self.send(200, "ok")
+
+
+def drop_posted_raws():
+    """2026-12-07 (Olly): "it doesn't keep the raw copies on the local drive ... I've got them on my phone and I only
+    delete them once they've been posted." Once a Reel is POSTED its raw upload is deleted from the inbox (only the
+    video file: the .words.json / .txt transcripts stay for the Hub's Reel search). Not-yet-posted raws stay, so a
+    re-edit still works until it goes out. Runs at start-up and every 10 min, so manual "Posted" taps are covered too."""
+    freed = 0
+    with lock:
+        items = load()
+    # 2026-12-07 (Olly: "only delete the videos that have been posted ... keep the thumbnails"): the finished edit in
+    # ready/ goes too (<id>.mp4 + the GHL-size <id>.small.mp4; the posted copy lives in GHL). Covers, plans, logs stay.
+    for it in items:
+        if it.get("status") != "posted":
+            continue
+        raw = it.get("raw") or ""
+        vids = [os.path.join(READY, it["id"] + ".mp4"), os.path.join(READY, it["id"] + ".small.mp4")]
+        if raw and os.path.dirname(os.path.abspath(raw)) == os.path.abspath(INBOX):
+            vids.append(raw)
+        for v in vids:
+            if os.path.isfile(v):
+                try:
+                    freed += os.path.getsize(v)
+                    os.remove(v)
+                except OSError as e:
+                    print("video delete failed:", v, e)
+    if freed:
+        print("deleted posted videos: %.1f GB" % (freed / 1e9))
 
 
 # ── GHL poster (2026-11-04): approved Reels -> next free slot -> one scheduled post per platform ─────────────
@@ -745,6 +784,35 @@ def remix():
     return len(done)
 
 
+def link_rids():
+    """2026-12-07 (Olly: "7 Reels going out today instead of 6"): an upload matched before calendar Reels had ids carries
+    no rid, and its calendar date had since moved, so the Hub couldn't find its stage and left it on the old day.
+    Give every unposted upload without a rid the id of its calendar Reel (same hook, not taken by another upload,
+    nearest date) and re-send its stage so the Hub shows the day it really goes out."""
+    hub = hub_get(fresh=True)
+    if not hub:
+        return
+    key = lambda t: re.sub(r"\s+", " ", (t or "").strip().lower())
+    with lock:
+        items = load()
+    used = {it.get("rid") for it in items if it.get("rid")}
+    for it in items:
+        if it.get("rid") or not it.get("match") or it["status"] in ("posted", "failed", "queued", "editing"):
+            continue
+        want = it.get("cal") or it.get("date") or (it.get("slot") or "")[:10]
+        cands = [r for r in hub.get("reels", []) if r.get("rid") and r["rid"] not in used and key(r["title"]) == key(it["match"])]
+        if not cands:
+            continue
+        r = min(cands, key=lambda r: abs((date.fromisoformat(r["cal"]) - date.fromisoformat(want)).days) if want else 0)
+        used.add(r["rid"])
+        update(it["id"], rid=r["rid"], cal=r["cal"])
+        it.update(rid=r["rid"], cal=r["cal"])
+        stage = {"scheduled": "scheduled", "ready": "edited", "approved": "edited", "scheduling": "edited", "post_failed": "edited"}.get(it["status"])
+        if stage:
+            hub_stage(it["match"], stage, it.get("slot") if stage == "scheduled" else None, it=it)
+        print("linked", it["id"], "to calendar Reel", r["rid"])
+
+
 def poster():
     last_check = 0
     last_bal = 0
@@ -755,6 +823,10 @@ def poster():
                 rebalance()
             except Exception as e:
                 print("rebalance failed:", e)
+            try:
+                link_rids()   # uploads from before calendar ids: link them so the Hub shows the right day (2026-12-07)
+            except Exception as e:
+                print("link_rids failed:", e)
             try:
                 remix()   # a new batch fully booked? mix it so neighbours differ (2026-11-19)
             except Exception as e:
@@ -794,12 +866,13 @@ def poster():
                     job["slot"] = slot
                 out = gp.schedule(job, os.path.join(READY, job["file"]), taken, hub.get("targets"), counts)
                 update(job["id"], status="scheduled", post_error="", **out)
-                hub_stage(job.get("match"), "scheduled", out.get("slot"))
+                hub_stage(job.get("match"), "scheduled", out.get("slot"), it=job)
             except Exception as e:
                 update(job["id"], status="post_failed", post_error=str(e)[-500:], **getattr(e, "partial", {}))
             continue
         if time.time() - last_check > 600:  # every 10 min: did the scheduled ones go out?
             last_check = time.time()
+            drop_posted_raws()   # 2026-12-07: posted Reels don't keep their raw upload
             now = gp.datetime.now(gp.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
             with lock:
                 due = [it for it in load() if it["status"] == "scheduled" and it.get("slot", "9") <= now]
@@ -813,7 +886,7 @@ def poster():
                        results={k: s for k, (s, _) in res.items()}, links=it.get("_links", {}),
                        post_error="; ".join(f"{k}: {e or s}" for k, (s, e) in res.items() if s != "published"))
                 if ok:
-                    hub_stage(it.get("match"), "posted")
+                    hub_stage(it.get("match"), "posted", it=it)
         pwake.wait(60)
         pwake.clear()
 

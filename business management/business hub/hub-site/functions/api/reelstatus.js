@@ -22,7 +22,11 @@ export async function onRequestPost({ request, env }) {
   if (typeof b.clear === "string") {
     let status = {};
     try { status = JSON.parse((await env.HUB_KV.get("reelstatus")) || "{}"); } catch (e) { status = {}; }
-    delete status[b.clear.trim().toLowerCase().replace(/\s+/g, " ")];
+    // 2026-12-07: also the Reel's own entries (id / hook + calendar date), see functions/api/track/reels.js
+    const k = b.clear.trim().toLowerCase().replace(/\s+/g, " ");
+    delete status[k];
+    if (typeof b.date === "string" && b.date) delete status["td:" + k + "|" + b.date];
+    if (typeof b.rid === "string" && b.rid) delete status["id:" + b.rid];
     await env.HUB_KV.put("reelstatus", JSON.stringify(status));
     return json({ ok: true });
   }

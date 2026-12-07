@@ -2903,6 +2903,25 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // "a newer version was saved" guard, just done over HTTP.
   var serverRev = 0;
   var API = "/api/state";
+  // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
+  // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
+  // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
+  var HUB_BUILD = "20261207114453"; // stamped by tools/deploy-hub.sh
+  var reloadingForBuild = false;
+  function reloadForNewBuild(){
+    if (reloadingForBuild) return; reloadingForBuild = true;
+    // unsaved edits are in localStorage with the dirty marker, so they come back and save from the new code
+    location.replace(location.pathname + "?r=" + Date.now() + location.hash);
+  }
+  function checkBuild(){
+    if (HUB_BUILD === "dev" || reloadingForBuild) return;
+    fetch("/build.txt", { cache:"no-store" }).then(function(r){ return r.ok ? r.text() : ""; }).then(function(b){
+      b = (b || "").trim();
+      if (b && b !== HUB_BUILD) reloadForNewBuild();
+    }).catch(function(){});
+  }
+  setInterval(checkBuild, 120000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkBuild(); });
 
   function readEmbeddedState(){
     var el = document.getElementById("state-data");
@@ -3215,7 +3234,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     fetch(API, {
       method:"PUT",
       headers:{ "content-type":"application/json" },
-      body: "{\"rev\":" + Number(serverRev || 0) + ",\"force\":" + (force ? "true" : "false") + ",\"state\":" + sentJson + "}",
+      body: "{\"build\":" + JSON.stringify(HUB_BUILD) + ",\"rev\":" + Number(serverRev || 0) + ",\"force\":" + (force ? "true" : "false") + ",\"state\":" + sentJson + "}",
       redirect: "manual"
     }).then(function(r){
       // Cloudflare Access login lapsed: the request is redirected to the
@@ -3230,6 +3249,11 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
           "Your changes are kept on this device. Press OK to log in again, " +
           "then press Save."
         )) location.reload();
+        return;
+      }
+      if (r.status === 426){   // this tab is from an older deploy: reload to the new code (edits are kept)
+        if (onDone) onDone(false);
+        reloadForNewBuild();
         return;
       }
       if (r.status === 409){
@@ -9367,11 +9391,29 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (idea.recorded || stg === "edited") return "recorded";
     return "draft";
   }
-  function reelStage(idea){ var k = String(idea.title || "").trim().toLowerCase().replace(/\s+/g, " "); return (reelStatus[k] || {}).stage || ""; }
+  // 2026-12-07 (Olly: a new Reel with the same hook as an old one showed as Posted, or got moved to another day): the
+  // laptop's stage belongs to ONE calendar Reel, found by its id (idea.rid) or its hook + calendar date (idea.calDate,
+  // the date it had before a posting slot moved it). Old hook-only entries (before this change) only count when no other
+  // Reel with that hook has been posted already, so a hook planned again starts clean.
+  function reelTitleKey(t){ return String(t || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  function reelRid(idea){ if (!idea.rid) { idea.rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); markDirty(); } return idea.rid; }
+  function reelEntry(idea){
+    var k = reelTitleKey(idea.title);
+    if (!k) return {};
+    if (idea.rid && reelStatus["id:" + idea.rid]) return reelStatus["id:" + idea.rid];
+    var td = reelStatus["td:" + k + "|" + (idea.calDate || idea.date)];
+    if (td) return td;
+    var old = reelStatus[k];
+    if (!old) return {};
+    var twin = ((state.content && state.content.ideas) || []).some(function(x){ return x && x !== idea && x.posted && reelTitleKey(x.title) === k; });
+    return twin ? {} : old;
+  }
+  function reelStage(idea){ return reelEntry(idea).stage || ""; }
   function clearReelStage(idea){
-    var k = String(idea.title || "").trim().toLowerCase().replace(/\s+/g, " ");
-    delete reelStatus[k];
-    fetch("/api/reelstatus", { method:"POST", credentials:"same-origin", headers:{ "content-type":"application/json" }, body: JSON.stringify({ clear: idea.title }) }).catch(function(){});
+    var k = reelTitleKey(idea.title), cal = idea.calDate || idea.date;
+    if (idea.rid) delete reelStatus["id:" + idea.rid];
+    delete reelStatus["td:" + k + "|" + cal]; delete reelStatus[k];
+    fetch("/api/reelstatus", { method:"POST", credentials:"same-origin", headers:{ "content-type":"application/json" }, body: JSON.stringify({ clear: idea.title, date: cal, rid: idea.rid || "" }) }).catch(function(){});
   }
   function pullReelStatus(){
     fetch("/api/reelstatus", { cache:"no-store", credentials:"same-origin" })
@@ -9389,16 +9431,17 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (!serverRev) return;   // wait for the shared data, or this would save over it
     var changed = false;
     ((state.content && state.content.ideas) || []).forEach(function(idea){
+      if (idea && idea.title && idea.date && !idea.rid) { reelRid(idea); changed = true; }
       var stg = reelStage(idea);
       if (!stg || idea.posted) return;
       if (!idea.recorded) { idea.recorded = true; changed = true; }
       if (stg === "scheduled" && !idea.scheduled) { idea.scheduled = true; changed = true; }
       // the real GHL posting time (2026-11-05): a Reel pushed on to keep the spacing moves to the day it actually posts
-      var st = reelStatus[String(idea.title || "").trim().toLowerCase().replace(/\s+/g, " ")] || {};
+      var st = reelEntry(idea);
       if (st.slot && (stg === "scheduled" || stg === "posted")){
         var wh = new Date(Date.parse(st.slot) + 2 * 3600e3), day = new Date(wh.getTime() - 6 * 3600e3).toISOString().slice(0, 10);
         if (idea.slot !== st.slot){ idea.slot = st.slot; changed = true; }
-        if (idea.date !== day){ idea.date = day; idea.mode = "specific"; changed = true; }
+        if (idea.date !== day){ if (!idea.calDate) idea.calDate = idea.date; idea.date = day; idea.mode = "specific"; changed = true; }
       }
       if (stg === "posted") { idea.posted = true; idea.scheduled = false; changed = true; if (idea.title) syncIdeaToOutliers(idea); }
     });
@@ -13103,7 +13146,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   window.addEventListener("resize", function(){ render(); });
   window.addEventListener("beforeunload", function(e){
     var label = document.getElementById("saveLabel");
-    if (label && label.textContent === "unsaved changes"){
+    if (label && label.textContent === "unsaved changes" && !reloadingForBuild){
       e.preventDefault();
       e.returnValue = "";
     }

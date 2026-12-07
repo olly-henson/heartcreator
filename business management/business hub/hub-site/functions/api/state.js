@@ -1,4 +1,5 @@
 import { rememberOwner } from "../../lib/owner.js";
+import { HUB_BUILD } from "../../lib/build.js";
 // Cloudflare Pages Function — GET/PUT the single shared Business Hub record.
 //
 // Route: /api/state   (this file's path under functions/ is the route)
@@ -58,6 +59,11 @@ export async function onRequestPut({ request, env }) {
     return json({ ok: false, error: "body.state must be an object" }, 400);
   }
 
+  // An old open tab (page from an earlier deploy) runs old logic: refuse its save, the page reloads to the new code.
+  // Its unsaved edits stay on that device and save from the new code after the reload. (2026-12-07)
+  if (HUB_BUILD !== "dev" && body.build !== HUB_BUILD) {
+    return json({ ok: false, stale: true, build: HUB_BUILD }, 426);
+  }
   const incomingRev = Number(body.rev) || 0;
   const force = body.force === true;
   const current = await readRecord(env);

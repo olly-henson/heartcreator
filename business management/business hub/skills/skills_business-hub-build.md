@@ -35,13 +35,9 @@ hub-site/
    ```
    (The IIFE opens with `\n(function(){` on its own line just after `<script>`, not `<script>(function(){`.)
 
-3. **Deploy:**
-   ```bash
-   npx wrangler pages deploy public --project-name hub-ollyhenson --commit-dirty=true
-   ```
-   ~5 seconds. Prints a `https://<hash>.hub-ollyhenson.pages.dev` preview URL; `hub.ollyhenson.com` updates to this same build automatically.
+3. **Deploy with `bash tools/deploy-hub.sh` (from `heartattractor\`), never a bare `wrangler pages deploy`.** It checks the page isn't blank, syntax-checks index.html + the plan pages, STAMPS the build, then deploys. The stamp (2026-12-07) writes one id into `lib/build.js` (`HUB_BUILD`), `public/index.html` (`var HUB_BUILD = "..."; // stamped by tools/deploy-hub.sh`, keep that exact line) and `public/build.txt`. A bare wrangler deploy skips the stamp, so tabs from before it keep saving.
 
-4. **Tell Olly to hard-refresh** `hub.ollyhenson.com` (Ctrl/Cmd+Shift+R) — Cloudflare caches the HTML at the edge, so a plain reload can serve the old page for a bit.
+4. **Open tabs update themselves (old-tab rule, 2026-12-07).** `/api/state` PUT refuses (426) any save whose `build` isn't the live one; the page reloads on 426, and checks `/build.txt` every 2 min and when the tab comes back. Unsaved edits come back from localStorage after the reload. Still tell Olly to refresh tabs that were open BEFORE a deploy that changes save logic: they show "save failed" until he does.
 
 **Testing a new Function + panel (2026-10-25 pattern):** `npx wrangler pages dev public --kv HUB_KV --port 8791`, POST some test beacons, PUT a test state (the `#state-data` seed plus your test fields, `force:true`), then drive it with puppeteer from `funnel
 ode_modules` using `executablePath` = Edge (`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`; puppeteer's own Chrome times out). Read the panel's `innerText` and take a screenshot. Kill the `wrangler`/`workerd` processes after.
@@ -128,6 +124,9 @@ Notes on fields that aren't obvious:
 ## 4. House conventions (follow these, don't reinvent)
 
 ### Never
+- Never write save logic that an old open tab could still run. Why (2026-12-07, Olly: "it keeps happening"): a Hub tab open since before a fix kept marking a re-used hook's NEW Reel as Posted (old hook-only lookup) and saving it, twice in one day. The old-tab rule (section 1 step 4) blocks this; never remove the `build` check from `functions/api/state.js` or the `build` field from `putState()`.
+- Never write the Hub KV `record` by hand without reading it, changing only the fields needed, checking `rev` is unchanged right before the put, and bumping `rev`. KV reads lag up to ~60 s after a put: re-check after a minute before saying it's fixed.
+- Never judge a Reels day count from the record alone. Scheduled/recorded Reels never move (`packReels()`), so one whose laptop stage the Hub can't find (no `id:<rid>` entry, `td:` date mismatch) sits on its old day and shows 7/6. GHL is the truth; fix the link (reels `link_rids()`), not the count. Olly: "It should always be 6/6 unless otherwise stated."
 - Never delete or loosen `functions/_middleware.js`. Why (2026-11-28): every deploy also lives at `<id>.hub-ollyhenson.pages.dev` and `main.hub-ollyhenson.pages.dev`, which Cloudflare Access does NOT cover, so `/api/applicants` (names, emails, phones) was open to anyone with the address. The middleware 404s every host except `hub.ollyhenson.com`, `hub-ollyhenson.pages.dev` and localhost. A new caller on another host goes in `ALLOWED`, never a wildcard.
 - Never tell Olly a GHL feed is broken before testing the feed itself. Why (2026-11-28): "the Hub isn't pulling my GHL stats" was his expired Access login, not GHL; all 4 endpoints were fine. Test first, then name the cause.
 - Never merge "who to message" and "how good is this lead" into one view. 📅 Follow-up (groups + contact timing, for messaging) and 🏆 Ranking (everyone who applied, best first, quality only) are separate, and Olly switches between them (2026-11-25: "I'm not going to follow up based off that, I just want to see the quality of leads").
@@ -917,3 +916,5 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 <!-- 2026-12-04 skill review (Finance borrow): (1) Olly turned down "move just the gap" because it left Salary at £0 until payday -> Never rule + borrowing process (cover the purchase AND living money until the next payout). (2) He rejected the multiple-choice question box to explain in his own words -> Never rule: money questions in plain chat. (3) Added finance-tab reminders (rmFinBanner, #finance link in push/email) and a good borrow-reply example. Nothing overridden. -->
 
 <!-- 2026-12-05 skill review (auto-join): Olly: a new member had joined via Skool (GHL tag + date set) but wasn't in Sales/Overview/MRR, and asked for joiners to move to Joined and update the whole Hub automatically. Cause: an earlier card move saved product "" and lmJoinSync skipped "". Rewrote the lmJoinSync bullet (empty = joinable, noJoin flag, HA Plan + Joined Date), added the 'missing member -> check the card' process and two Never rules (no overloaded flags; no manual step for data GHL has). -->
+
+<!-- 2026-12-07 skill review (old tabs + Reels day counts): (1) Olly: a re-used hook kept showing Posted ("it keeps happening") -> old-tab rule (build stamp, 426, /build.txt check) in section 1 steps 3-4 + Never rule; (2) section 1 step 3 said to deploy with a bare `wrangler pages deploy`: REMOVED, overridden by "deploy myself with tools/deploy-hub.sh" (memory) and now required for the stamp; step 4 "tell Olly to hard-refresh" replaced by tabs reloading themselves; (3) Olly: "it's showing 7/6 ... It should always be 6/6 unless otherwise stated" -> Never rule: GHL is the truth, fix the stage link, not the count; (4) hand-written KV record resets -> Never rule (rev check, ~60 s read lag). -->

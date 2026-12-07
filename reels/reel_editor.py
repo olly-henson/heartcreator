@@ -448,8 +448,10 @@ def merge_hook(spoken, calendar):
     spoken = re.sub(r"^(?:have|how|half) (?:a|to|do)\b", "How to", spoken.strip(), flags=re.I) if re.match(r"how to\b", cal_text, re.I) else spoken
     sw, cw = spoken.split(), cal_text.split()
     key =lambda w: re.sub(r"[^a-z0-9]", "", w.lower().replace("’", "'"))
-    out = []
+    out, cal_end = [], 0   # cal_end = length of out when the last calendar word was placed
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [key(w) for w in sw], [key(w) for w in cw], autojunk=False).get_opcodes():
+        if op in ("equal", "replace"):
+            cal_end = -1   # set after this op's words are added (below)
         if op == "equal":
             out += cw[j1:j2]
         elif op == "replace" and i2 - i1 == j2 - j1:
@@ -459,6 +461,17 @@ def merge_hook(spoken, calendar):
         elif op == "delete":
             out += sw[i1:i2]   # extra words he said stay (only in the spoken words)
         # "insert" = calendar words he didn't say: left out
+        if cal_end == -1:
+            cal_end = len(out)
+    # Olly 2026-12-07: "that shouldn't be in the hook. It was never put in the content calendar." He runs straight on
+    # from the hook into the body ("...is coming to you if you really want to settle down"). After the calendar's last
+    # word keep at most 2 of his words, and stop before a word that starts a new clause.
+    tail = []
+    for w in out[cal_end:]:
+        if len(tail) >= 2 or key(w) in HOOK_CLAUSE_START or re.search(r"[.?!]$", tail[-1] if tail else ""):
+            break
+        tail.append(w)
+    out = out[:cal_end] + tail
     text = " ".join(out).strip().rstrip(",;:.-–— ")
     if text.count("(") != text.count(")"):   # never leave a lone bracket on screen
         text = text.replace("(", "").replace(")", "")
@@ -467,6 +480,9 @@ def merge_hook(spoken, calendar):
     text = num_range(text)
     text = text[:1].upper() + text[1:]
     return text + (" " + emo if emo else "")
+
+
+HOOK_CLAUSE_START = set("if and but so because when then which that who while or as since until unless i im youre".split())
 
 
 NUMW = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}

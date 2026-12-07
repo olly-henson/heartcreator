@@ -44,11 +44,18 @@ def call(method, path, body=None, headers=None, raw=None):
         h["Content-Type"] = "application/json"
     h.update(headers or {})
     req = urllib.request.Request(API + path.replace("{loc}", e["GHL_LOCATION_ID"]), data=data, headers=h, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            return json.loads(r.read().decode("utf-8") or "{}")
-    except urllib.error.HTTPError as err:
-        raise RuntimeError(f"GHL {method} {path.split('?')[0]} -> {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
+    # 2026-12-07: a dropped connection (WinError 10054 "forcibly closed") failed a YouTube post. Retry network
+    # blips up to 3 times (5s, 10s apart). Tiny risk: if GHL made the post just before the line dropped, a retry doubles it.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.loads(r.read().decode("utf-8") or "{}")
+        except urllib.error.HTTPError as err:
+            raise RuntimeError(f"GHL {method} {path.split('?')[0]} -> {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
+        except (urllib.error.URLError, ConnectionError) as err:
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def accounts():

@@ -24,6 +24,7 @@
 ## 2026-12-07: Hub showed 7/6 on 7 Dec + 'The mistake that keeps smart people single' not recorded
 - 7/6: GHL was right (6 a day). Upload bf24f4810b6c (matched before calendar ids) had no rid and its cal date (12-05) no longer matched the Hub Reel's date, so the Hub never saw it was scheduled for 8 Dec 22:00 and left it on 7 Dec. New upload_server.link_rids() (start-up + every 10 min): unposted uploads without a rid get their calendar Reel's id (same hook, nearest date) and the stage is re-sent. Linked bf24 + b5daedc23889. Simulated Hub after refresh: 6/6, 6/6, 6/6.
 - 'The mistake...': his upload at 10:24 today arrived half-done (inbox/9435dbf81f3c.mov, 257 MB, 'moov atom not found', never listed). Asked Olly to upload it again. Two older broken raws too: 060b1dcd943d (1 Dec), 776e2b867532 (28 Nov).
+- Run-on hooks now cut in code: merge_hook() keeps max 2 words past the calendar hook's last word, stops at a clause word (HOOK_CLAUSE_START). Tested on 174 past hooks: none changed except a tidier hyphen. Skill review done for skills_reel-editor.md + skills_business-hub-build.md.
 - Record still rev 3628 = no Hub tab has saved since the old-tab rule went live: Olly's open tab is old code, told him to refresh.
 
 ## 2026-12-07: Old-tab rule: Hub refuses saves from tabs opened before the latest deploy (deployed, build 20261207114453)
