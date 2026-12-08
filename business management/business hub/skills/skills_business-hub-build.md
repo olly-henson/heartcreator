@@ -444,6 +444,16 @@ Notes on fields that aren't obvious:
 - Good forecast row (phone): `Profit | 5% | £A | £B | £C`. Bad (replaced): column headers "Split so far / Total ahead", which pushed the Total column off a 390px screen.
 - Good borrow reply (2026-12-04, Olly: "great all done"): `1. The move is logged: £X from Cash flow to Salary. Salary £A + £X = £B, after the £P purchase £C left to get you to Wednesday, Cash flow £D.` then `2. Pay-back reminder set for Wed <date> 9:00: "Pay back £X you borrowed from Cash flow…" phone + email + top of Finance until ✓ Done.` then "tell me when it's paid back" and the refresh-before-Save warning.
 
+### Added 2026-12-08 (Email calendar: whole week in, selected days out)
+- `#addemails=[{subject, body, date, type, pitch?, pitchBody?}]` (from the generator's Add the whole week to calendar): `emPlaceWeekItem()` puts each on its own date, a Thursday pitch fills that date's empty pitch entry + daily, a day with text moves on to the next free day, nothing with text is overwritten, one save, alert with the count.
+- **☑️ Select days to send to GHL** (`emPick` = {iso:true}; green cell + ✓; days without text refused) → **📨 Send N selected days to GHL**; **📨 Send all drafts to GHL** = every email from today, not sent, with text. Both use `emSendGhl()` (one request at a time to /api/email-template, skips emails whose `ghlTpl.sig === emSig(e)`, confirm above 10, "Sending N of M", failures listed).
+- Marking the week scheduled from Claude: KV `record` → `state.emailCal[].status = "scheduled"`; if a subject changed in GHL, copy it and re-stamp `ghlTpl.sig` (same hash as `emSig`) so the card doesn't say "changed since GHL".
+- Test without touching live data: puppeteer on `https://hub.test/` with request interception (serve `public/`, fake `/api/state` GET from a copied record, fake `/api/email-template`), as in the 2026-12-08 test.
+
+### Never (added 2026-12-08)
+- Never ask Olly whether to deploy and then wait silently when the deploy is blocked by a permission check: say it's blocked and give him `! bash tools/deploy-hub.sh` to run himself (he did; it worked).
+- Never use `sed -i` on CRLF files (NEXT.md, skill files): it rewrites them as LF. Use a Python edit that keeps the line endings.
+
 ## 6. Quick reference — where things are in the code
 
 | Feature | Key functions |
@@ -925,3 +935,5 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 - Budget levels need two lights: ad-number gate (`adGate`) AND the income level from `tgAdCalc()` (Targets).
 - Never leave `AD_T` behind the plan: a price change re-runs the ad targets in the strategy, the artifact and `AD_T` together (2026-12-07: targets were still $8 / $650 two weeks after the $250 price).
 - Never judge a target before its time: each check has an "early" state (hook day 8, cost per sign-up day 14, apply rate day 30 / 40 sign-ups, join rate 4 applications, money after the first member).
+
+<!-- 2026-12-08 skill review: Email calendar got #addemails (whole week from the generator), Select days / Send all drafts to GHL (shared emSendGhl) after Olly asked to "select the days ... that I want the emails to go to GHL" and to send "all of the drafts ... as one". Lessons: blocked deploy -> hand Olly the command; sed -i breaks CRLF; mark-scheduled re-stamps ghlTpl.sig. -->

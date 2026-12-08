@@ -1271,6 +1271,9 @@
   }
   .daymodal-headactions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
   .dayadd{ display:flex; gap:8px; margin-bottom:12px; }
+  .calcell.empicked{ background: rgba(46, 204, 113, .16); box-shadow: inset 0 0 0 2px #2ecc71; }
+  .calcell.empicked .caldatenum::after{ content: " ✓"; color: #2ecc71; font-weight: 700; }
+  .calendar.empicking .calcell:not(.outside){ cursor: copy; }
   .calcell.pitchday{ box-shadow: inset 0 0 0 2px #d9a400; }
   .calitem.pitch .emcal-type, .calitem.pitch .emcal-short{ color:#d9a400 !important; font-weight:700; }
   .pitchbanner{ margin:8px 0 10px; padding:10px 12px; border-radius:10px; border:1px solid #d9a400; background: rgba(217,164,0,.08); font-size:13px; line-height:1.5; color: var(--text-body); }
@@ -2163,6 +2166,13 @@
       <input type="date" id="emCalDate" aria-label="Date (leave empty for the next free day)">
       <button class="addbtn" id="emCalAdd" type="button">+ Add email</button>
     </div>
+    <div class="emadd" style="align-items:center; flex-wrap:wrap;">
+      <button class="addbtn" id="emCalPickBtn" type="button">☑️ Select days to send to GHL</button>
+      <button class="addbtn" id="emCalPickSend" type="button" hidden>📨 Send selected days to GHL</button>
+      <button class="addbtn" id="emCalPickCancel" type="button" hidden>Cancel</button>
+      <button class="addbtn" id="emCalWeekGhl" type="button">📨 Send all drafts to GHL</button>
+      <span class="hint" id="emCalWeekSt">Select days: tap the days you want on the calendar, then send just those. Send all drafts: every email from today on that isn't in GHL yet (or changed since).</span>
+    </div>
     <div class="calhead">
       <p class="section-label" style="margin:28px 0 0;">Calendar</p>
       <div class="calnav">
@@ -2947,7 +2957,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261207222926"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261208100618"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -8482,7 +8492,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var grid = document.getElementById("emCalendar");
     if (!grid) return;
     document.getElementById("emCalMonthLabel").textContent = emCalCursor.toLocaleDateString("en-GB", { month:"long", year:"numeric" });
-    grid.innerHTML = "";
+    grid.innerHTML = ""; grid.classList.toggle("empicking", !!emPick);
     DOW_LABELS.forEach(function(d){ var h = document.createElement("div"); h.className = "caldow"; h.textContent = d; grid.appendChild(h); });
     var year = emCalCursor.getFullYear(), month = emCalCursor.getMonth();
     var startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -8513,7 +8523,16 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       });
       if (dayEm.length > 3){ var more = document.createElement("div"); more.className = "calitem"; more.style.color = "var(--text-muted)"; more.textContent = "+" + (dayEm.length - 3) + " more"; wrap.appendChild(more); }
       cell.appendChild(wrap);
-      if (!outside) cell.addEventListener("click", function(){ emCalSel = emCalSel === cellISO ? null : cellISO; renderEmailCalendar(); dayIntoView("emCalDay", emCalSel); });
+      if (emPick && emPick[cellISO]) cell.className += " empicked";
+      if (!outside) cell.addEventListener("click", function(){
+        if (emPick){ // select mode (Olly, 2026-12-08): tap days to pick which go to GHL
+          if (emPick[cellISO]) delete emPick[cellISO];
+          else if (emList().some(function(e){ return e.date === cellISO && String(e.body || "").trim(); })) emPick[cellISO] = true;
+          else { document.getElementById("emCalWeekSt").textContent = "That day has no email text yet."; return; }
+          emPickUi(); renderEmailCalendar(); return;
+        }
+        emCalSel = emCalSel === cellISO ? null : cellISO; renderEmailCalendar(); dayIntoView("emCalDay", emCalSel);
+      });
       grid.appendChild(cell);
     }
     renderEmailDay();
@@ -8787,6 +8806,61 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (!sj.value.trim()){ sj.focus(); return; }
     emAdd(sj.value, dd.value, "");
     sj.value = ""; dd.value = "";
+  });
+  // Bulk send to GHL templates (Olly, 2026-12-08). Same request as each email's own 📨 button, one after another.
+  //  - "Send all drafts": every email from today on, not sent, with text, not in GHL yet or changed since.
+  //  - "Select days": tap days on the calendar (emPick = { iso:true }), then send every email with text on those days
+  //    (both the pitch and daily versions on a pitch day). Ones already in GHL and unchanged are skipped.
+  var emPick = null;
+  function emPickUi(){
+    var on = !!emPick, n = on ? Object.keys(emPick).length : 0;
+    document.getElementById("emCalPickBtn").hidden = on;
+    document.getElementById("emCalWeekGhl").hidden = on;
+    document.getElementById("emCalPickCancel").hidden = !on;
+    var sb = document.getElementById("emCalPickSend"); sb.hidden = !on; sb.disabled = !n;
+    sb.textContent = "📨 Send " + (n ? n + " selected day" + (n === 1 ? "" : "s") : "selected days") + " to GHL";
+    if (on && !n) document.getElementById("emCalWeekSt").textContent = "Tap the days you want on the calendar (tap again to untick), then press Send.";
+    else if (on) document.getElementById("emCalWeekSt").textContent = Object.keys(emPick).sort().map(function(d){ return new Date(d + "T00:00:00").toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" }); }).join(", ");
+  }
+  function emSendGhl(todo, btn, skipped){
+    var st = document.getElementById("emCalWeekSt");
+    todo.sort(function(a, b2){ return a.date < b2.date ? -1 : a.date > b2.date ? 1 : (b2.pitch ? 1 : 0) - (a.pitch ? 1 : 0); });
+    if (!todo.length){ st.textContent = skipped ? "Nothing to send: " + skipped + " already in GHL and unchanged." : "Nothing to send: no email text on those days."; return; }
+    if (todo.length > 10 && !confirm("Send " + todo.length + " emails to GHL templates?")) return;
+    btn.disabled = true; var done = 0, fails = [], total = todo.length;
+    var next = function(){
+      if (!todo.length){
+        btn.disabled = false;
+        if (done){ var wasClean = dirtyGet() === null; markDirty(); if (wasClean) saveNow(); }
+        emPick = null; emPickUi(); renderEmailCalendar();
+        st.textContent = "✓ " + done + " sent to GHL templates." + (skipped ? " " + skipped + " already there, skipped." : "") + (fails.length ? " Couldn't send: " + fails.join(", ") + " (open the day and tap its 📨 button)." : " Now pick each one in GHL when you schedule it.");
+        return;
+      }
+      var e = todo.shift(), tp = e.ghlTpl;
+      st.textContent = "Sending " + (done + fails.length + 1) + " of " + total + "… (" + e.date + (e.pitch ? " pitch" : "") + ")";
+      fetch("/api/email-template", { method:"POST", headers:{ "content-type":"application/json" }, credentials:"same-origin",
+        body: JSON.stringify({ subject:e.subject, body:emExpand(e), date:e.date, kind:emKind(e), templateId: tp && tp.id, templateName: tp && tp.name }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if (!d || !d.ok) throw new Error("failed"); e.ghlTpl = { id:d.templateId, name:d.name, at:d.at, sig:emSig(e) }; done++; })
+        .catch(function(){ fails.push(e.date + " " + (e.pitch ? "pitch" : "daily")); })
+        .then(next);
+    };
+    next();
+  }
+  var emFresh = function(e){ return !e.ghlTpl || e.ghlTpl.sig !== emSig(e); };
+  document.getElementById("emCalWeekGhl").addEventListener("click", function(){
+    var t0 = todayISO(), all = emList().filter(function(e){ return e.date >= t0 && e.status !== "sent" && String(e.body || "").trim(); });
+    var todo = all.filter(emFresh);
+    if (!todo.length){ document.getElementById("emCalWeekSt").textContent = "Nothing to send: every draft from today on is already in GHL (or has no text yet)."; return; }
+    emSendGhl(todo, this, 0);
+  });
+  document.getElementById("emCalPickBtn").addEventListener("click", function(){ emPick = {}; emCalSel = null; emPickUi(); renderEmailCalendar(); });
+  document.getElementById("emCalPickCancel").addEventListener("click", function(){ emPick = null; emPickUi(); renderEmailCalendar(); document.getElementById("emCalWeekSt").textContent = ""; });
+  document.getElementById("emCalPickSend").addEventListener("click", function(){
+    if (!emPick) return;
+    var all = emList().filter(function(e){ return emPick[e.date] && String(e.body || "").trim(); });
+    var todo = all.filter(emFresh);
+    emSendGhl(todo, this, all.length - todo.length);
   });
   // ── YouTube community calendar (2026-10-28) ───────────────────────────
   // Built like the Email calendar, plus the post's image(s) and pinned comment. 1 post a day. Data: state.ytPosts =
@@ -10027,16 +10101,54 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Like #addreel (2026-10-28): held until the shared data has loaded, then placed (1 a day) and saved by itself.
   var pendingEmail = null;
   function importEmailFromHash(){
-    var m = /^#addemail=(.+)$/.exec(location.hash || "");
+    var m = /^#addemails?=(.+)$/.exec(location.hash || "");
     if (!m) return;
     var data = null;
     try { data = JSON.parse(decodeURIComponent(m[1])); } catch (err) { data = null; }
     try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {}
+    // Whole week (Olly, 2026-12-08: "more efficient than last week"): #addemails=[{subject, body, date, type, pitch?, pitchBody?}, ...]
+    if (Array.isArray(data)) { data = data.filter(function(x){ return x && (x.subject || x.body); }); if (data.length) pendingEmail = { week:data }; return; }
     if (data && (data.subject || data.body)) pendingEmail = data;
+  }
+  // One email of a week onto its own date: pitch days fill that date's pitch entry + daily; a day that already has a daily
+  // email with text moves on to the next free day. Nothing with text is overwritten. Returns the date used.
+  function emPlaceWeekItem(x){
+    var has = function(iso){ return emList().some(function(d){ return !d.pitch && d.date === iso && (d.body || "").trim(); }); };
+    if (emList().some(function(e){ return e.subject === x.subject && (e.body || "") === (x.pitch ? x.pitchBody : x.body || ""); })) return null;
+    var date = x.date && x.date >= todayISO() ? x.date : todayISO();
+    if (x.pitch && x.pitchBody){
+      var slot = emList().filter(function(e){ return e.pitch && e.date === date && !(e.body || "").trim(); })[0];
+      if (slot && !has(date)){
+        slot.subject = x.subject; slot.body = x.pitchBody; slot.type = "Invitation"; slot.status = "draft";
+        var dy = emList().filter(function(d){ return !d.pitch && d.date === date; })[0];
+        if (dy){ dy.subject = x.subject; dy.body = x.body || ""; if (x.type) dy.type = String(x.type); }
+        else { var nd = emAdd(x.subject, date, x.body, ""); if (x.type) nd.type = String(x.type); }
+        return date;
+      }
+    }
+    for (var n = 0; n < 60 && has(date); n++) date = addDaysISO(date, 1);
+    var e = emList().filter(function(d){ return !d.pitch && d.date === date; })[0];
+    var body = x.pitch && x.pitchBody && !x.body ? x.pitchBody : x.body || "";
+    if (e){ e.subject = x.subject; e.body = body; } else e = emAdd(x.subject, date, body, "");
+    if (x.type) e.type = String(x.type);
+    return date;
   }
   function placePendingEmail(){
     if (!pendingEmail) return;
     var data = pendingEmail; pendingEmail = null;
+    if (data.week){
+      var first = null, added = 0;
+      data.week.slice().sort(function(a, b){ return String(a.date || "") < String(b.date || "") ? -1 : 1; }).forEach(function(x){
+        var d = emPlaceWeekItem(x); if (d){ added++; if (!first) first = d; }
+      });
+      if (added){ markDirty(); saveNow(); }
+      emCalSel = first || todayISO();
+      var fd = new Date(emCalSel + "T00:00:00"); emCalCursor = new Date(fd.getFullYear(), fd.getMonth(), 1);
+      goTab("content"); renderEmailCalendar();
+      var cb = document.querySelector('.calbox[data-cal="email"]'); if (cb){ var hb = cb.querySelector(".audhead"), bd = cb.querySelector(".audbody"); if (bd && bd.hidden && hb) hb.click(); }
+      setTimeout(function(){ alert(added ? "✓ " + added + " emails added to the Email calendar. When you've checked them, tap 📨 Send all drafts to GHL." : "These emails are already in the calendar."); }, 400);
+      return;
+    }
     // Pitch day (Olly, 2026-12-01): one email from the generator fills BOTH entries on the next free pitch day:
     // the pitch entry (pitchBody = body + close, Pitch list) and that day's daily email (body, Daily email (pitch day) list).
     // Free = the pitch entry still has no text and the day's daily is missing or empty. Nothing with text is overwritten.

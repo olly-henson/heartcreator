@@ -273,6 +273,7 @@ aside hr{border:0;border-top:1px solid var(--line);margin:6px 0}
           </select></label>
           <div class="f full" id="crsShotWrap" hidden><span>Member screenshot</span><span class="hint">One real message or post, shared with permission. Names and profile photos get covered for you: check the covers, then press Generate.</span><div class="row"><label class="tsmfile">Upload the screenshot<input type="file" id="crsShot" accept="image/*"></label></div><div id="crsShotHost"></div></div>
           <label class="f full" id="crsPostWrap" hidden>Your post or email <span class="hint">Paste the whole thing. The carousel tells the same story in short slides, in your words, and ends on Comment EMOTION. Nothing gets added that isn't in it.</span><textarea id="crsPost" rows="8" placeholder="Paste your post or email here"></textarea><span class="row"><button type="button" class="btn small" id="crsPostClear">Clear</button></span></label>
+          <label class="f full" id="emailStoriesWrap" hidden>My stories (for personal story emails) <span class="hint">Real moments from your life, a few lines each, a blank line between stories. Small is best (something with Jules, family, friends, a day out, how you used to overthink). Personal story emails tell one of these in the style of your weekly emails, using only what you write here. Saved on this device.</span><textarea id="emailStories" rows="5" placeholder="e.g. My mum asked me at Christmas when I'd finally settle down. I laughed it off, but I spent the whole drive home overthinking it."></textarea><span class="hint" id="emailStoriesNote"></span></label>
           <label class="f full" id="emailResultWrap" hidden>A real result to share <span class="hint">Optional. Paste a member's win or message (with their permission, name left out). Mixed week then includes one email built around it, or pick Results share to write it on its own.</span><textarea id="emailResult" rows="3" placeholder="e.g. I went on a date at the weekend and for the first time I didn't overthink a single text"></textarea></label>
           <label class="f full" id="emailThemeWrap" hidden>Best applicants' themes <span class="hint">What the strongest applicants keep saying (12 best applications, 2026-11-18). Each email takes its angle from one theme.</span><select id="emailTheme">
             <option value="any">Mix them (a different theme per email)</option>
@@ -853,9 +854,14 @@ const MEME_FIRST = ["Any template (tool picks)", "Woman yelling at cat", "Evil K
 /* Email (Olly, 2026-10-26): daily emails to the free training list. Same content family as Stories, plus the email-native
    types from the email skill (Ben Settle: story, Q&A, checklist, "what it's not", dogma, survey). */
 Object.assign(POST_TYPES, {
+  /* Olly's weekly templates (2026-12-08): 7 emails, one per day in the shape he used on that weekday. Default. */
+  "Email · My week (my templates)": {group:"Email", desc:"7 emails from today, one per day, each in the shape you used on that weekday last week: Mon motivation, Tue emotion check, Wed you don't need to, Thu the 3 steps (pitch day), Fri name it, Sat one-line question, Sun doubts + my story. Then Add the whole week to calendar.",
+    formats:[], rule:"WEEK"},
   "Email · Mixed week": {group:"Email", desc:"A mix like a normal week: mostly belief breaking and free value, with connection worked in. The tool picks a type for each email.",
     formats:[], rule:"MIXED"},
   "Email · Belief breaking": null,
+  "Email · Template: Monday motivation": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]}, "Email · Template: Emotion check": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]}, "Email · Template: You don't need to": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]},
+  "Email · Template: Name it": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]}, "Email · Template: One-line question": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]}, "Email · Template: Personal story": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]}, "Email · Template: Doubts + my story": {group:"Email", tpl:true, lazy:true, rule:"TPL", desc:"One of your own templates.", formats:[]},
   "Email · Free value": {group:"Email", desc:"Teach one genuinely useful thing so they see you know what you're talking about, and leave them wanting the rest.",
     formats:["# signs you're in the wrong emotional state","How to find the emotional state that's right for you","A 2-minute state shift before a date","Signs it's working (that look like it isn't)","The mistake I see every week","Don't make this mistake"],
     rule:"Olly's Free value emails promise the answer up front ('In this email, I'm going to give you...', 'Inside this email...', 'Let me take you through...') and then teach it. His favourite: the 3 steps (1 get clear on the person and the relationship, 2 define the emotions you'd feel, 3 embody them every day), numbered 1️⃣2️⃣3️⃣ or '➡️ Step 1 -', often with a ❌ 'what not to do' list first and a ✅ 'This will:' list of outcomes after. Others: what belief really is (head says yes, body sinks), how to get out of high-beta into the present moment, why it works (HeartMath, brainwaves) in plain words. Start from a moment they know (the engagement photos in the group chat). Science only from the core message. Never invent studies or statistics."},
@@ -901,6 +907,8 @@ Object.assign(POST_TYPES, {
     formats:["How to [the outcome they want] (step by step)","Why it hasn't happened yet, and what to do instead","The 3 steps","What not to do vs what to do instead","The problem and the solution"],
     rule:"This is a pitch day email (see HOW HIS PITCH EMAILS WORK). Write ONE strong value email in Olly's voice that works on its own for the whole list: the cold half gets it exactly as it is, with no invitation, no link and no P.S. Lead with the outcome they want (someone they can marry, have children with and build a life with), name intellectualization as the problem and Emotional Resonance as the answer, and finish on a warm, certain line with no sign-off name. Then write the close separately in \"close\". His pitch emails do best when the value email teaches the full shape of the answer (the 3 steps, or what not to do vs what to do instead) so the close is the natural next step."}
 });
+/* filled here because EMAIL_TEMPLATES is defined further down: done lazily in fillTypes/emailBatch via emailTplTypes() */
+const EMAIL_TPL_NAMES = {"Email · Template: Monday motivation":"monday", "Email · Template: Emotion check":"emotion", "Email · Template: You don't need to":"notneed", "Email · Template: Name it":"nameit", "Email · Template: One-line question":"question", "Email · Template: Doubts + my story":"story", "Email · Template: Personal story":"mystory"};
 const PARTS = [
   ["", "Any part (pick the strongest)"],
   ["old", "The old belief: learn and fix, then meet my person"],
@@ -2265,7 +2273,12 @@ function renderPostBar(){
 let channel = "reels", lastIg = "reels";
 // a type can also show on other channels (t.also), e.g. Mechanism on Reels, Stories and Skool
 function inGroup(t, g){ return !!t && (t.group === g || (t.also || []).includes(g)); }
+function emailTplTypes(){
+  if (typeof EMAIL_TEMPLATES === "undefined") return;
+  for (const [n, k] of Object.entries(EMAIL_TPL_NAMES)) if (!POST_TYPES[n] || POST_TYPES[n].lazy) POST_TYPES[n] = emailTplType(k, false);
+}
 function fillTypes(keep){
+  try { emailTplTypes(); } catch (e) { /* EMAIL_TEMPLATES not ready yet at first load */ }
   const sel = $("type"); sel.innerHTML = "";
   for (const [name, t] of Object.entries(POST_TYPES)) if (inGroup(t, CHANNELS[channel].group)) sel.add(new Option(name, name));
   if (keep && inGroup(POST_TYPES[keep], CHANNELS[channel].group)) sel.value = keep;
@@ -2352,7 +2365,17 @@ function syncFormats(keep){
   $("crsPostWrap").hidden = !(channel === "carousels" && t.rule === "FROMPOST");
 }
 function saveForm(){ store.set("cig-form", {channel, hook:$("hook").value, type:$("type").value, format:$("format").value, part:$("part").value, storyCta:$("storyCta").value, emailCta:$("emailCta").value, ytCta:$("ytCta").value, topic:$("topic").value, count:$("count").value}); }
-$("type").addEventListener("change", () => { syncFormats(); syncHooks(); saveForm(); });
+/* My week always writes 7 (Olly, 2026-12-08: "what do I do with choosing how many?"): hide the count box for it. */
+function storiesUi(){
+  const w = $("emailStoriesWrap"); if (!w) return; w.hidden = channel !== "email";
+  const n = emailStories().length, used = (store.get("cig-email-stories-used", []) || []).length;
+  $("emailStoriesNote").textContent = n ? n + (n === 1 ? " story" : " stories") + " saved · personal story emails use the next one you haven't used yet" : "No stories yet: personal story emails will leave [placeholders] for you to fill.";
+}
+setTimeout(() => { const t = $("emailStories"); if (!t) return; t.value = store.get("cig-email-stories", ""); t.addEventListener("input", () => { store.set("cig-email-stories", t.value); storiesUi(); }); storiesUi(); }, 0);
+function weekUi(){ try { storiesUi(); } catch (e) {} const wk = channel === "email" && (POST_TYPES[$("type").value] || {}).rule === "WEEK"; $("countWrap").hidden = channel === "stories" || wk; $("go").textContent = wk ? "Write my week (7 emails)" : channel === "email" ? "Write emails" : $("go").textContent; }
+$("type").addEventListener("change", () => { syncFormats(); syncHooks(); saveForm(); weekUi(); });
+{ const sc = setChannel; setChannel = function(){ const r = sc.apply(this, arguments); try { weekUi(); } catch (e) {} return r; }; }
+setTimeout(() => { try { weekUi(); } catch (e) {} }, 0);
 /* Member win carousels (Olly, 2026-11-04): one member screenshot per carousel. It's covered on upload (the Story maker's
    name and photo covers), only the covered version is used, and it goes on slide 1 with the explanation after it. */
 let crsShotUrl = null;
@@ -2644,6 +2667,467 @@ HOW HIS PITCH EMAILS WORK (type Invitation)
 - A pitch email is that day's normal value email, word for word, with 2 to 4 lines added at the end. The rest of the list gets the same email without them. So write the full value email first, then the close.
 - His closes: "If you're ready to put this into action, this is exactly what you'll do in The Heart Attractor Program with me.\\n\\nWant to find out more?\\n\\nComplete the questions [here] and I'll be in touch with the next steps." / "If this really is the biggest priority in your life right now and you want this to start happening... yesterday...\\n\\nYou can put this into practice inside The Heart Attractor Program with me.\\n\\nJust answer these questions [here] and I'll be in touch with the next steps.\\n\\nLet's make it happen for you."
 - Pitch subjects: his "how to [the outcome they want]" line ("How to find someone you can marry and have children with" 73% on the warm list).`;
+/* Olly's weekly templates (2026-12-08: "it took me too long last week ... I want the templates to be much better and start
+   following the templates I've been using as the daily process"). Learnt from the 8 emails he sent 30 Nov-7 Dec 2026 (GHL,
+   word for word below, with real open rates). "My week" writes 7 emails, one per day, each in the shape he used on that
+   weekday, so the drafts need little editing. Refresh from a new week the same way (tools/ghl-email-stats.mjs + downloadUrl). */
+const EMAIL_DEC_VOICE = `HIS LATEST WEEK (30 Nov to 7 Dec 2026). Where it differs from November below, follow this.
+- Every email now lands on the root cause: deep down, at a subconscious level, part of them doesn't believe it can happen for them. The overthinking, the fixing, the learning more, the dating feeling like a chore are all intellectualization, the symptom. Emotional Resonance is how the subconscious comes to believe it, and from there "all of your thoughts, decisions and actions come from a place of alignment".
+- His openers that week: "If you're [their situation]...", "If you've [done this] recently...", "If you'd really like to [outcome]...", "Right...", "Let me take you through...". Then often a promise: "In this email, I'm going to..." / "I'm going to help you solve this - in this email." No first name used all week.
+- He introduces the two names in double quotes on their own line after a colon line: "This overthinking is being driven by something called:" then "Intellectualization". Then: "This is the term psychiatrists use to describe how, when we feel uncomfortable emotionally... Our analytical mind jumps in to try and 'fix' it for us."
+- Lists of their own thoughts or symptoms with 👉 or ➡️, each a full line ("👉 Maybe I need to heal old wounds from my past and then I'll meet my person").
+- The outcome in their words: "someone awesome to marry, have children with and settle down with", "someone to settle down with", "someone special".
+- Closes: "And THIS is how you attract someone special to settle down with." / "And it's literally on the way." / "Something to think about if you want to save time and effort." Sign-off "Talk soon," then "Olly" (Friday: "Have an awesome weekend,").
+- Opens that week: "how to not be single at the end of 2027" 38%, "how to stop overthinking love" 37%, "struggling with doubts?" 34%, "how long will it take to find someone?" 34%, "plan?" 33% (a one-line email), "motivation to find love in this email" 31%, "is dating even worth it?" 21% (worst). Subjects about the reader's own timeline or the problem they name win; a gloomy question about dating itself loses.`;
+
+const EMAIL_TEMPLATES = {
+  monday: {day:1, name:"Monday motivation", cta:"none",
+    rule:`Monday's email: motivation for the week. Open "Right..." / "So seeing as it's Monday..." and say you want to give them some motivation to find someone they can build their life with. Name the voice of intellectualization in a ➡️-free run of lines (the worrying, doubting, overthinking if it will happen; procrastinating about meeting someone; dating feeling boring and transactional; thinking they need to 'fix' something first), then "It needs to stop." Good news: that part of you isn't actually you, it's the brain's response to feeling uncomfortable emotionally. The baseline you is present, relaxed and full of life, the version living with their person. End on a challenge for the week (will you tap into the real you this week, or let another week go to intellectualization?). 150 to 250 words. SUBJECT: about the reader's week or life, never about the email itself ("motivation to find love in this email" only got 31%).`,
+    example:`subject "motivation to find love in this email" (31%)
+Right...
+
+So seeing as this is my Monday email...
+
+I want to give you some motivation.
+
+Motivation to help you find someone that you can build your life with.
+
+Because if that intellectualization is taking over again today - I want you to know this:
+
+That inner voice that is constantly worrying, doubting and overthinking if it will happen.
+
+The part of you that procrastinates about meeting someone...
+
+That has made dating feel boring and transactional...
+
+And the part of you that constantly makes you think that you need to 'fix' something about yourself before you find love...
+
+It needs to stop.
+
+And here's some good news:
+
+That part of you - isn't actually you.
+
+It's just your brain's response to feeling uncomfortable emotionally with where you are right now in your life.
+
+The baseline you is actually present, relaxed and full of life.
+
+With a natural smile and magnetism.
+
+That's the version of you that's living an amazing life with your perfect partner.
+
+So will you tap into this real version of you this week?
+
+Or will another week pass by where the intellectualization wins and more time has disappeared?
+
+Chat soon,
+
+Olly`},
+  emotion: {day:2, name:"Emotion check", cta:"none",
+    rule:`The emotion check (his most used shape that week, twice). Open on their question or situation ("If you're starting to wonder... 'How long is it going to take me to find someone to settle down with?'" / "If you've pulled back from dating recently... I get it."). Promise the answer, and that it's not more books, attachment styles or effort. Then ask: "When you think about being in a relationship, what's the main emotion that you feel day to day?" List the low ones, one per line (hopeless, lonely, anxious, worried, frustrated, exhausted, envy). Those mean the subconscious doesn't believe it can happen yet, and people in those states stay in loops for years however hard they work. Then the high ones (belonging, joy, excitement, gratitude, freedom): a sign the subconscious already KNOWS it's happening, "it's literally on the way". 200 to 330 words.`,
+    example:`subject "how long will it take to find someone?" (34%)
+If you're starting to wonder...
+
+"How long is it going to take me to find someone to settle down with?"
+
+In this email, I'm going to tell you exactly how long it's going to take you.
+
+And the good news is...
+
+You're not going to need to read any more books, learn more about your attachment style or waste time visualizing.
+
+In fact, you can actually answer this yourself - right now.
+
+If I were to ask you...
+
+When you think about being in a relationship, what's the main emotion that you feel day to day?
+
+What would your response be?
+
+Hopeless?
+
+Lonely?
+
+Anxious?
+
+Worried?
+
+Frustrated?
+
+If it is, this is telling you that your subconscious just doesn't believe right now that this can happen.
+
+People in these emotional states stay in loops for years...
+
+Working so hard on themselves but never having anything work out.
+
+Because they just don't think it can happen for them - at the deepest level.
+
+But, if the emotions you feel day to day about relationships, are:
+
+Belonging
+
+Joy
+
+Excitement
+
+Gratitude
+
+Freedom
+
+This is a sign that your subconscious already KNOWS that you're going to be with someone, long-term.
+
+And it's literally on the way.
+
+Talk soon,
+
+Olly`},
+  notneed: {day:3, name:"You don't need to", cta:"none",
+    rule:`The "you don't need to" list (his best open that week, 38%). Open on the outcome and a timeline they care about ("If you're really driven to meet your person... And you don't want to be single by the end of 2027 - here's what you need to do."), then "Just before that, here's what you do not need to do:" and 5 or 6 ➡️ lines starting "You don't need to..." (dating rules, stressing about apps, forcing yourself to date, healing every part of yourself, manifesting, attachment styles). "In short - there's nothing you need to 'fix' about yourself." Proof: friends and family who settled down didn't do any of this. Name it: needing to get everything right is classic intellectualization, coming from a lack of belief deep down. Take the pressure off, build the belief it can happen, and you attract someone awesome to build your life with. End with an open loop into tomorrow's email: "I'll go into how to do this in more detail tomorrow." 230 to 300 words.`,
+    example:`subject "how to not be single at the end of 2027" (38%)
+If you're really driven to meet your person...
+
+And you don't want to be single by the end of 2027 - here's what you need to do.
+
+Just before that, here's what you do not need to do:
+
+➡️ You don't need to learn more dating rules.
+➡️ You don't need to stress about whether you should use dating apps.
+➡️ You don't need to 'force' yourself to date (this actually makes things much worse).
+➡️ You don't need to heal every part of yourself before you can meet someone.
+➡️ You don't need to obsessively try and manifest your person.
+➡️ You don't need to learn anymore about your attachment style.
+
+In short - there's nothing you need to 'fix' about yourself.
+
+How do I know this?
+
+Well, your friends and family who are settled down and living the life that you want...
+
+Did they do all of these things in order to meet their person?
+
+No, they didn't - which is great news!
+
+If you continue to feel like you need to get everything right before you meet someone...
+
+This is just classic intellectualization.
+
+It's coming from a lack of belief deep down that you can even have this relationship in the first place.
+
+So take the pressure off yourself going into this next year...
+
+Get back to feeling great about yourself, build the belief that it can actually happen for you...
+
+And you will attract someone awesome to build your life with.
+
+I'll go into how to do this in more detail tomorrow.
+
+Talk soon,
+
+Olly`},
+  steps: {day:4, name:"Pitch day", cta:"none", pitchday:true,
+    rule:`Thursday = pitch day: the 3 steps (pays off Wednesday's open loop). "Let me take you through the fastest way... To [marriage, children and a life partner / the outcome]." "Follow these exact steps:" then 1️⃣ define the relationship you want, get specific and write it down; 2️⃣ define and choose the emotions you want to feel in it; 3️⃣ consciously embody those emotions every day. Then "When you do this correctly..." twice: the overthinking, worrying and catastrophizing stop, the need to 'fix' yourself disappears; your subconscious believes it can happen, so thoughts, feelings and actions come from alignment and you make decisions that bring you and an awesome partner together. "And the even better news?" when you meet them you won't overthink it or sabotage it. Last line before the sign-off: a question about saving more years spinning their wheels. The body ends "Follow these exact steps." then "Olly". CLOSE (Pitch list only), in his words: "Drop an application for The Heart Attractor Program [here] and I'll be in touch.\\n\\nIn this program, I will guide you through this exact process so that you can find someone awesome to marry, have children with and build a life with." Reword lightly each week, same shape. 230 to 300 words. SUBJECT: one "the fastest way to / how to [outcome]" line.`,
+    example:`subject "The fastest way to marriage, children and a life partner" (69% on the Pitch list)
+Let me take you through the fastest way...
+
+To marriage, children and a life partner.
+
+Follow these exact steps:
+
+1️⃣ Define the relationship that you want to be in - get really specific and write it down
+2️⃣ Define and then choose the emotions you want to feel in this awesome relationship
+3️⃣ Then consciously choose to embody these emotions every single day
+
+When you do this correctly...
+
+The overthinking, worrying and catastrophizing will stop.
+
+You'll stop thinking that there's something wrong with you.
+
+And the need to try and 'fix' yourself will disappear.
+
+When you do this correctly...
+
+Your subconscious will believe that this relationship can happen for you.
+
+As a result, all of your thoughts, feelings and actions will come from a place of alignment.
+
+You will subconsciously make decisions that bring you and an awesome partner together.
+
+And the even better news?
+
+When you meet someone who's perfect for you - you won't overthink it or sabotage yourself.
+
+Because you truly believe that this can happen for you - at the deepest level of your subconscious.
+
+Want to save yourself more years or spinning your wheels feeling anxious and exhausted about love?
+
+[Pitch list close:] Drop an application for The Heart Attractor Program [here] and I'll be in touch.
+
+In this program, I will guide you through this exact process so that you can find someone awesome to marry, have children with and build a life with.
+
+Olly`},
+  nameit: {day:5, name:"Name it: intellectualization to Emotional Resonance", cta:"none",
+    rule:`Friday: name the problem, then the answer. Open "If you'd really like to meet someone to settle down with... But you can't seem to stop [the symptom: overthinking it / doubting it / pushing people away]." Promise to help solve it in this email. "This [symptom] is being driven by something called:" / "Intellectualization" / the psychiatrists' term line. 4 👉 thoughts in the shape "Maybe I need to [fix X] and then I'll meet my person". "But do you want to know what's really driving all of this?" Subconsciously, a part of us doesn't believe we can meet someone ("And you've probably felt that, right?"); that's why learning more makes it worse. "Using something called:" / "Emotional Resonance" / your subconscious comes to truly believe it, the symptom stops, you're back to the awesome, magnetic version of you, and thoughts, decisions and actions come from alignment. "And THIS is how you attract someone special to settle down with." Sign off "Have an awesome weekend,". 280 to 360 words. SUBJECT: "how to stop [the symptom]" (37%).`,
+    example:`subject "how to stop overthinking love" (37%)
+If you'd really like to meet someone to settle down with...
+
+But you can't seem to stop overthinking it.
+
+And you even know that overthinking it is not helping...
+
+I'm going to help you solve this - in this email.
+
+This overthinking is being driven by something called:
+
+"Intellectualization"
+
+This is the term psychiatrists use to describe how, when we feel uncomfortable emotionally...
+
+Our analytical mind jumps in to try and 'fix' it for us.
+
+In this mode, our inner voice gets extremely loud and there's always an underlying panic.
+
+With thoughts like:
+
+👉 Maybe I need to learn my attachment style and then I'll meet my person
+👉 Maybe I need to heal old wounds from my past and then I'll meet my person
+👉 Maybe I'm just not good enough and then I'll meet my person
+👉 Maybe I need to learn how to date better and then I'll meet my person
+
+But do you want to know what's really driving all of this overthinking and stress?
+
+Subconsciously, a part of us just doesn't believe that we can meet someone.
+
+And you've probably felt that, right?
+
+Because with all of the work you've done to make this happen - something surely should have worked out by now?
+
+This is why learning more and taking on more information consistently makes things worse.
+
+But here's the good news...
+
+Using something called:
+
+"Emotional Resonance"
+
+You can get your subconscious to truly believe that you can meet and settle down with someone special.
+
+And from that place - the overthinking stops.
+
+You get back to feeling like the awesome, magnetic and excited for life - version of you.
+
+All of your thoughts, decisions and actions now come from a place of alignment.
+
+And THIS is how you attract someone special to settle down with.
+
+Have an awesome weekend,
+
+Olly`},
+  question: {day:6, name:"One-line question", cta:"reply",
+    rule:`Saturday: one question, nothing else. "So I'd love to know..." then ONE question about where they'd love to be, or what's in the way, in their love life (a timeline, the life they want, the one thing stopping them). No sign-off, no story, no list, under 25 words. Replies give Olly their words. SUBJECT: one or two lowercase words with a question mark, like a text ("plan?").`,
+    example:`subject "plan?" (33%)
+So I'd love to know...
+
+Where would you love to be with a relationship by the end of 2027?`},
+  story: {day:0, name:"Doubts + my story", cta:"none",
+    rule:`Sunday: the doubt, told through Olly's own overthinking. Open "If you're struggling with [doubts / feeling stuck] right now... You're not alone." Their goal (someone awesome to marry, have children with and settle down with) and the doubt it can happen. Promise to take them through how to get rid of it. Say who it's most relevant for (single more than a year, done so much work on yourself, but still... nothing is happening). "What you are struggling with is something that I battled with for most of my life." / "That something is called:" / 'Intellectualization' / the psychiatrists' term line. It's covering up a deep lack of belief by forcing yourself to learn or do more; you end up with lots of knowledge and nothing to show for it. His proof, only these facts: he was a massive overthinker for most of his life, very knowledgeable about relationships but without the results; he worked on his emotional state every day, met Jules and they both just knew. Another sign: exhaustion and disillusion with dating, because the list of things to fix never ends. Close: solve the intellectualization, the doubts disappear, you believe it can happen - so it does. 300 to 400 words.`,
+    example:`subject "struggling with doubts?" (34%)
+If you're struggling with doubts right now...
+
+You're not alone.
+
+If your goal is to meet someone awesome to marry, have children with and settle down with...
+
+But you're really doubting if it can happen for you...
+
+Let me take you through what you can do to eliminate this doubt.
+
+All so that you can start living the life that you've been dreaming about for too long.
+
+This is going to be extremely relevant if you've been single for more than a year and feel like you've done so much work on yourself, but still...
+
+Nothing is happening.
+
+What you are struggling with is something that I battled with for most of my life.
+
+That something is called:
+
+'Intellectualization'
+
+Intellectualization is the term psychiatrists use to describe how, when we feel uncomfortable emotionally...
+
+Our analytical mind kicks in to try and fix it for us.
+
+But it never works - especially when it comes to relationships.
+
+Intellectualization is essentially trying to cover up for a deep lack of belief in what we want to happen...
+
+By forcing ourselves to learn or do more...
+
+Thinking that this will help us get the end result.
+
+But it never does.
+
+All that ends up happening, is that you end up with a lot of knowledge and information in your head...
+
+But with nothing to show for it.
+
+That was the story of my life for almost 30 years.
+
+Working so hard and feeling very knowledgeable about relationships...
+
+But never with the results to show for it.
+
+Another sign of intellectualization?
+
+At the end of all the learning and inner work - you typically feel exhausted and disillusioned with the whole dating world.
+
+Because the list of things to solve and fix never ends.
+
+If you solve this intellectualization, the doubts disappear.
+
+And when the doubts disappear, you believe it can actually happen - so it does.
+
+Talk soon,
+
+Olly`}
+};
+/* Personal story from his story bank (Olly, 2026-12-08: "a personal story every now and then that makes it more relatable,
+   written in a similar style to the other emails for the week"). Only his real moments (the My stories box), never invented. */
+EMAIL_TEMPLATES.mystory = {day:-1, name:"Personal story", cta:"none",
+  rule:`A personal story email: one real moment from Olly's life, told in the same voice and shape as his weekly emails, so it feels relatable and human. Shape: open straight into the moment ("So this happened at the weekend..." / "I've got to be honest..." / "Ever had one of those moments where..."), told plainly in short lines with the small real details he gave (who, where, what was said, what he felt), a bit of humour at himself if it fits (😂 at most once). Then the turn: "And it got me thinking..." to the reader's situation (someone who wants to marry, have children with and settle down with someone, has done so much work on themselves, and it still isn't happening). Then the lesson in his December terms: the overthinking / trying to 'fix' it is intellectualization, the real block is the subconscious belief that it can't happen for them, and Emotional Resonance (feeling it ahead of time, every day) is how that belief changes. Land it warm and certain, then "Talk soon," and "Olly". 220 to 380 words.
+STRICT: use ONLY the facts in THE STORY TO TELL below and these: he's Olly Henson, born and raised in the UK with Welsh heritage, lives in Cape Town with his wife Jules (from Cape Town); before Jules he was a massive overthinker; he worked on his emotional state every day, met Jules and they both just knew. Never invent people, places, dialogue or events, never mention a past relationship or breakup. If the story is thin, keep the story part short rather than padding it; if a detail is needed and missing, write a [square bracket placeholder] for Olly to fill. SUBJECT: a personal text, lowercase, 1 to 5 words, hinting at the moment ("bit random" got 46%).`,
+  example:EMAIL_TEMPLATES.story.example};
+function emailStories(){ return String(store.get("cig-email-stories", "") || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean); }
+// The next story not used yet (oldest first); starts again once every story has been told.
+function emailNextStory(mark){
+  const all = emailStories(); if (!all.length) return "";
+  let used = store.get("cig-email-stories-used", []); if (!Array.isArray(used)) used = [];
+  let pick = all.find(x => !used.includes(x.slice(0, 80)));
+  if (!pick) { used = []; pick = all[0]; }
+  if (mark) store.set("cig-email-stories-used", used.concat(pick.slice(0, 80)).slice(-200));
+  return pick;
+}
+function emailStoryBrief(story){
+  return story ? "\n\nTHE STORY TO TELL (Olly's own words; tell it in his voice, keep every fact, add none):\n\"" + story + "\""
+    : "\n\nTHE STORY TO TELL: Olly hasn't added a story yet. Write the email around a small everyday moment with [what happened], [where], [who was there] and [what I felt] placeholders for him to fill, never invented details.";
+}
+// A template as an email type for emailPrompt: his rule + his real email in that shape.
+function emailTplType(k, mark){
+  const p = EMAIL_TEMPLATES[k], st = k === "mystory" ? emailStoryBrief(emailNextStory(mark !== false)) : "";
+  return {group:"Email", tpl:k, cta:p.cta, pitchday:!!p.pitchday, formats:[p.name],
+    desc:k === "mystory" ? "One real moment from your life (from the My stories box), told in the style of your weekly emails." : "Olly's own template: " + p.name + ".",
+    rule:p.rule + st + "\n\nOLLY'S REAL EMAIL IN THIS SHAPE (follow its shape, rhythm and line lengths closely so he barely needs to edit; new angle, new moment, new words, a new subject; never reuse his sentences):\n" + p.example};
+}
+/* Variety (Olly, 2026-12-08: "they're just the same emails every week ... I still need some form of variation").
+   The templates stay the backbone, but each week: (1) every template gets a different ANGLE from its bank, (2) two days
+   become WILDCARDS from his best November shapes, and which days/templates step aside rotates, (3) the pitch-day SHAPE
+   rotates. All driven by the week number, so regenerating the same week keeps the same plan; "Shuffle this week" moves it on. */
+const EMAIL_ANGLES = {
+  monday: ["the real you vs the voice of intellectualization", "another week, another year: don't let time slip by", "the version of you your person meets", "Monday energy: decide how you'll feel this week, not what you'll do", "what your married friends had that you can have too: ease", "the week before Christmas / a new year coming (seasonal)", "stop waiting for permission to feel good about love"],
+  emotion: ["how long will it take to find someone?", "is dating even worth it? (pulled back from dating)", "why do I keep attracting people who won't commit?", "why does it always fizzle after a few months?", "the same story keeps repeating with different people", "what your emotions say about your next relationship", "how to know if it's coming (the signs)"],
+  notneed: ["you don't need to fix yourself first", "you don't need another book, course or podcast", "you don't need to date more (or quit the apps)", "you don't need to know your attachment style", "you don't need to be less picky", "you don't need to heal every wound first", "what your settled friends didn't do"],
+  nameit: ["how to stop overthinking love", "how to stop doubting it will happen", "why you keep picking apart every date", "why you feel stuck in your head around love", "why the right person never seems to show up", "why you sabotage it when it's going well", "why dating feels like a job"],
+  question: ["where would you love to be by the end of 2027?", "what's the one thing in the way right now?", "what have you tried that came closest?", "what does an ordinary Sunday with your person look like?", "what would change first once you've met them?", "what's the worst dating advice you've been given?", "how do you feel about love right now, in one word?"],
+  story: ["doubts: told through my overthinking years", "the nickname 'Onto the next thing!' (learning never ended)", "working on my emotional state every day before Jules", "the moment Jules and I both just knew", "what I'd tell my younger overthinking self", "why I stopped trying to fix myself", "knowledge vs results: my 30 years in my head"]
+};
+// Pitch day shapes (his Pitch day formats), one per week in turn.
+const EMAIL_PITCH_SHAPES = [
+  "The 3 steps (follow the template and his example closely)",
+  "What not to do vs what to do instead: a ❌ list of what they've been doing (forcing dates, fixing, learning more), then the 3 steps as what to do, then why it works (subconscious belief)",
+  "The problem and the solution: name intellectualization and the subconscious belief behind it, then Emotional Resonance and the 3 steps as the fix",
+  "Why it hasn't happened yet, and what to do instead: their story so far, the real reason (the subconscious doesn't believe it yet), then the 3 steps"
+];
+// Wildcards: his best November shapes (types already in the generator, with his real examples in EMAIL_VOICE).
+const EMAIL_WILDCARDS = [
+  {type:"Email · Ask them to reply", name:"Wildcard: personal reply email", note:"Like his 'i'm sorry' email (56%, his best): an honest, human reason he's writing ([what's happening this week] placeholder, never invented), one question about their struggle, he'll read and reply. Personal-text subject."},
+  {type:"Email · Belief breaking", name:"Wildcard: belief breaker", note:"Like 'the 5 year plan?' (46%): a moment ('Has anyone ever asked you if you're with someone...'), the small voice in quotes, the list of what they've tried, the friends who just met someone. Personal-text subject."},
+  {type:"Email · Personal story", name:"Wildcard: a bit about me", note:"Like 'bit random' (46%): a personal email about Olly (UK born, Welsh heritage, Cape Town, Jules, the massive overthinker), only his real facts. Personal-text subject."},
+  {type:"Email · Free value", name:"Wildcard: the moment + 3 steps", note:"Like 'I'm so happy for you!' (36%): a moment they know (engagement / baby / holiday photos in the group chat: happy for them, sad for themselves), then the 3 steps and a ✅ list of what it does."},
+  {type:"Email · The vision", name:"Wildcard: the vision", note:"One small, ordinary moment of life with their person (a Sunday, coming home), tied to how they feel now. Subject about their life, never about the email."}
+];
+function emailWeekIndex(){ const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000 + 3) / 7) + (Number(store.get("cig-email-week-shift", 0)) || 0); }
+function seededShuffle(a, seed){
+  let x = (seed * 2654435761) >>> 0; const r = () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b;
+}
+// "My week" plan: 7 days from today. Thursday = pitch day (its shape rotates), Saturday = one-line question, the other
+// 5 days = 3 of his templates + 2 wildcards, shuffled across the days; every template takes this week's angle.
+function emailWeekPlan(){
+  const w = emailWeekIndex(), d = new Date(), days = [];
+  for (let k = 0; k < 7; k++) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
+    days.push({wd:x.getDay(), iso:x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"),
+      label:x.toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"}), weekday:x.toLocaleDateString("en-GB", {weekday:"long"})});
+  }
+  const keep = seededShuffle(["monday", "emotion", "notneed", "nameit", "story"], w).slice(0, 3);
+  const wild = seededShuffle(EMAIL_WILDCARDS, w + 7).slice(0, 2);
+  const slots = seededShuffle(keep.map(k => ({key:k})).concat(wild.map((x, n) => n === 0 && w % 2 === 0 ? {key:"mystory"} : {wild:x})), w + 13);
+  // Monday motivation stays on Monday when it's in this week's set
+  const mi = slots.findIndex(s => s.key === "monday");
+  let si = 0;
+  const free = days.filter(x => x.wd !== 4 && x.wd !== 6), monDay = free.findIndex(x => x.wd === 1);
+  if (mi >= 0 && monDay >= 0) { const [m] = slots.splice(mi, 1); slots.splice(monDay, 0, m); }
+  return days.map((x, n) => {
+    if (x.wd === 4) return {...x, key:"steps", shape:EMAIL_PITCH_SHAPES[w % EMAIL_PITCH_SHAPES.length]};
+    if (x.wd === 6) return {...x, key:"question", angle:EMAIL_ANGLES.question[w % EMAIL_ANGLES.question.length]};
+    const sl = slots[si++] || {key:"nameit"};
+    if (sl.wild) return {...x, wild:sl.wild};
+    const a = EMAIL_ANGLES[sl.key] || [];
+    return {...x, key:sl.key, angle:a.length ? a[((w % a.length) + a.length) % a.length] : ""};
+  });
+}
+/* One day of "My week", tried up to 3 times (Olly, 2026-12-08: Monday was missing, one request had failed and was dropped
+   silently). A day that still fails shows up in the week bar with "Write the missing day". */
+let emailWeekCtx = null;
+async function emailWeekJob(plan, i, signal, part, topic, extraW){
+  const p = plan[i], nm = emailPlanName(p);
+  const tt = p.wild ? {...POST_TYPES[p.wild.type], tpl:"wild", cta:/reply/i.test(p.wild.type) ? "reply" : "none"} : emailTplType(p.key);
+  const nextPitch = plan[i + 1] && plan[i + 1].key === "steps";
+  const note = "\n\nTHIS IS " + p.label.toUpperCase() + "'S EMAIL (it goes out on a " + p.weekday + "; if the template mentions another day, change it), " + (i + 1) + " OF 7 in Olly's week (the others: " + plan.filter((x, j) => j !== i).map(x => x.label + " " + emailPlanName(x) + (x.angle ? " (" + x.angle + ")" : "")).join("; ") + ")."
+    + (p.angle ? "\nTHIS WEEK'S ANGLE for this template: " + p.angle + ". Build the whole email around it (the hook, their moment, the list, the subject). Keep the template's shape, but the reader must not feel it's last week's email again." : "")
+    + (p.shape ? "\nTHIS WEEK'S PITCH-DAY SHAPE: " + p.shape + "." : "")
+    + (p.wild ? "\nWILDCARD DAY (a break from the weekly templates): " + p.wild.note : "")
+    + (p.key === "notneed" || p.key === "nameit" ? (nextPitch ? "\nTomorrow is the pitch day: end with an open loop into it (\"I'll go into how to do this in more detail tomorrow.\")." : "\nNo open loop into tomorrow this time.") : "")
+    + "\nGive it its own subject, different from the rest of the week and from the emails already in the calendar.";
+  let err = null;
+  for (let k = 0; k < 3; k++) {
+    if (signal && signal.aborted) throw new Error("aborted");
+    try {
+      const r = await sampleFn.json(emailPrompt("Email · " + nm, tt, "", 1, part, topic) + prospectBrief("email") + note + extraW, {signal, cache: false});
+      const x = r && r.ideas && r.ideas[0];
+      if (x && typeof x.body === "string" && x.body.trim()) {
+        x.type = nm; x.date = p.iso; x.day = p.label + (p.angle ? " · " + p.angle : p.shape ? " · " + p.shape.split(" (")[0].split(":")[0] : "");
+        if (!tt.pitchday) delete x.close;
+        return x;
+      }
+    } catch (e) { err = e; if (signal && signal.aborted) throw e; }
+    await new Promise(r => setTimeout(r, 2000 * (k + 1)));
+  }
+  throw err || new Error("no email came back for " + p.label);
+}
+// Days of this week's plan with no email on screen
+function emailWeekGetCtx(){
+  // after a page refresh the plan is rebuilt from the week number (same week = same plan)
+  return emailWeekCtx || {plan:emailWeekPlan(), part:(PARTS.find(p => p[0] === $("part").value) || PARTS[0])[1], topic:$("topic").value.trim(), extraW:""};
+}
+function emailWeekMissing(ideas){
+  const dated = (ideas || []).filter(i => i && i.date); if (!dated.length) return [];
+  const plan = emailWeekGetCtx().plan, first = dated.map(i => i.date).sort()[0];
+  return plan.filter(p => p.iso >= first && !dated.some(i => i.date === p.iso));
+}
+async function emailWeekFill(btn){
+  const last = store.get("cig-ideas", null); if (!last) return;
+  const miss = emailWeekMissing(last.ideas); if (!miss.length) return;
+  btn.disabled = true; btn.textContent = "Writing " + miss.map(p => p.label).join(", ") + "…";
+  const {plan, part, topic, extraW} = emailWeekGetCtx();
+  const res = await Promise.allSettled(miss.map(p => emailWeekJob(plan, plan.findIndex(q => q.iso === p.iso), null, part, topic, extraW)));
+  const got = res.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
+  const cur = store.get("cig-ideas", last);
+  cur.ideas = cur.ideas.concat(got).sort((a, b) => String(a.date || "") < String(b.date || "") ? -1 : 1);
+  store.set("cig-ideas", cur); renderIdeas(cur.type, cur.ideas, "email");
+}
+function emailPlanName(p){ return p.wild ? p.wild.name : EMAIL_TEMPLATES[p.key].name; }
 function emailPrompt(type, t, fmt, n, part, topic){
   // "Only use this" (Olly, 2026-11-18): the best applicants' theme alone decides the email; every other option is ignored.
   const only = themeOnly();
@@ -2652,7 +3136,7 @@ function emailPrompt(type, t, fmt, n, part, topic){
     fmt = "whatever format tells the theme best"; part = "whichever part of the core message the theme leads into most naturally"; topic = "";
   }
   const pd = !only && t && t.pitchday;
-  const cta = only ? "auto" : pd ? "none" : $("emailCta").value;
+  const cta = only ? "auto" : pd ? "none" : (t && t.tpl && t.cta) || $("emailCta").value;
   const ctaRule = {
     auto: n > 1
       ? "Mix them like a normal week: most emails have no call to action, one may ask for a reply, and at most ONE in the batch invites people to apply (as the closing line or a P.S.). Say which is which."
@@ -2674,6 +3158,8 @@ WHO GETS THESE EMAILS
 - The only offer is The Heart Attractor Program, by application. Most emails don't mention it at all.${applicantThemesBrief(n)}
 
 ${EMAIL_VOICE}
+
+${EMAIL_DEC_VOICE}
 
 THE MECHANICS
 - One short sentence per line, with a blank line between lines (use \\n\\n).
@@ -2805,16 +3291,27 @@ async function emailBatch(signal){
   const n = Number($("count").value) || 3, type = $("type").value, t = POST_TYPES[type], fmt = $("format").value;
   const part = (PARTS.find(p => p[0] === $("part").value) || PARTS[0])[1], topic = $("topic").value.trim();
   const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  emailTplTypes();
+  if (t && t.rule === "WEEK") {
+    // My week (Olly, 2026-12-08): one email per day from today, each told its weekday's template; Thursday = pitch day
+    const plan = emailWeekPlan(), extraW = outlierBrief() + rejectBrief() + calBrief() + queueBrief() + emailBrief();
+    const res = await Promise.allSettled(plan.map((p, i) => emailWeekJob(plan, i, signal, part, topic, extraW)));
+    if (signal.aborted) throw new Error("aborted");
+    const ok = res.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
+    if (!ok.length && res[0] && res[0].reason) throw res[0].reason;
+    emailWeekCtx = {plan, part, topic, extraW};
+    return ok;
+  }
   let types;
   if (t && t.rule === "MIXED") {
-    const pool = Object.keys(POST_TYPES).filter(k => POST_TYPES[k] && POST_TYPES[k].group === "Email" && !POST_TYPES[k].pitchday && !/^(MIXED|RESULT)$/.test(POST_TYPES[k].rule));
+    const pool = Object.keys(POST_TYPES).filter(k => POST_TYPES[k] && POST_TYPES[k].group === "Email" && !POST_TYPES[k].pitchday && !POST_TYPES[k].tpl && !/^(MIXED|RESULT|WEEK)$/.test(POST_TYPES[k].rule));
     const bb = pool.filter(k => /Belief breaking/.test(k)), rest = shuffle(pool.filter(k => !/Belief breaking/.test(k)));
     types = []; for (let i = 0; i < n; i++) types.push(i % 3 === 0 && bb.length ? bb[0] : rest[i % rest.length]);
   } else types = Array(n).fill(type);
   const techs = shuffle(EMAIL_TECHS), auto = $("emailCta").value === "auto" && !(t && t.pitchday);
   const extra = outlierBrief() + rejectBrief() + calBrief() + queueBrief() + emailBrief();
   const jobs = types.map((ty, i) => {
-    const tt = POST_TYPES[ty], f = fmt || shuffle((tt && tt.formats) || [])[0] || "";
+    const tt = POST_TYPES[ty] && POST_TYPES[ty].tpl === "mystory" ? emailTplType("mystory") : POST_TYPES[ty], f = fmt || shuffle((tt && tt.formats) || [])[0] || "";
     const others = types.map((x, j) => j === i ? "" : (j + 1) + ": " + x.replace("Email · ", "")).filter(Boolean).join("; ");
     const note = "\n\nTHIS IS EMAIL " + (i + 1) + " OF " + n + " in a batch that goes out on different days (the others: " + others + "). Give it its own story, angle and opening. Subject line technique for this one: " + techs[i % techs.length] + "."
       + (auto ? (i === n - 1 && n >= 3 ? " It may end with a soft invitation to apply, or have no call to action." : " No invitation to apply in this one: no call to action, or ask for a reply.") : "");
@@ -3121,7 +3618,7 @@ $("go").onclick = async () => {
   try {
     const ideas = channel === "carousels" && (POST_TYPES[$("type").value] || {}).rule === "FROMPOST" ? await fromPostCarousel(mine.signal)
       : channel === "carousels" && (POST_TYPES[$("type").value] || {}).rule === "RESULT" ? await resultCarousel(mine.signal)
-      : channel === "email" && (Number($("count").value) || 3) > 1
+      : channel === "email" && ((Number($("count").value) || 3) > 1 || (POST_TYPES[$("type").value] || {}).rule === "WEEK" || EMAIL_TPL_NAMES[$("type").value])
       ? await emailBatch(mine.signal)
       : channel === "carousels" && (Number($("count").value) || 3) > 1 ? await carouselBatch(mine.signal)
       : channel === "reels" ? await reelBatch(mine.signal)
@@ -3483,6 +3980,8 @@ function renderIdeas(type, ideas, ch){
   const box = $("ideas"); box.textContent = "";
   const reelPairs = [];
   if (ch === "reels" && ideas.some(isPerfectReel)) box.appendChild(reelAllBar(reelPairs, type));
+  const emailPairs = [];
+  if (ch === "email" && ideas.some(i => i && i.date)) box.appendChild(emailWeekBar(emailPairs));
   const noun = ch === "stories" ? "Story" : ch === "skool" ? "Skool" : ch === "memes" ? "Meme" : ch === "email" ? "Email" : ch === "ytpost" ? "Community" : ch === "carousels" ? "Carousel" : "Reel";
   ideas.forEach(i => {
     if (ch === "reels" && isPerfectReel(i)) { const rc = reelCard(type, i, ch); reelPairs.push([rc, i]); box.appendChild(rc); return; }
@@ -3504,7 +4003,8 @@ function renderIdeas(type, ideas, ch){
       return;
     }
     if (typeof i.body === "string") {
-      const c = el("article", "card idea"), tname = (type === "Email · Mixed week" && i.type ? i.type : type).replace("Email · ", "");
+      const c = el("article", "card idea"), tname = (/^Email · (Mixed week|My week)/.test(type) && i.type ? i.type : type).replace("Email · ", "");
+      if (i.date) { emailPairs.push([c, i]); c.appendChild(el("p", "hint", "📅 " + (i.day || i.date))); }
       const ctaName = {none:"No call to action", reply:"Reply", training:"Training", apply:"Apply"}[i.cta] || "";
       c.append(el("span", "tag", ["Email", tname, i.technique ? i.technique + " subject" : "", ctaName, i.stage].filter(Boolean).join(" · ")), el("p", "hook", i.hook || ""));
       editableHook(c.querySelector(".hook"), i);
@@ -4159,6 +4659,41 @@ function connectButton(card, i){
    getPayload runs at the moment of the tap, so edits made to the title after the card appeared go across (Olly, 2026-10-28). */
 // a function, not a const: the community image maker builds its button before this line runs (a const here broke the page)
 function hubUrl(){ return "https://hub.ollyhenson.com/"; }
+/* Add the whole week to calendar (Olly, 2026-12-08): every email of "My week" in one link (#addemails), each on its own
+   date; the Thursday one fills that pitch day's Pitch + daily entries. Built at the tap, so edits go across. */
+function emailWeekPayload(c, i){
+  if (i._beforeQueue) i._beforeQueue();
+  const sub = c.querySelector(".hook");
+  const p = {subject:((sub && sub.textContent) || i.hook || "").trim(), body:fullEmail(i), type:i.type || "", date:i.date};
+  if (typeof i.close === "string" && i.close.trim()) { p.pitch = true; p.pitchBody = pitchEmail({body:fullEmail(i), close:i.close}); }
+  // a bare [word] becomes the tracked application link in the Hub ([word](apply) -> emExpand), so no 🔗 step for the pitch
+  const lk = t => String(t || "").replace(/\[([^\]\n]{1,40})\](?!\()/g, "[$1](apply)");
+  if (p.pitchBody) p.pitchBody = lk(p.pitchBody);
+  return p;
+}
+function emailWeekBar(pairs){
+  const bar = el("div", "row reelall"), go = el("a", "btn small primary", "Add the whole week to calendar"), note = el("span", "hint", "Edit any email first (Save), then one tap puts all 7 on their days in the Hub. Then tap 📨 Send all drafts to GHL there.");
+  const live = () => pairs.filter(([c]) => c.isConnected);
+  const link = () => hubUrl() + "#addemails=" + encodeURIComponent(JSON.stringify(live().map(([c, i]) => emailWeekPayload(c, i))));
+  go.target = "_blank"; go.rel = "noopener";
+  const refresh = () => { const n = live().length; go.textContent = "Add the whole week to calendar (" + n + ")"; go.href = link(); };
+  go.addEventListener("pointerdown", refresh); go.addEventListener("focus", refresh);
+  go.addEventListener("click", () => { refresh(); setTimeout(() => { go.textContent = "✓ Week sent to calendar"; }, 50); });
+  setTimeout(refresh, 0);
+  const sh = el("button", "btn small", "🔀 Shuffle this week");
+  sh.title = "Different templates, wildcards, angles and pitch shape for this week. Then press Generate again.";
+  sh.onclick = () => { store.set("cig-email-week-shift", (Number(store.get("cig-email-week-shift", 0)) || 0) + 1); sh.textContent = "✓ Shuffled: press Generate again"; };
+  bar.append(go, sh, note);
+  // a day that failed to write (shown after the cards are drawn)
+  setTimeout(() => {
+    const last = store.get("cig-ideas", null), miss = last ? emailWeekMissing(last.ideas) : [];
+    if (!miss.length) return;
+    const fb = el("button", "btn small primary", "✍️ Write the missing day" + (miss.length > 1 ? "s" : "") + " (" + miss.map(p => p.label).join(", ") + ")");
+    fb.onclick = () => emailWeekFill(fb);
+    bar.prepend(fb);
+  }, 0);
+  return bar;
+}
 function hubButton(kind, getPayload){
   const a = el("a", "btn small", "Add to calendar");
   const link = () => hubUrl() + "#add" + kind + "=" + encodeURIComponent(JSON.stringify(getPayload()));
