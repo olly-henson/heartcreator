@@ -1778,6 +1778,25 @@
   .recbtns button{ padding:16px 8px; border-radius:14px; border:1px solid var(--border-soft); background:var(--surface-2); color:var(--text); font:inherit; font-size:16px; font-weight:600; cursor:pointer; }
   .recbtns button.recdone{ background:var(--good); color:#08210f; border-color:transparent; font-weight:800; }
   .recbtns button:disabled{ opacity:.35; cursor:default; }
+  /* Reel structure sheet (Olly 2026-12-09): the 11 Nov top Reel's 8 parts, opened from the Record tab's top right */
+  .recstruct{ position:fixed; inset:0; z-index:60; background:var(--surface-solid); color:var(--text); overflow-y:auto; padding:16px 16px 40px; }
+  .recstruct[hidden]{ display:none; }
+  .rs-in{ max-width:720px; margin:0 auto; }
+  .rs-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:-16px; background:var(--surface-solid); padding:12px 0; }
+  .rs-head h2{ margin:0; font-size:22px; }
+  .rs-head button{ background:var(--surface-2); color:var(--text); border:1px solid var(--border-soft); border-radius:10px; padding:10px 14px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; min-height:44px; }
+  .rs-sub{ color:var(--text-muted); font-size:15px; margin:0 0 14px; }
+  .rs-part{ border:1px solid var(--border-soft); border-radius:14px; background:var(--surface-2); margin:0 0 10px; }
+  .rs-part summary{ list-style:none; cursor:pointer; padding:14px 16px; display:grid; grid-template-columns:30px 1fr; gap:10px; }
+  .rs-part summary::-webkit-details-marker{ display:none; }
+  .rs-n{ width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .rs-t{ font-weight:800; font-size:18px; line-height:1.25; }
+  .rs-t small{ display:block; font-weight:500; font-size:16px; color:var(--text-muted); margin-top:3px; line-height:1.4; }
+  .rs-lines{ padding:0 16px 14px 56px; font-size:16px; line-height:1.5; }
+  .rs-lines p{ margin:0 0 8px; }
+  .rs-lines time{ color:var(--accent-2); font-weight:600; margin-right:6px; }
+  .rs-dont{ border-radius:14px; padding:14px 16px; background:rgba(224,90,90,.12); border:1px solid rgba(224,90,90,.35); font-size:16px; line-height:1.5; margin-top:14px; }
+  .rs-dont b{ display:block; margin-bottom:4px; }
   /* In-Hub recording (2026-11-05) */
   .recopen{ align-self:flex-start; padding:14px 20px; border-radius:14px; border:0; background:#e04fd6; color:#1a0b24; font:inherit; font-size:17px; font-weight:800; cursor:pointer; }
   .clips{ display:flex; flex-direction:column; gap:8px; }
@@ -2764,9 +2783,34 @@ https://www.instagram.com/attractwitholly
   <!-- Record tab (Olly, 2026-11-04: "make that a tab ... to save having too many apps"): today's hooks, one at a time -->
 <div id="tab-record" class="tabpanel" hidden="">
 <div class="recov" id="recOverlay">
-  <div class="rectop"><span id="recCount"></span></div>
+  <div class="rectop"><span id="recCount"></span><button type="button" id="recStructBtn">📋 Structure</button></div>
   <div class="recmain" id="recMain"></div>
   <div class="recbtns"><button type="button" id="recPrev">← Back</button><button type="button" class="recdone" id="recDone">✓ Recorded</button><button type="button" id="recSkip">Skip →</button></div>
+</div>
+<!-- Reel structure (Olly 2026-12-09): the 8 parts of the 11 Nov top Reel "How to stop doubting that you'll meet someone"
+     (1,592 likes, 708 comments). Tap a part to see what he actually said. Static text, nothing saved. -->
+<div class="recstruct" id="recStruct" hidden>
+ <div class="rs-in">
+  <div class="rs-head"><h2>Reel structure</h2><button type="button" id="recStructClose">✕ Close</button></div>
+  <p class="rs-sub">From your best Reel (11 Nov, "How to stop doubting that you'll meet someone"). Your 3 Nov best ("Before you give up on finding love") follows the same shape. Aim for 2:40 to 3:00. Tap a part to see what you said.</p>
+  <details class="rs-part"><summary><span class="rs-n">1</span><span class="rs-t">Hook<small>Read the cover line word for word.</small></span></summary>
+   <div class="rs-lines"><p><time>0:01</time>How to stop doubting that you'll meet someone.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">2</span><span class="rs-t">Who it's for + their pain<small>Marriage and children, their pain, "one to five years", "done a load of work on yourself".</small></span></summary>
+   <div class="rs-lines"><p><time>0:03</time>If right now it's a really big priority for you to settle down and meet someone, and that includes getting married and having children and building an amazing life together, but it feels like no matter what you do, you can't stop doubting it's going to happen.</p><p><time>0:13</time>And if this has been going on for one, two, three, even five years plus, and you've done a load of work on yourself, I want you to look at this differently.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">3</span><span class="rs-t">Promise (one line)<small>"What's going on, then 3 steps." Keep it small.</small></span></summary>
+   <div class="rs-lines"><p><time>0:20</time>I'm going to tell you what is actually going on, then I'm going to give you the solution in three steps that you can follow to turn things around.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">4</span><span class="rs-t">One cause: intellectualization<small>"The term psychiatrists use for when we feel uncomfortable emotionally… our analytical mind kicks in. Because deep down we don't believe it can happen, it feels uncomfortable, so we feel we have to fix ourselves." Belief = one line inside it, not its own section. Then their "maybe I need to…" list.</small></span></summary>
+   <div class="rs-lines"><p><time>0:26</time>So these doubts are as a result of something called intellectualization.</p><p><time>0:30</time>That is the psychiatrist term for when we feel uncomfortable emotionally about situation in our lives, we tend to move up into our analytical mind to try and fix things to take away the discomfort.</p><p><time>0:41</time>So when we feel a sense of loneliness, when we have those days where we're worried, we put our attention into different things. We put our attention into this PDF. Maybe I need to learn my attachment style. Maybe I need to try manifestation. Maybe I need to release some childhood trauma, right?</p><p><time>0:54</time>And we do all this work on ourselves, which is really cool, but it's ultimately never helping us deal with the doubts. We still keep doubting it. We still don't believe it's possible.</p><p><time>1:02</time>And then the ladder of things we feel like we have to do to fix, to meet our person, it's just getting bigger every single day, which is way too much and way too exhausting.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">5</span><span class="rs-t">Relief<small>"Your happy friends aren't perfect. You don't need to fix yourself."</small></span></summary>
+   <div class="rs-lines"><p><time>1:09</time>All the people you know in your world, your friends and your family who have settled down and met their partners, they are not flawless. They did not fix every single thing about themselves before they met someone. Right?</p><p><time>1:18</time>In fact, some of the people I know need to do more work than anyone, but they're really happy in their relationships.</p><p><time>1:23</time>So this is telling you that you don't need to fix yourself</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">6</span><span class="rs-t">One science line<small>Fight or flight, high beta, or "your body is your subconscious mind".</small></span></summary>
+   <div class="rs-lines"><p><time>1:26</time>and that over intellectualization, which is almost a slight fight or flight response. And there's a brainwave type linked with it called high beta.</p><p><time>1:33</time>So in this mode, you're scattered attention and time feels like it's flying by and you never commit to anything where you do things. And then you, you feel like you still don't feel confident. This is a telltale sign.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">7</span><span class="rs-t">The fix + the after<small>Name emotional resonance, then paint how life feels. The 3 steps can go here, kept quick (about 40s), or be left for the CTA. Your two best did one each.</small></span></summary>
+   <div class="rs-lines"><p><time>1:44</time>So what you need to do here is develop something called emotional resonance.</p><p><time>1:47</time>Emotional resonance is going to take you out of this intellectualizing everything and stressing and worrying and doubting in this case, and it's going to get your body to feel like you're already in the relationship you want to be in, which is going to shift that brainwave pattern back into normal mode.</p><p><time>2:00</time>You're going to turn up as your true authentic self. You're going to feel more like your heart base rather than head base, rather than everything being rational. You get to show up as the real you. People are going to pick up on that vibe.</p><p><time>2:10</time>You're going to see more synchronicities, more opportunities. You're going to feel like life is working more in your favor and opportunities start coming your way because you're not over-analyzing the process.</p></div></details>
+  <details class="rs-part"><summary><span class="rs-n">8</span><span class="rs-t">CTA<small>The Feeling Finder gives the 3 steps. Comment FEELING, or DM it "to keep it private".</small></span></summary>
+   <div class="rs-lines"><p><time>2:20</time>If you want some help with this, I've got a free tool called the Feeling Finder that will take you through the three steps you need to develop emotional resonance, which are getting clear on your relationship, getting clear on the emotions you need to feel, and then teaching you how to feel them.</p><p><time>2:32</time>It'll give you a step by step of what you need to do every day.</p><p><time>2:34</time>If you want access to that, just comment feeling below, or if you want to keep it private, just send me a DM with the word feeling. I'll send it to you.</p></div></details>
+  <div class="rs-dont"><b>Don't</b>Turn the subconscious belief into a second section · blame them ("unattractive", "repelling") · make big promises ("remove it completely") · drag the steps out.</div>
+ </div>
 </div>
 </div>
 
@@ -2957,7 +3001,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261208200855"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261209101029"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -9718,6 +9762,14 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function openRecord(){ recIdx = 0; recList = []; goTab("record"); renderRecord(); }
   document.getElementById("recPrev").addEventListener("click", function(){ if (recIdx > 0) { recIdx--; renderRecord(); } });
   document.getElementById("recSkip").addEventListener("click", function(){ if (recIdx < recList.length - 1) { recIdx++; renderRecord(); } });
+  // Reel structure sheet (Olly 2026-12-09): opens over the Record tab, Close or Esc shuts it
+  (function(){
+    var sheet = document.getElementById("recStruct");
+    function shut(){ sheet.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("recStructBtn").addEventListener("click", function(){ sheet.hidden = false; sheet.scrollTop = 0; document.body.style.overflow = "hidden"; });
+    document.getElementById("recStructClose").addEventListener("click", shut);
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !sheet.hidden) shut(); });
+  })();
   document.getElementById("recDone").addEventListener("click", function(){
     var idea = recList[recIdx];
     if (!idea) return;
