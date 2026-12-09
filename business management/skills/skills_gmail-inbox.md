@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Keep Olly's Gmail inbox at zero. This covers three operations:
-1. **Clearing** — archiving everything currently in the inbox
-2. **Filtering** — routing future emails to the correct labels automatically
-3. **Bulk deleting** — removing junk/promotional emails from labels
+Keep Olly's Gmail inbox down to what he actually needs to see. This covers three operations:
+1. **Sorting**: moving everything else into the right label and out of the inbox
+2. **Filtering**: routing future emails automatically (only when Olly asks for a filter)
+3. **Bulk deleting**: removing junk from labels
 
-All three have been completed as of 2026-06-30. Use this file to maintain the system or rebuild it from scratch.
+Last full sort: 2026-12-09 (inbox several hundred → ~33).
 
 ---
 
@@ -16,16 +16,62 @@ All three have been completed as of 2026-06-30. Use this file to maintain the sy
 | Label | Gmail ID | What goes here |
 |---|---|---|
 | Clients | Label_1 | Skool DMs and client messages |
-| Business | Label_2 | Canva, Revolut, Google Workspace, Zapier alerts |
-| Newsletters | Label_3 | ManyChat, Bana Hwinn, Zapier, Gareth Lamb, HeartMath |
+| Business | Label_2 | Service notices: Stripe, Cloudflare, Meta account notices, Calendly, Google accounts/Cloud, Kourse, HostGator, Atlassian, Instagram security |
+| Newsletters | Label_3 | Marketing and creator emails: David Boland, other people's Skool groups, Runway, vidIQ, Zapier, HeartMath, Howler promos |
 | Client Program | Label_4 | Client progress reports and check-in emails |
-| Applications | Label_6083342795714502079 | Coaching application notifications |
+| Expenses | Label_5 | Receipts and invoices: Meta ad receipts, Cloudflare, Canva, Stripe tax invoices, payment failures (created 2026-12-09) |
+| Applications | Label_6083342795714502079 | Old application notifications (new ones stay in the inbox, see Rules) |
+| Community | Label_4891073848573469279 | Emails from Olly's OWN Skool groups (Heart Attractor, Attraction Formula) |
+| Regulate for Relief Progress | Label_6091067909769489717 | "X has started The Regulate Meditation/Program" notifications |
 
 ---
 
-## Part 1 — Clearing the inbox
+## Rules and Constraints
 
-### Fastest method: bulk archive via Chrome MCP
+- **Use the Gmail connector (`mcp__claude_ai_Gmail__*`); it works without the Chrome extension.** Don't ask Olly to reconnect Chrome for inbox work. Why: 2026-12-09 he asked "do you need me to add [the Chrome extension]?" and the connector did the whole job.
+- **What stays in the inbox:**
+  - Hub "🔔 Reminder:" emails (Olly 2026-12-09: "the notifications from the hub in the inbox for now").
+  - Anything starred (Olly stars things he wants to find). Add `-is:starred` to every bulk query.
+  - Real people's conversations (applicants replying, refunds, support threads with a person).
+  - NEW applications. Olly: "from now on, obviously, the applications still come into the inbox, but current applications that are in there, just filter them into a folder for now."
+- **"Filter them into a folder" means label + archive the ones there now, NOT a Gmail filter.** Only create a filter when Olly says the word filter AND says future emails should skip the inbox.
+- **When Olly wants to find an important email, star it** and give him the exact subject line. Why: "I need to star it, S-T-A-R, so I can see where it is in the inbox".
+- **Before acting on an account email (Meta, Google, Stripe), check WHICH account it is about** (name + ID in the email vs the current business account) and say so first. Why: the 2026-12-09 Meta "Ads will pause" email was for the old "Olly Rees" ad account, not Heart Creator; Olly spotted it ("this is probably from the other ad account").
+- **Self-sent emails (from me to me: broadcast tests, GHL test sends, links he mailed himself) → archive, no label.** They stay searchable with `from:me to:me`. Exception: Regulate start notifications get their label.
+- **Login / verification codes → trash** (Skool, Daily Practice, Microsoft reset codes). They are useless after 30 minutes.
+- Receipt vs notice: anything with an amount paid or due = Expenses; anything about an account or service with no amount = Business.
+- Trash with `trash_thread`, not by adding a TRASH label.
+
+### Never
+- Never archive a Hub "🔔 Reminder:" email. (2026-12-09 I archived 6 before Olly's correction and had to put them back.)
+- Never archive or label-and-archive a starred thread in a bulk pass, even if it fits a category (e.g. starred application emails). Ask first.
+- Never create a Gmail filter that sends new applications past the inbox. Filter 3 below is overridden.
+- Never send Olly to a styled page alone when he asks to "see" an email: make the page AND tell him where the real email is (subject line, starred).
+
+---
+
+## Process: a full inbox sort (Gmail connector)
+
+1. `search_threads(query: "in:inbox -is:starred -subject:\"Reminder:\"", view: THREAD_VIEW_SUMMARY, pageSize: 50)` to see what's there, grouped by sender.
+2. For each group, collect IDs with `THREAD_VIEW_IDS_ONLY` and an `OR`ed `from:` query (e.g. `from:runwayml.com OR from:loom.com`).
+3. `label_thread(labelIds:[<label>])` for every ID, then `unlabel_thread(labelIds:["INBOX"])`. Run each batch of ~40 calls in parallel.
+4. Order that worked: Expenses → codes to trash → Applications → Community → Newsletters → Business → self-sent → whatever is left.
+5. Finish with `in:inbox -subject:"Reminder:"` and report a table of counts per label, what's left in the inbox and any starred item that looked like it belonged in a label (ask, don't move).
+
+### Example: a good end-of-sort report (2026-12-09)
+| Label | Count | What |
+|---|---|---|
+| Applications | 101 | old applications (new ones still arrive in the inbox, no filter) |
+| Newsletters | ~133 | David Boland, other Skool groups, Runway… |
+| Expenses | 14 | Meta receipts, Cloudflare/Canva/Stripe invoices |
+
+…then "Left in the inbox: Hub reminders, starred, real conversations" and one closing question about the 11 starred applications.
+
+---
+
+## Part 1: Clearing the inbox (older Chrome methods, fallback only)
+
+### Bulk archive via Chrome MCP
 
 This archives everything in one action. Use when the inbox has more than a handful of threads.
 
@@ -103,9 +149,9 @@ These filters auto-route incoming emails and skip the inbox. They were created v
 **Subject contains:** `sent you a message`
 **Action:** Apply label: Clients, Skip inbox
 
-#### 3. Applications
-**Subject contains:** `New Application OR Application received`
-**Action:** Apply label: Applications, Skip inbox
+#### 3. Applications (OVERRIDDEN 2026-12-09)
+~~**Subject contains:** `New Application OR Application received` → Apply label: Applications, Skip inbox~~
+Olly wants new applications in the inbox. If this filter still exists and catches "New Heart Attractor Application", ask Olly before deleting it; never recreate it.
 
 #### 4. Client Program
 **Subject contains:** `progress report OR monthly report`
@@ -167,10 +213,7 @@ The following categories were trashed. Use as a reference for what is safe to de
 ### How to trash threads
 
 ```
-mcp__7d957388-e67d-4624-a384-026aa05d562a__label_thread(
-  threadId: "<thread_id>",
-  labelIds: ["TRASH"]
-)
+mcp__claude_ai_Gmail__trash_thread(threadId: "<thread_id>")
 ```
 
 This moves to trash (recoverable for 30 days). Do not permanently delete — that is prohibited.
@@ -181,5 +224,8 @@ This moves to trash (recoverable for 30 days). Do not permanently delete — tha
 
 - ManyChat Pro trial ended 2026-07-01
 - Skool `noreply@skool.com` handles both DMs (labelled Clients) and digests (archived) — filters 2 and 7 handle the split
-- After any inbox clearing session, run `search_threads(query: "in:inbox")` to confirm inbox is at zero
+- After any sort, run `search_threads(query: "in:inbox -subject:\"Reminder:\"")` to check only starred + real conversations are left (inbox zero is no longer the goal)
 - Google Workspace storage was at 88% as of 2026-06-29 — worth monitoring
+
+<!-- Changelog 2026-12-09 (inbox sort + Meta email): Olly asked to sort the inbox into folders and to file receipts under a new Expenses label. Lessons added: Gmail connector works without Chrome (moved Chrome methods to fallback); Hub reminders, starred threads, real conversations and NEW applications stay in the inbox; "filter into a folder" = label + archive, not a Gmail filter; star an email he wants to find; check which account an account email is about (old Olly Rees Meta account mix-up); self-sent tests archived unlabelled; codes trashed; full-sort process + report example; label table updated (Expenses, Community, Regulate). Overridden: filter 3 (applications skip inbox), the inbox-zero goal and the label_thread TRASH method. -->
+
