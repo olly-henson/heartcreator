@@ -179,6 +179,18 @@ Caption rules (apply to both types):
 
 ## Rules and Constraints
 
+### Reel structure: talking head (2026-12-09, from the two top Reels)
+Source: "Before you give up on finding love" (3 Nov, ~88k views, `marketing/reel-stats/videos/outlier_2026-11-03_DfSUxAVI87k.txt`) and "How to stop doubting that you'll meet someone" (11 Nov, 1,592 likes / 708 comments, `reels/inbox/8f3a3969693b.words.json`). Six remakes of the same hook scored 13-70 in `tools/top-reels.mjs`, so the hook alone isn't the reason. Olly records from the Hub Record tab → 📋 Structure (same 8 parts, with his own lines).
+1. Hook: read the cover line word for word.
+2. Who it's for + their pain: marriage and children, their pain in their words, "one, two, three, even five years", "done a load of work on yourself".
+3. Promise, one small line: "I'll tell you what's going on, then give you the solution."
+4. ONE cause, always intellectualization ("the term psychiatrists use…"). The subconscious belief goes in as ONE line saying why it feels uncomfortable ("because deep down part of you doesn't believe this can happen"), then their "maybe I need to…" list.
+5. Relief: friends and family who settled down aren't flawless, so you don't need to fix yourself.
+6. One science line: fight or flight / high beta / "your body is your subconscious mind".
+7. The fix (emotional resonance) + paint the after (real you, heart not head, opportunities). The 3 steps are optional here, kept to ~40 s.
+8. CTA: Feeling Finder gives the 3 steps; comment FEELING, or DM FEELING "to keep it private".
+Length 2:40 to 3:00.
+
 ### Voice and Tone
 - Plain, direct and specific — Olly's voice is calm and credible, not hyped or inspirational
 - No academic or abstract language: "at the conscious level", "framework for change", "higher vibrational state" — use the plain version Rachel would actually say
@@ -186,6 +198,11 @@ Caption rules (apply to both types):
 - Write as if speaking directly to one person who has been trying for a long time and hasn't been able to figure out why it's not working
 
 ### Never
+- Never stack two causes in a Reel (intellectualization AND a separate subconscious-belief section). The flopped remakes gave the belief its own 30-60 s. Olly 2026-12-09: intellectualization is the cause, the belief is tied in as one line because it's what he pitches.
+- Never blame the viewer ("it's making you unattractive", "you're repelling people", "another five years with nothing to show for it"). Neither top Reel does; the remakes that flopped did.
+- Never make big promises in the promise line ("remove it completely", "I'll solve all of that for you", "make sure you meet someone perfect").
+- Never turn one Reel into a structural rule. On 2026-12-09 "don't teach the 3 steps" came from the 11 Nov Reel alone and was wrong (the 3 Nov Reel teaches them). Compare at least two winners against their flopped remakes first.
+- Never assume a Reel posted straight from the Instagram app is missing: `yt-dlp` downloads his public Reels (instagram.com/p/<code>), then faster-whisper `small.en` transcribes (pass numpy audio: the file path hits an av.open bug).
 - Never assume Rachel knows the science or theory behind a technique — she may know the technique without understanding why it works
 - Never open a hook with a statistic or scientific fact — science goes inside the Reel as proof
 - Never use "it's not what you think" or "here's the truth" or similar overused marketer transitions — use natural phrasing instead
@@ -197,7 +214,7 @@ Caption rules (apply to both types):
 - Never use the TRIAL CTA line on a List building Reel, or the HEART/free meditation CTA line on a Free Trial/1-2-1 Coaching Reel — check the Aim field first, and check the keyword matches the Aim (HEART = list-building only, TRIAL = trial/paid offer only). Corrected 2026-07-17 (under the old naming) and reconfirmed 2026-07-29 under the new HEART/TRIAL split: using the wrong keyword sends traffic to the wrong ManyChat flow entirely, not just the wrong wording
 - Never write a title that could belong to a generic self-help Reel — it must name the niche (reality creation, conscious creation, subconscious, manifestation) so Rachel identifies it as specifically for her. Example (2026-07-10): "You've read all the books. Still nothing's changed" was rejected as too vague — it could apply to any self-help content. Fixed by naming the niche directly: "You've read every manifestation book. Still nothing's changed". Test: could this title apply to a fitness or productivity Reel too? If yes, it needs a niche word
 - Never default to a metaphor title when a direct aspirational title is available — metaphors require decoding; direct Promised Land language communicates instantly
-- Never paraphrase the fixed CTA lines (2026-07-29, replaces the earlier single HEART-only rule) — exact wording:
+- ~~SUPERSEDED 2026-11-05: every Reel now ends on FEELING (memory feedback_reels_cta_feeling); HEART/TRIAL below are historical only.~~ Never paraphrase the fixed CTA lines (2026-07-29, replaces the earlier single HEART-only rule) — exact wording:
   - HEART (list-building): *"Comment 'HEART' below if you'd like access to my free Heart Activation Meditation that will help you start feeling your future as real."*
   - TRIAL (trial/paid offer): *"Comment 'TRIAL' below for seven days trialling The Creation Formula Meditation that will help you feel your future as real."*
   
@@ -206,6 +223,8 @@ Caption rules (apply to both types):
 - Never set a Date on a new entry — Olly chooses dates as he goes
 
 ### Process
+- **Recording guidance for talking-head Reels = the 8-part structure above, summed up in 8 short lines.** Olly asked "sum it up super simple" after a long version: lead with the short list, details only if asked. He freestyles: give the shape and an example to freestyle from, never a script to read.
+- **To find why a Reel won:** pull the transcript (reels/inbox/<id>.words.json, or yt-dlp for app-posted Reels), compare it with remakes of the same hook (`node tools/top-reels.mjs 40 300 | grep`), and look at structure, cause count, tone and promise size, not the hook.
 - **Read this file in full before drafting any caption** — never work from memory. CTA wording and hashtags are fixed and must be taken directly from this file, not recalled. If you draft a caption without reading this file first, the CTA and hashtags will be wrong.
 - **Before finalizing any caption that names the paid offer, cross-check the current name against the About Page live copy (`project_about_page_bio` memory) — don't trust this skill file's fixed CTA lines to already be current.** Lesson from 2026-07-29: the offer was renamed "Heart Creator Program" → "The Creation Formula" the same day the CTA lines were last updated here, and the fixed-hashtag set drifted out of sync with Olly's actual live caption independently of any skill-file edit. Product/mechanism names and hashtag sets get renamed by Olly directly in his live captions before this file is told about it — treat this file as usually-current, not always-current, for anything naming the offer.
 - Lock the title before writing the hook — the hook follows the approved title, not a draft
@@ -497,3 +516,5 @@ Updated from reviewing all corrections Olly made during the first Instagram Reel
 - Rules and Constraints section: added as new standalone section with Voice/Tone rules, Never list, and Process rules
 - Approved Examples section: added with one approved hook and three rejected examples with reasons
 - No rules removed — no previous rules were explicitly overridden
+
+<!-- 2026-12-09 skill review (Reel structure session): added "Reel structure: talking head" from the 3 Nov + 11 Nov top Reels vs their flopped remakes; Never rules for one cause, no blame, small promise, no rule from one Reel (my "don't teach the steps" claim was wrong and corrected once the 3 Nov transcript came in), yt-dlp for app-posted Reels; Process: super-simple summary first (Olly: "sum it up super simple"), how to analyse a winner. Olly's decision: intellectualization is always the cause, subconscious belief tied in as one line. Marked the HEART/TRIAL fixed-CTA rule superseded by FEELING (2026-11-05). -->

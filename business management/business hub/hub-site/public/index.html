@@ -1844,7 +1844,7 @@
     <div class="titleblock">
       <span class="eyebrow">Heart Attractor</span>
       <h1>Business Hub</h1>
-      <p>MRR, content and delivery — one place for the numbers that run the community.</p>
+      <p>Everything in one place</p>
     </div>
     <div class="saveblock">
       <div class="savebtns">
@@ -3001,7 +3001,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261209101029"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261209113001"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -13560,6 +13560,21 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     ["tag", "GHL: Feeling Finder sign-ups with UTM source meta get the tag meta ad"],
     ["live", "Build the campaign, set it live and put the start date at the top of this tab"]
   ];
+  // Live Meta numbers (2026-12-09): /api/meta-ads (read-only system user key). When they load, spend / impressions /
+  // 3-second plays / visits / Meta leads come from Meta and the typed weekly log is ignored in the sums (kept as a fallback).
+  var adMeta = null, adMetaBusy = false;
+  function adLive(){ return !!(adMeta && adMeta.ok && adMeta.ads); }
+  function adMetaFetch(force){
+    if (adMetaBusy) return;
+    if (adLive() && !force) return;
+    adMetaBusy = true;
+    fetch("/api/meta-ads" + (force ? "?fresh=1" : ""), { cache:"no-store" }).then(function(r){ return r.json(); })
+      .then(function(d){ adMeta = d && d.ok ? d : { ok:false, error:(d && d.error) || "no data" }; })
+      .catch(function(e){ adMeta = { ok:false, error:String(e) }; })
+      .then(function(){ adMetaBusy = false; renderAds(); try { renderTargets(); } catch(e){} });
+  }
+  // a Meta ad belongs to a Hub ad when its name starts with the Hub ad's short name ("give-up-on-love | Sign up button")
+  function adMetaMatch(m, ad){ var c = String(ad.code || "").toLowerCase(); if (!c) return false; var n = String(m.name || "").toLowerCase(); return adSlug(n.split("|")[0]) === c || n.indexOf(c) === 0; }
   var adBusy = false, adDraft = { date:"", ad:"", spend:"", impr:"", hook:"", lpv:"", leads:"" }, adNewAd = { name:"", code:"" };
   function adState(){ var a = state.ads = state.ads || {}; a.ads = a.ads || []; a.log = a.log || []; a.steps = a.steps || {}; if (!a.daily) a.daily = 5; return a; }
   function adId(){ return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -13570,6 +13585,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function adCode(c){ return String(c || "").toLowerCase().replace(/^(comment|button)-/, ""); }
   function adPeople(){ return (tgSrc && tgSrc.ok && tgSrc.ads) ? tgSrc.ads : null; }
   function adFetch(force){
+    adMetaFetch(force);
     if (adBusy) return;
     if (adPeople() && !force) return;
     adBusy = true; renderAds();
@@ -13585,7 +13601,12 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // totals for every ad (ad = null) or one ad
   function adSum(ad){
     var A = adState(), s = { spend:0, impr:0, hook:0, lpv:0, leads:0, signups:0, applied:0, joined:0, annual:0, cash:0, first:0, ltv:0 };
-    A.log.forEach(function(r){ if (ad && r.ad !== ad.id) return; s.spend += +r.spend || 0; s.impr += +r.impr || 0; s.hook += +r.hook || 0; s.lpv += +r.lpv || 0; s.leads += +r.leads || 0; });
+    if (adLive()){
+      adMeta.ads.forEach(function(m){ if (ad && !adMetaMatch(m, ad)) return; s.spend += m.spend; s.impr += m.impr; s.hook += m.hook; s.leads += m.leads; s.clicks = (s.clicks || 0) + (m.clicks || 0); s.links = (s.links || 0) + (m.links || 0); });
+      // visits = the page's own counter (Meta's landing page views undercount on iPhone), matched by short name
+      Object.keys(adMeta.visits || {}).forEach(function(c){ if (ad && c !== String(ad.code || "").toLowerCase()) return; s.lpv += +adMeta.visits[c] || 0; });
+    }
+    else A.log.forEach(function(r){ if (ad && r.ad !== ad.id) return; s.spend += +r.spend || 0; s.impr += +r.impr || 0; s.hook += +r.hook || 0; s.lpv += +r.lpv || 0; s.leads += +r.leads || 0; });
     (adPeople() || []).forEach(function(p){
       if (ad && adCode(p.content) !== String(ad.code || "").toLowerCase()) return;
       s.signups++; if (p.applied) s.applied++;
@@ -13655,6 +13676,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       else if (g.ok) t.push(["🔒", "The ad is ready for $" + nd + " a day", "Your income hasn't unlocked Level " + (cur + 2) + " yet (see Targets). Stay at $" + A.daily + " a day."]);
     }
     var last = A.log.reduce(function(m, r){ return r.date > m ? r.date : m; }, "");
+    if (adLive()) last = todayISO();   // Meta numbers load by themselves: nothing to type
     if (!last && day > 7) t.push(["📝", "Add the first week's numbers", "Copy them from Ads Manager into This week's numbers below."]);
     else if (last && addDaysISO(last, 7) <= todayISO()) t.push(["📝", "Add this week's numbers", "Last entry: " + adDate(last) + "."]);
     if (!t.length) t.push(["✅", "On track", "Nothing to change. Keep adding the numbers each week."]);
@@ -13673,10 +13695,11 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<div class="fnform" style="margin:0">' +
       '<label>Went live on<input type="date" data-adset="start" value="' + lmEsc(A.start || "") + '"></label>' +
       '<label class="fnwide">Budget now<select data-adset="daily">' + AD_LEVELS.map(function(d, i){ return '<option value="' + d + '"' + (+A.daily === d ? " selected" : "") + ">Level " + (i + 1) + ": $" + d + " a day</option>"; }).join("") + "</select></label>" +
-      '</div><div class="adbar"><button type="button" class="addbtn" data-ad="refresh">' + (adBusy ? "Loading from GHL…" : "↻ Refresh from GHL") + '</button>' +
+      '</div><div class="adbar"><button type="button" class="addbtn" data-ad="refresh">' + (adBusy || adMetaBusy ? "Loading…" : "↻ Refresh from Meta + GHL") + '</button>' +
       '<a class="adplan" href="' + AD_PLAN_URL + '" target="_blank" rel="noopener">Open the full ads plan</a></div>' +
       (P ? '<span class="hint" style="display:block;margin-top:8px">' + P.length + " " + (P.length === 1 ? "person has" : "people have") + " come from Meta ads so far (GHL, first touch).</span>"
-         : '<span class="hint" style="display:block;margin-top:8px">' + (adBusy ? "Loading sign-ups from GHL…" : tgSrc && !tgSrc.ok ? "Couldn't reach GHL: " + lmEsc(tgSrc.error || "") : "Press Refresh from GHL to load sign-ups from the ad.") + "</span>") + "</div>";
+         : '<span class="hint" style="display:block;margin-top:8px">' + (adBusy ? "Loading sign-ups from GHL…" : tgSrc && !tgSrc.ok ? "Couldn't reach GHL: " + lmEsc(tgSrc.error || "") : "Press Refresh to load sign-ups from the ad.") + "</span>") +
+      '<span class="hint" style="display:block;margin-top:4px">' + (adLive() ? "Meta numbers live, updated " + new Date(adMeta.fetchedAt).toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" }) + "." : adMetaBusy ? "Loading numbers from Meta…" : adMeta && !adMeta.ok ? "Couldn't reach Meta: " + lmEsc(adMeta.error || "") + ". Type the numbers by hand below for now." : "") + "</span></div>";
     // 2. what to do now
     h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">What to do now</p><div class="adtodo">' + adTodo(s, day, per).map(function(x){
       return '<div class="adtd"><span class="adtdico">' + x[0] + "</span><div><b>" + lmEsc(x[1]) + "</b><small>" + lmEsc(x[2]) + "</small></div></div>"; }).join("") + "</div></div>";
@@ -13685,7 +13708,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">Against the targets</p><div class="adchks">' + adChecks(s, day).map(function(c){
       return '<div class="adchk ' + c.st + '"><span class="k">' + c.k + '</span><span class="v">' + lmEsc(c.now) + '</span><span class="g">Target: ' + c.goal + '</span><span class="st">' + stTxt[c.st] + (c.st === "early" ? " (" + c.when + ")" : "") + "</span>" +
         (c.st === "bad" ? '<span class="fx">' + lmEsc(c.fix) + "</span>" : "") + "</div>"; }).join("") + "</div>" +
-      '<span class="hint" style="display:block;margin-top:10px">Spend and watch time come from what you type in each week. Sign-ups, applications and members come from GHL and count everyone who first came from the ad, however long they take. Member value = $2,500 a yearly member, $1,000 a monthly member (about 4 months), or what they\'ve actually paid if more.</span></div>';
+      '<span class="hint" style="display:block;margin-top:10px">Spend, views and watch time come live from Meta (every 15 minutes). Sign-ups, applications and members come from GHL and count everyone who first came from the ad, however long they take. Member value = $2,500 a yearly member, $1,000 a monthly member (about 4 months), or what they\'ve actually paid if more.</span></div>';
     // 4. the money loop
     var steps = [["Spent", adMoney(s.spend), ""], ["Visits", adNum(s.lpv), s.cpv != null ? adMoney(s.cpv) + " each" : ""], ["Sign-ups", adNum(s.signups), s.cpl != null ? adMoney(s.cpl) + " each" : ""],
       ["Applied", adNum(s.applied), s.applied ? adMoney(s.spend / s.applied) + " each" : ""], ["Joined", adNum(s.joined), s.cac != null ? adMoney(s.cac) + " each" : ""], ["Cash in so far", adMoney(s.cash), s.annual ? s.annual + " yearly" : ""]];
@@ -13718,7 +13741,17 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<label>Short name (for links)<input type="text" data-adnew="code" placeholder="feel-confident" value="' + lmEsc(adNewAd.code) + '"></label></div><button type="button" class="addbtn" data-ad="addad">+ Add ad</button></div>';
     // 7. weekly numbers
     var opts = '<option value="">Pick the ad</option>' + A.ads.map(function(ad){ return '<option value="' + ad.id + '"' + (adDraft.ad === ad.id ? " selected" : "") + ">" + lmEsc(ad.name) + "</option>"; }).join("");
-    h += '<div class="fncard"><p class="section-label" style="margin-bottom:6px">This week\'s numbers</p><span class="hint" style="display:block;margin:0 0 12px">Once a week, copy these from Ads Manager (columns: Amount spent, Impressions, 3-second video plays, Landing page views, Results). One line per ad per week.</span>' +
+    if (adLive()){
+      var stNice = function(x){ x = String(x || "").toUpperCase(); return x === "ACTIVE" ? "Running" : x === "PAUSED" || x === "CAMPAIGN_PAUSED" || x === "ADSET_PAUSED" ? "Paused" : x === "PENDING_REVIEW" || x === "IN_PROCESS" ? "In review" : x === "DISAPPROVED" ? "Rejected" : x ? x.toLowerCase().replace(/_/g, " ") : ""; };
+      h += '<div class="fncard"><p class="section-label" style="margin-bottom:6px">Live from Meta</p><span class="hint" style="display:block;margin:0 0 12px">Every ad since it started, straight from Ads Manager. Nothing to type in.</span>' +
+        (adMeta.ads.length ? '<div class="adlog">' + adMeta.ads.map(function(m){
+          var hr = m.impr ? m.hook / m.impr * 100 : null;
+          var code = adSlug(String(m.name || "").split("|")[0]), vis = (adMeta.visits || {})[code] || 0;
+          return '<div class="adlogrow"><b>' + lmEsc(stNice(m.status)) + '</b><span class="adlogad">' + lmEsc(m.name) + "</span><span>" + adMoney(m.spend) + " spent</span><span>" + adNum(m.impr) + " seen</span><span>" + adNum(m.reach) + " people</span><span>" + adPct(hr) + " watch 3s+</span><span>" + adNum(m.clicks) + " clicks (all)</span><span>" + adNum(m.links) + " link clicks</span><span>" + adNum(vis) + " visits</span><span>" + adNum(m.leads) + " Meta leads</span></div>"; }).join("") + "</div>" +
+          '<span class="hint" style="display:block;margin-top:10px">Clicks (all) = any tap on the ad, profile and caption included. Link clicks = taps on the Sign up button. Visits = people your Feeling Finder page itself counted arriving from the ad (Meta&#39;s own "landing page views" miss most iPhone visits).</span>'
+          : '<span class="hint">No ad has spent anything yet.</span>') + "</div>";
+    }
+    h += (adLive() ? '<details class="fncard adfold"><summary class="section-label">Type numbers by hand (only if Meta stops loading) ▾</summary>' : '<div class="fncard"><p class="section-label" style="margin-bottom:6px">This week\'s numbers</p>') + '<span class="hint" style="display:block;margin:0 0 12px">Once a week, copy these from Ads Manager (columns: Amount spent, Impressions, 3-second video plays, Landing page views, Results). One line per ad per week.' + (adLive() ? " While Meta is loading live, these aren't counted." : "") + '</span>' +
       '<div class="fnform">' +
       '<label>Week ending<input type="date" data-addraft="date" value="' + lmEsc(adDraft.date || todayISO()) + '"></label>' +
       '<label class="fnwide">Ad<select data-addraft="ad">' + opts + "</select></label>" +
@@ -13736,7 +13769,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         return '<div class="adlogrow"><b>' + adDate(r.date) + '</b><span class="adlogad">' + lmEsc(nm[r.ad] || "Ad deleted") + "</span><span>" + adMoney(+r.spend || 0) + "</span><span>" + adNum(r.impr) + " seen</span><span>" + adPct(hr) + " watch 3s+</span><span>" + adNum(r.lpv) + " visits</span><span>" + adNum(r.leads) + " leads</span>" +
           '<button type="button" class="rowdel-btn" data-adlogdel="' + r.id + '" aria-label="Delete this week">✕</button></div>'; }).join("") + "</div>";
     }
-    h += "</div>";
+    h += adLive() ? "</details>" : "</div>";
     // 8. launch steps
     var done = AD_STEPS.filter(function(x){ return A.steps[x[0]]; }).length;
     h += '<details class="fncard adfold"' + (A.start ? "" : " open") + '><summary class="section-label">Launch steps (' + (done + 1) + " of " + (AD_STEPS.length + 1) + ' done) ▾</summary><div class="adsteps">' +
