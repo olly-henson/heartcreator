@@ -2957,7 +2957,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261208100618"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261208200855"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;

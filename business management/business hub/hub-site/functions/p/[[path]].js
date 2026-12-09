@@ -346,6 +346,9 @@ export async function onRequest({ request, env, params }) {
     if (b.ev === "join") {
       m.join++; m.joinAt = m.joinAt || now; v.joins.push({ t: now, at: Math.round(pos) }); v.joins = v.joins.slice(-20);
       note = { title: "{who} clicked Join 🎉", what: "clicked Join 🎉", body: "{who} just clicked Join on their sales video. Tap to open their card.", tag: "vsl-join-" + id };
+      // Mute Join alerts for one person (Olly 2026-12-08: Maja, already a member, kept clicking Join). KV key mutejoin:<contact id>.
+      // The click is still counted on their card; only the push and feed line are skipped.
+      if (await env.HUB_KV.get("mutejoin:" + id)) note = null;
     }
     await env.HUB_KV.put(key, JSON.stringify(v), { metadata: m });
     if (note) await sendNote(env, id, note);

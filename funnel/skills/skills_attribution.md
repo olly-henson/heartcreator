@@ -165,6 +165,12 @@ The dashboard counts leads via GHL contacts tagged "meditation download" (form s
 - Ad leads carry `utm_source=meta&utm_medium=paid&utm_content=comment-<reel>` (from the boosted Reel's own ManyChat automation) and the permanent GHL tag `meta ad`. Plain UTM fields can be overwritten by a later opt-in; the tag can't.
 - **Rule:** judge ads on first touch in the Hub (spend from Meta ÷ sign-ups/sales from GHL). Never on Meta's report alone: it only credits sales within ~7 days of the click.
 
+### Opt-in trends — how to answer "which days / why quieter" (added 2026-12-09)
+- Opt-ins now = GHL tag `feeling finder`, counted from **2026-10-28** (older contacts carry the tag from imports), Cape Town time, `removed - not a fit` left out. Use `GHL_PIT_TOKEN` from `marketing/.env` in a scratch script; the GHL MCP can return "Invalid Private Integration token".
+- Count zero days too (walk every calendar date), use the last 3 full weeks, and leave out launch spikes (89 on a Sunday, 68 on a Monday in early November) or they decide the answer.
+- Weekday gaps of a few sign-ups are noise: say so. Weekly totals + source split show the real trend.
+- **Per-Reel attribution doesn't exist for hand-sent DM links** (`utm_content=manual` since ManyChat ended 2026-11-17). To check whether one Reel drove a spike, look at the dates of FEELING comments on that Reel. Why: Olly 2026-12-09 suspected a viral Reel (3 Nov, 88k views) carried the November weeks (153 / 194 / 215, then 106 / 99).
+
 ### A/B test pages — count every variant (added 2026-11-10)
 - The Feeling Finder variant B beacons as `feelingb`. `/api/pageviews` now folds it into `feeling` (`pageKey()` in pageviews.js). Before that the Hub divided both variants' sign-ups by variant A's visits and showed ~72% opt-in (real ~40%).
 - **Rule:** any new A/B variant beacon name must be folded into its main page in `pageKey()` the same day, or every rate for that page is wrong.
@@ -229,6 +235,9 @@ The following preview pages are excluded from the Website Pages section of the d
 ---
 
 ## Changelog
+
+### 2026-12-09 — Opt-in trend questions
+- Added "Opt-in trends" (date floor, zero days, spikes, noise, no per-Reel DM attribution). Why: Olly asked for the quietest days and why sign-ups are falling; the first pull included 2025 contacts and launch spikes.
 
 ### 2026-11-10 — Meta ads + A/B visit fix
 - Added paid-ads first-touch rules (`meta ad` tag, judge in the Hub not Meta). Why: Olly's buyers take weeks; Meta's window is ~7 days.

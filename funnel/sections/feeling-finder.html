@@ -362,6 +362,16 @@
     try { navigator.sendBeacon('https://hub.ollyhenson.com/api/track', ['feeling', src || '(direct)', med || '', con || ''].join('|')); } catch(e){}
   })();
 
+  // Meta Pixel (Heart Creator Pixel, added 2026-12-08 for the Meta ad): PageView on load, Lead when someone signs up.
+  // Live site only, so previews never send test data. Safe if GHL ever loads the Pixel too (no double start).
+  (function(){
+    if (!/(^|\.)ollyhenson\.com$/.test(location.hostname)) return;
+    if (!window.fbq){
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    }
+    if (!window.ohcPixelOn){ window.ohcPixelOn = true; fbq('init', '1262763575793030'); fbq('track', 'PageView'); }
+  })();
+
   $("ohc_begin").addEventListener("click", function(){ step = 0; show("ohc_steps"); renderStep(); });
   $("ohc_next").addEventListener("click", next);
   $("ohc_back").addEventListener("click", function(){ if (step === 0) show("ohc_start"); else { step--; renderStep(); } });
@@ -374,6 +384,7 @@
     $("ohc_err").textContent = "";
     var top = renderResult(first);
     show("ohc_result");
+    try { if (window.fbq && window.ohcPixelOn) fbq('track', 'Lead', { content_name: 'Feeling Finder' }); } catch(e){}
     if (WEBHOOK_URL) {
       var p = new URLSearchParams(location.search);
       fetch(WEBHOOK_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
