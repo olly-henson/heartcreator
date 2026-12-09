@@ -449,7 +449,15 @@ def merge_hook(spoken, calendar):
     sw, cw = spoken.split(), cal_text.split()
     key =lambda w: re.sub(r"[^a-z0-9]", "", w.lower().replace("’", "'"))
     out, cal_end = [], 0   # cal_end = length of out when the last calendar word was placed
+    # Olly 2026-12-08: "Here's The science..." / "If you Think all the consistent ones...": when he says words before
+    # the calendar's first word, that word is no longer first, so it loses its capital (not "I", "I'm" or an acronym)
+    if cw and cw[0][:1].isupper() and cw[0][1:2].islower() and not re.match(r"I(?:['’]|$)", cw[0]):
+        lead = cw[0][:1].lower() + cw[0][1:]
+    else:
+        lead = None
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [key(w) for w in sw], [key(w) for w in cw], autojunk=False).get_opcodes():
+        if lead and j1 == 0 and j2 > 0 and out and op in ("equal", "replace"):
+            cw[0] = lead
         if op in ("equal", "replace"):
             cal_end = -1   # set after this op's words are added (below)
         if op == "equal":
@@ -532,6 +540,7 @@ HOOK_MAX = 780   # widest hook line incl. the end emoji. Instagram/TikTok crop ~
                  # (Olly 2026-11-04: 940 sat "right tight on the edge"), so the box keeps ~125px clear of each edge
 HOOK_MIN_PX = 54 * HOOK_PX / FONT_PX  # a long hook's text may shrink to this (from 66) to stay two lines inside the safe width
 TWO_LINE_MIN_PX = 58 * HOOK_PX / FONT_PX  # two lines only this close to full size (Olly 2026-11-16: smaller looked "too small")
+TWO_LINE_NEAR_PX = 56 * HOOK_PX / FONT_PX  # a two-line pyramid this size beats 3-4 stacked uneven lines (Olly 2026-12-08)
 PYRAMID_MIN_PX = 48 * HOOK_PX / FONT_PX  # shrink only SLIGHTLY for the pyramid (Olly 2026-11-06: 40px was "too small"); a hook too long for that keeps 54px+ and the most even split
 
 
@@ -613,6 +622,11 @@ def hook_fit(words):
     # size as the other hooks"). When the pyramid would need that, keep FULL size over 3-4 lines, as close to a
     # pyramid as the words allow (e.g. "scientifically" alone is too wide for a full-size pyramid).
     if best[1].size < TWO_LINE_MIN_PX:
+        # Olly 2026-12-08: "Here's the science of attracting a committed relationship" came out as 4 stacked, uneven
+        # lines ("not naturally aligned ... needs to be wider"). A clean two-line pyramid just one step under
+        # TWO_LINE_MIN_PX (52px) beats a 3-4 line near-pyramid.
+        if two and best is two and two[1].size >= TWO_LINE_NEAR_PX - 0.01 and len(two[0]) == 2:
+            return two
         near = hook_near_pyramid(words, FH)
         if near:
             return near, FH
