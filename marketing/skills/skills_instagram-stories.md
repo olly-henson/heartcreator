@@ -130,6 +130,8 @@ When drafting Stories intended for a Highlight, write them so they still make se
 
 ## 6. CTAs
 
+**Current Story CTAs (2026-12-09; the HEART / COMMUNITY table below is SUPERSEDED):** FEELING (The Feeling Finder, most days), ATTRACT (the attract training, about twice a week), MORE (program invite: reply MORE to find out more, or tap the link sticker to ollyhenson.com/apply; about twice a week). One Lead gen Story a day, made in the Content Idea Generator. MORE replies are answered by Olly by hand (ManyChat cancelled 2026-11-17). Never a price, timeframe, scarcity or guarantee on the MORE Story.
+
 Stories carry two possible CTAs. Choose one per Story sequence, or none for pure value/engagement content.
 
 | Codeword | Trigger | Delivers | UTM medium |
@@ -197,3 +199,6 @@ https://www.skool.com/heartcreator?utm_source=instagram&utm_medium=stories&utm_c
 
 **2026-07-03 - Self-review: added CTA keyword retirement rule**
 Generalised the COACHING → COMMUNITY decision into a standing rule (Section 7) so future offer changes trigger a keyword rename by default, not just a destination-link swap under the old keyword name.
+
+**2026-12-09 - MORE program invite added**
+Olly asked for a lead gen Story that gets people to apply and DM MORE, in keeping with the other lead gen Stories. Added the current CTA set (FEELING / ATTRACT / MORE) at the top of section 6 and marked the old HEART / COMMUNITY table superseded.
