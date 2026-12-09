@@ -858,9 +858,19 @@ def poster():
                     # check with me". Hold it on the page; a second Approve books it anyway.
                     slot = gp.next_slot(taken, targets=hub.get("targets"), counts=counts)
                     today = (gp.datetime.now(gp.WH) - gp.timedelta(hours=6)).date()
-                    if (gp.day_of(slot) - today).days >= 3:
+                    # 2026-12-09 (Olly): distance alone is no reason to hold. Only hold when an earlier day still has
+                    # room (fewer booked than its number, not a rest day): that's a Reel skipping ahead. If every day
+                    # up to the slot is full, the slot IS the next one, however far out.
+                    per = {}
+                    for t in taken:
+                        per[gp.day_of(t)] = per.get(gp.day_of(t), 0) + 1
+                    tg = hub.get("targets") or {}
+                    gap = any(0 < int(tg.get((today + gp.timedelta(days=i)).isoformat(), gp.MIN_A_DAY))
+                              > per.get(today + gp.timedelta(days=i), 0)
+                              for i in range(1, (gp.day_of(slot) - today).days))
+                    if gap and (gp.day_of(slot) - today).days >= 3:
                         update(job["id"], status="ready", far_ok=True,
-                               post_error=f"Not booked yet: the next free slot is {gp.nice_slot(slot)}, 3+ days away. "
+                               post_error=f"Not booked yet: the next free slot is {gp.nice_slot(slot)}, but an earlier day still has room. "
                                           "Check your calendar's day numbers, or tap Approve again to book it there.")
                         continue
                     job["slot"] = slot
