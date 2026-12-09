@@ -174,6 +174,8 @@ The dashboard counts leads via GHL contacts tagged "meditation download" (form s
 ### A/B test pages — count every variant (added 2026-11-10)
 - The Feeling Finder variant B beacons as `feelingb`. `/api/pageviews` now folds it into `feeling` (`pageKey()` in pageviews.js). Before that the Hub divided both variants' sign-ups by variant A's visits and showed ~72% opt-in (real ~40%).
 - **Rule:** any new A/B variant beacon name must be folded into its main page in `pageKey()` the same day, or every rate for that page is wrong.
+- **Comparing A and B (process, 2026-12-09):** visits per version = `wrangler kv key list --prefix pvx:feeling` then `wrangler kv bulk get` (one call, not one per day); sign-ups = GHL contacts tagged `feeling finder` with FF Variant (`plain` = A, `phone` = B) and UTM Source, `removed - not a fit` left out. Split organic vs `meta|` ads. **Leave out the counter's first day (2026-11-15)**: it only counted part of the day and gave a rate over 100%. Contacts are dated by when GHL first added them, so say returning people are slightly undercounted.
+- **How to answer:** a small table per version (visits, sign-ups, rate), then weekly rate vs weekly visits, then one line: winner or "no clear winner". Olly 2026-12-09: no winner (about 1 point apart), test left running; compare cold ad traffic once there's enough.
 
 ### Tag management for pipeline progression
 When a contact applies, the correct actions are:
@@ -235,6 +237,9 @@ The following preview pages are excluded from the Website Pages section of the d
 ---
 
 ## Changelog
+
+### 2026-12-09 — A/B comparison process
+- Added how to compare A and B (bulk KV read, GHL FF Variant, organic vs ads, leave out the counter's first partial day) and the answer shape. Why: the first pass showed over 100% for the first week because 15 Nov was a partial counter day.
 
 ### 2026-12-09 — Opt-in trend questions
 - Added "Opt-in trends" (date floor, zero days, spikes, noise, no per-Reel DM attribution). Why: Olly asked for the quietest days and why sign-ups are falling; the first pull included 2025 contacts and launch spikes.
