@@ -3001,7 +3001,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261209132653"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261210092643"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -12869,7 +12869,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Notifications (Olly, 2026-11-28): "almost get a notification ... you can start running ads at $5 a day now", and
   // one when churn drops income below the level he's on. Runs after every load of the live record (never the seed).
   // state.targets.adLvl = the level last told about. A change adds a reminder due now (tab "targets") to
-  // state.reminders, so functions/api/track/reminders.js pushes it to his phone + emails him within 10 minutes.
+  // state.reminders, so functions/api/track/reminders.js pushes it to his phone within 10 minutes (email copies off since 2026-12-10).
   function tgAdCheck(){
     var t = tgState(), c = tgAdCalc(), lv = c.lv, was = t.adLvl;
     if (was === undefined){ t.adLvl = lv; t.adTop = Math.max(Number(t.adTop) || 0, lv); markDirty(); saveNow(); return; }   // first run: no alert for where he already is

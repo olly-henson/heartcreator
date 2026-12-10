@@ -5,7 +5,7 @@
 // Reminders live in the Hub record: state.reminders = [{ id, cid, name, tab, at (ISO), text, done }],
 // added on a Sales or Delivery card. A reminder goes out once, when its time has come (and it isn't done):
 //   1. a push notification to every device he turned notifications on for, and
-//   2. an email to olly@ollyhenson.com, sent through GHL to his own contact (Olly: "send an email to my Gmail").
+//   2. (OFF since 2026-12-10, see EMAIL_REMINDERS) an email to olly@ollyhenson.com, sent through GHL to his own contact.
 //      Needs env.GHL_WRITE_TOKEN with the conversations/message.write scope.
 // Which ones already went out is kept in its own KV key `remind:sent`, so the record is never written from here.
 // Anyone calling this can only make Olly's own due reminders arrive once each; it returns counts only.
@@ -15,6 +15,7 @@ import { membersWithEngagement } from "../../../lib/members.js";
 
 const OLLY_CONTACT = "zhqYccezHlN50cCBBezk";   // Olly's own GHL contact (an id, not personal data)
 const HUB = "https://hub.ollyhenson.com";
+const EMAIL_REMINDERS = false;   // 2026-12-10: Olly turned the Gmail copies off; push + Hub banner only
 
 function json(body, status) {
   return new Response(JSON.stringify(body), { status: status || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -59,9 +60,13 @@ async function run(env) {
     const hash = "#" + tab + (r.cid && tab !== "targets" && tab !== "finance" ? "=" + String(r.cid).replace(/[^A-Za-z0-9_-]/g, "") : "");
     const res = await pushAll(env, { title: "🔔 " + (r.name ? r.name : "Reminder"), body: String(r.text || "Reminder").slice(0, 180), url: "/" + hash, tag: "rm-" + r.id });
     devices = res.devices || devices;
-    let err = "";
-    try { err = await emailOlly(env, r, HUB + "/" + hash); } catch (e) { err = String(e.message || e); }
-    if (err) emailErrors.push(err); else emailed++;
+    // Email copies switched OFF (Olly 2026-12-10: "I see them in the hub anyway, and I have that app on my phone").
+    // To turn back on, set EMAIL_REMINDERS = true at the top of this file.
+    if (EMAIL_REMINDERS) {
+      let err = "";
+      try { err = await emailOlly(env, r, HUB + "/" + hash); } catch (e) { err = String(e.message || e); }
+      if (err) emailErrors.push(err); else emailed++;
+    }
     sent[r.id] = now;
   }
   let pruned = false;
