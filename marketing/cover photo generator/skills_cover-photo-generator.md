@@ -239,6 +239,18 @@ FORMULA, BONUS MATERIALS, THE CONSCIOUS CREATOR PROGRAM.
 - Do the rest of the rename in the same pass: `PARTS` in the course builder,
   the slides and NEXT.md (see `training/skills/skills_training-pages.md`).
 
+### Live event covers (2026-12-10)
+
+- Same look as the classroom covers, for a Skool event or announcement post:
+  the event name in white Poppins 800 capitals on `#4B1466`, two balanced lines
+  (118px for "LIVE MEDITATION / WORKSHOP"), plus ONE date line in lilac
+  `#E1A6FF` ("TUESDAY 15 DECEMBER"). No time on the cover: it differs by place.
+- Use the event's exact name. The first draft used the deck topic and Olly
+  corrected it to "Live Meditation Workshop".
+- Rendered from an HTML file with headless Edge. Edge can't write a screenshot
+  into a folder with spaces, so render to the scratchpad and copy the PNG into
+  `marketing/cover photo generator/` (e.g. `live-workshop-15-dec.png`).
+
 ### Improving it
 
 - Self-contained: one `render(i)`, one Google Fonts `<link>`, no build.
@@ -493,3 +505,6 @@ attract their soulmate. Portrait **1080 x 1350** so reasons read on a phone.
 <!-- 2026-11-24 skill review: added "Lesson thumbnails for a renamed training" to section D. It covers the cover plus the
 16x9 copy, lesson-number file names, keeping the old file and renaming everywhere in one pass. Made for "How To Feel
 Your Emotional Resonance" (formerly elevated emotions). No corrections from Olly; it records the process he approved. -->
+
+<!-- 2026-12-10 skill review: added "Live event covers" to section D (white name + one lilac date line, no time,
+the event's exact name after Olly's rename correction, Edge render to the scratchpad then copy). -->

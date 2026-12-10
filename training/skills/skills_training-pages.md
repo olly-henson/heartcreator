@@ -40,6 +40,7 @@ Standalone HTML pages used two ways: (1) Olly records Loom videos while scrollin
 | `hold-the-belief.html` | Teaching Slides for Google Vids, belief-holding deck built slide by slide by `build_reality_mirror_v5.py` (H list) | **2026-12-07, PRIORITY training.** 7 slides: The Plan To Meet Your Person → Believe It Long Enough For It To Happen (approved) → Most People Stop Too Soon → Reality Is A Mirror, With A Delay → What It Might Look Like → Everything Here Is Built To Help You Hold It → What You'll Do Next. Artifact 8AEPrKo3822gXrDHAE95Hk |
 | `erm-2/3/4-*-v2.html` | Teaching Slides, lesson refresh by `build_erm2_v2.py` / `build_erm3_v2.py` / `build_erm4_v2.py` | **2026-12-07.** Old "Part N Of 6" course-map dividers replaced by a three-stage intro slide; erm-3 adds "Turn Down Your Analytical Mind". Originals kept |
 | `deep-subconscious-release-bonus.html` | Bonus exercise format (same as Embody Your Symbol), built in `build_bonus_trainings.py` | **2026-12-07.** DSR in 9 slides + one-page sheet (`build_worksheets.py dsr`). Artifact KdpNUawKXksaQCCDJVJVAF. The 20-slide DSR deck is kept |
+| `live-meditation-workshop.html` | Live workshop deck (Skool Live), built by `build_live_meditation_workshop.py` (reuses the v5 helpers via runpy) | **2026-12-10, approved.** 12 slides for the live call on Tue 15 Dec: title (thinking → sensing → feeling) → plan → Why Meditation Doesn't Work For Most People → The Analytical Mind Is A Guard → Your Attention Gets You Past It → Your Brainwaves Slow Down (table) → Let's Sense The Space Around Us → How Did That Feel? → Get Ready For The Meditation → Let's Meditate Together (7-step overview) → How Did It Go? → Ask Me Anything. Slideshow JUteJxoaTseZALjWSJvDoJ |
 When asked for "another training like the others," these are the pattern to copy — don't design from a blank page.
 
 ---
@@ -761,6 +762,27 @@ Replaced a graph (steady belief line over a dipping reality line).
 - Never build the next section before Olly asks for it.
 - Never give a title a short top line and a long second line.
 
+### Live workshop decks shown on a Skool Live call: Live Meditation Workshop (approved 2026-12-10)
+`training/build_live_meditation_workshop.py` builds `live-meditation-workshop.html` from the `build_reality_mirror_v5.py` helpers (`runpy`). Slideshow by `tools/slides_artifact.py`, artifact JUteJxoaTseZALjWSJvDoJ. Unlike a recorded training, Olly talks over these live and guides every exercise and the meditation himself.
+
+**Process**
+1. **Slides frame the practice; they never run it.** Teach the why (analytical mind, attention, brainwaves), then one slide that starts each practice ("Let's Sense The Space Around Us / Sit comfortably. Close your eyes."), then a feedback slide after it. Why: Olly, "they're going to have eyes closed… you can take them out" (exercise step slides) and "remove the steps… I'll do that on the live call" (meditation step slides).
+2. **One overview slide of the meditation is fine** (7 short steps in a row) so people know the shape before they close their eyes. No slide per step.
+3. **End with two open slides:** "How Did It Go?" (share it in the chat) then "Ask Me Anything" (type it in the chat or unmute).
+4. **The webcam position on Skool Live is undocumented** (the help page only covers screen share and recording). Keep the usual layout with the top right clear, and tell Olly to run a test call before the live one.
+5. **Promotion kit for a live workshop** (all approved this session): pick the slot for an international audience in his 7-10 PM Windhoek window (9 PM Windhoek = 7 PM UK, 8 PM CET incl. Scandinavia, 2 PM New York, 11 AM LA, 6 AM Sydney next day); an announcement post preview artifact (desktop + phone, Copy buttons) listing start times by place with the day, the Calendar tab, the replay and "Comment "I'm in" below"; a 1460x752 cover (section D of `skills_cover-photo-generator.md`); a Skool event description under 300 characters by Skool's count (a line break counts as 2).
+
+**Rules (with why)**
+- **The get-ready slide removes pressure first.** Its first card is "No expectations / Just enjoy it" and the sub is "No pressure. There's no right way to feel." Why: Olly, "get ready for the meditation… might cause a bit of angst… remove all expectation."
+- **Feedback slides stay generic.** "How was it for you? / Whatever came up is fine." No listed experiences (symbol, warmth, tears). Why: Olly, "people will get tied to them." The "How Did That Feel?" cards after the short sensing practice were kept by Olly, with "Still busy? / Totally normal" as the last card.
+- **Brainwave table:** high beta 20-30 Hz → beta 13-20 → alpha 8-12 → theta 4-8, drawn as slowing sine waves with a "Sensing the space" arrow. Keep the theta "subconscious" claim light (popular, not proven); the alpha link comes from Les Fehmi's Open Focus research.
+- Use the name Olly gives the event exactly ("Live Meditation Workshop"), not the topic of a deck worked on earlier in the session.
+
+**Never**
+- Never put exercise or meditation step slides in a live deck Olly guides by voice.
+- Never list what people "should" feel or notice on a feedback slide.
+- Never open with "get ready" pressure; no expectations comes first.
+
 ## Variant: Stick-Figure Explainer Deck (no webcam) — "the master explanation", 2026-11-12
 
 **Use this to explain what we do** (the argument as a story). Approved file: `training/meet-your-person-simple.html`, built by `tools/build_simple_explainer.py` (which reuses all drawing helpers from `tools/build_argument_explainer.py`). Edit the builder, re-run, then publish the HTML (slideshow artifact SN4cagEnMgnHisy1yNrEyu) and `python tools/training_preview.py <html> <out>` (desktop+phone preview 7Y6ghuPPZHWDzLsRK2QjJR). Olly: "this will be like the template now of explaining everything that we do".
@@ -1125,3 +1147,8 @@ lessons he makes himself (overrides "1-4"). Two gotchas: Python % with CSS, arti
 - Gotchas: an animation class overrides the transform attribute; sheets turn animations off, so hide vanishing elements; the default base-style warning on new artifacts.
 - Table rows added for hold-the-belief, the erm-2/3/4 v2 refreshes and deep-subconscious-release-bonus.
 - Overridden: the shot.js gotcha that said to write screenshots to the scratchpad (the 2026-12-06 rule is to keep them in training/_shots/); the classroom folder name "Emotional Resonance Trainings" (now "Emotional Resonance Setup"); the "Part N Of 6" course-map dividers as lesson openers.
+
+### 2026-12-10: Skill review of the Live Meditation Workshop (live-meditation-workshop.html)
+- New subsection "Live workshop decks shown on a Skool Live call": slides frame the practice and never run it, one meditation overview slide, two open closing slides, Skool Live webcam unknown (test call), and the promotion kit (slot, post preview, cover, event text under 300 by Skool's count). Rules: no-expectations card first, generic feedback slides, the brainwave table with the theta claim kept light, the event name used exactly. Never list added.
+- Table row added for live-meditation-workshop.html.
+- Overridden in this session (not left as rules): the exercise step slides and the 7 meditation step slides (Olly guides them live), and the specific feedback cards on "How Did It Go?". The recorded-training rule "one exercise step = one slide" still applies to recorded trainings only.

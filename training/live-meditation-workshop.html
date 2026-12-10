@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Meditation Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* MEMBER TRAINING, TEACHING LAYOUT (Google Vids, square webcam). Built 2026-11-10.
+   Same look as the VSL slides (white, dark text, purple accents, Title Case) but laid out for teaching:
+     WEBCAM = landscape 16:9 top-right (x916 y94, 320x180 = 25% of the width), measured from the Google Vids sales-video recordings 2026-11-12. Set once, never moved, never covered.
+     HEAD   = eyebrow + title beside the webcam (x40 y40, 840 wide, ends by y260).
+     BOARD  = the whole lower slide for the teaching (x40 y290, 1200x390): diagrams, step cards, comparisons, examples.
+   Text is big on purpose (members watch on phones). Images go in "how to control your mental attention images/".
+   Keys: right/space/click = next, left = back, F = full screen. ?all = every slide, ?s=N = start on slide N, ?cam = draw the webcam box. */
+:root { --ink:#1d1527; --soft:#4a4057; --purple:#6b21a8; --violet:#7c3aed; --line:#ece6f3; --tint:#f5f0fb;
+  --red:#b42318; --redbg:#fdecec; --redline:#f3c1bd; --green:#1a7f37; --greenbg:#e7f6ec; --greenline:#b7e2c3;
+  --display:"Playfair Display", Georgia, serif; --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --letterbox:#14101a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --letterbox:#14101a; } }
+:root[data-theme="dark"] { --letterbox:#14101a; }
+html, body { margin:0; height:100%; background:var(--letterbox); font-family:var(--body); color:var(--ink); }
+.fsbtn { position:fixed; right:16px; bottom:16px; z-index:10; border:0; border-radius:10px; background:rgba(255,255,255,.92); color:#1d1527; font:600 14px var(--body); padding:10px 14px; cursor:pointer; box-shadow:0 2px 12px rgba(0,0,0,.25); transition:opacity .4s; }
+.count { position:fixed; left:16px; bottom:16px; z-index:10; color:#cfc6dc; font:600 13px var(--body); letter-spacing:.08em; transition:opacity .4s; }
+body.idle .fsbtn, body.idle .count, :fullscreen .fsbtn, :fullscreen .count { opacity:0; pointer-events:none; }
+.stage { position:fixed; inset:0; overflow:hidden; }
+.slide { width:1280px; height:720px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(var(--k,1));
+  background:#fff; overflow:hidden; display:none; box-shadow:0 4px 30px rgba(30,10,50,.12); font-family:var(--body); color:var(--ink); }
+.slide, .slide * { box-sizing:border-box; }
+.slide.on { display:block; }
+body.all .stage { position:static; padding:20px 0; }
+body.all .slide { display:block; position:relative; left:auto; top:auto; transform:none; margin:0 auto 24px; }
+
+/* the fixed frame */
+.cam { position:absolute; left:916px; top:94px; width:320px; height:180px; border-radius:4px; display:none;
+  border:3px dashed #cbb8e6; color:#9a86b8; font:600 15px var(--body); place-items:center; text-align:center; background:rgba(255,255,255,.6); }
+body.showcam .cam { display:grid; }
+.head { position:absolute; left:40px; top:40px; width:840px; height:220px; display:flex; flex-direction:column; justify-content:center; }
+.eyebrow { font-size:17px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--purple); }
+.slide h1 { font-family:var(--display); font-weight:900; font-size:54px; line-height:1.08; margin:12px 0 0; text-wrap:balance; }
+.slide h1 em { font-style:normal; color:var(--purple); }
+.head .sub { font-size:25px; line-height:1.4; margin:14px 0 0; color:var(--soft); }
+.board { position:absolute; left:40px; top:290px; width:1200px; height:390px; }
+.center { display:flex; align-items:center; justify-content:center; }
+b.p { color:var(--purple); }
+
+/* wide photo strip */
+.strip { width:100%; height:100%; border-radius:22px; overflow:hidden; background:#f3eff8; border:1px solid var(--line); }
+.strip img { width:100%; height:100%; object-fit:cover; display:block; }
+.ph-box { display:none; width:100%; height:100%; place-items:center; color:#8a7f99; font:600 18px var(--body); border:2px dashed #d9c7f0; border-radius:inherit; }
+
+/* chain: A -> B -> C */
+.chain { display:flex; align-items:center; gap:18px; height:100%; }
+.chain .box { flex:1; height:250px; border-radius:22px; background:var(--tint); border:2px solid #e2d4f4; display:flex; flex-direction:column; justify-content:center; padding:0 30px; }
+.chain .box.end { background:var(--purple); border-color:var(--purple); color:#fff; }
+.chain .box small { font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); }
+.chain .box.end small { color:#e3d2fb; }
+.chain .box strong { font-family:var(--display); font-size:38px; line-height:1.1; margin-top:8px; }
+.chain .box span { font-size:21px; line-height:1.35; margin-top:10px; color:var(--soft); }
+.chain .box.end span { color:#f1e8fd; }
+.arrow { flex:none; width:44px; height:44px; color:var(--violet); }
+
+/* cards row */
+.cards { display:grid; gap:18px; height:100%; }
+.cards.c3 { grid-template-columns:repeat(3,1fr); } .cards.c4 { grid-template-columns:repeat(4,1fr); } .cards.c2 { grid-template-columns:repeat(2,1fr); }
+.card { border-radius:22px; background:var(--tint); border:2px solid #e2d4f4; padding:30px 26px; display:flex; flex-direction:column; }
+.card .n { width:52px; height:52px; border-radius:50%; background:var(--purple); color:#fff; font:700 24px var(--body); display:grid; place-items:center; }
+.card strong { font-family:var(--display); font-size:34px; line-height:1.1; margin-top:18px; }
+.card span { font-size:22px; line-height:1.38; margin-top:12px; color:var(--ink); }
+.card q { font-size:23px; line-height:1.35; margin-top:14px; font-weight:600; color:var(--purple); quotes:"\201C" "\201D"; }
+.card.on { background:var(--purple); border-color:var(--purple); color:#fff; }
+.card.on span, .card.on strong { color:#fff; } .card.on .n { background:#fff; color:var(--purple); }
+.card.dim { opacity:.45; }
+
+/* compare: problem vs solution */
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:22px; height:100%; }
+.side { border-radius:22px; padding:30px 32px; border:2px solid; display:flex; flex-direction:column; }
+.side.prob { background:#fff8f7; border-color:var(--redline); } .side.sol { background:#f6fcf8; border-color:var(--greenline); }
+.pill { align-self:flex-start; font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:7px 14px; border-radius:999px; border:1px solid; }
+.prob .pill { background:var(--redbg); color:var(--red); border-color:var(--redline); }
+.sol .pill { background:var(--greenbg); color:var(--green); border-color:var(--greenline); }
+.side strong { font-family:var(--display); font-size:36px; line-height:1.1; margin-top:14px; }
+.side span { font-size:22px; line-height:1.4; margin-top:10px; }
+.side .wave { margin-top:auto; font-size:18px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.prob .wave { color:var(--red); } .sol .wave { color:var(--green); }
+
+/* big statement */
+.statement { height:100%; border-radius:22px; background:var(--tint); display:flex; flex-direction:column; justify-content:center; padding:0 70px; }
+.statement p { font-family:var(--display); font-weight:900; font-size:46px; line-height:1.18; margin:0; }
+.statement p em { font-style:normal; color:var(--purple); }
+.statement small { font-size:23px; line-height:1.4; color:var(--soft); margin-top:18px; }
+
+/* example / how-to panel with a side note */
+.split { display:grid; grid-template-columns:1.25fr 1fr; gap:22px; height:100%; }
+.example { border-radius:22px; background:#fff; border:2px solid var(--line); border-left:8px solid var(--violet); padding:30px 34px; display:flex; flex-direction:column; justify-content:center; }
+.example small, .note small { font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); }
+.example p { font-size:27px; line-height:1.4; margin:12px 0 0; }
+.note { border-radius:22px; background:var(--tint); padding:30px 32px; display:flex; flex-direction:column; justify-content:center; }
+.note p { font-size:24px; line-height:1.4; margin:12px 0 0; }
+.chips { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+.chips span { align-self:flex-start; font-size:25px; font-weight:600; color:var(--purple); background:#fff; border:2px solid #e2d4f4; border-radius:999px; padding:10px 22px; }
+
+/* numbered how-to rows */
+.rows { display:flex; flex-direction:column; gap:14px; margin-top:6px; }
+.rows div { display:flex; gap:16px; align-items:center; font-size:25px; line-height:1.3; }
+.rows i { flex:none; font-style:normal; width:44px; height:44px; border-radius:50%; border:2px solid var(--violet); color:var(--purple); font:700 20px var(--body); display:grid; place-items:center; background:#fff; }
+
+/* timeline walk-through */
+.walk { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; height:100%; }
+.walk .card small { font-size:15px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); margin-top:16px; }
+.walk .card strong { margin-top:4px; }
+
+/* checklist */
+.check { display:flex; flex-direction:column; gap:20px; justify-content:center; height:100%; border-radius:22px; background:var(--tint); padding:0 50px; }
+.check div { display:flex; gap:20px; align-items:center; font-size:28px; line-height:1.3; }
+.check div::before { content:"✓"; flex:none; width:48px; height:48px; border-radius:50%; background:#fff; border:3px solid var(--violet); color:var(--purple); font-size:24px; font-weight:700; display:grid; place-items:center; }
+
+/* exercise: stick figure at a desk focusing on a spot (2D line drawing) */
+.ex { display:grid; grid-template-columns:620px 1fr; gap:22px; height:100%; }
+.ex-rows { gap:12px; } .ex-rows div { font-size:22px; } .ex-rows i { width:40px; height:40px; font-size:18px; }
+.wallglow { animation:wg 2.4s ease-in-out infinite; }
+@keyframes wg { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+.cone { fill:var(--violet); opacity:.12; }
+.ripple { transform-box:fill-box; transform-origin:center; animation:ripple 2.6s ease-out infinite; }
+@keyframes ripple { from { transform:scale(.85); opacity:.8; } to { transform:scale(1.35); opacity:0; } }
+.ex-rows.tight { gap:7px; margin-top:4px; } .ex-rows.tight div { font-size:21px; } .ex-rows.tight i { width:34px; height:34px; font-size:16px; }
+.note .intro { font-size:22px; line-height:1.35; margin:10px 0 6px; }
+.scene { border-radius:22px; background:var(--tint); overflow:hidden; }
+.scene svg { width:100%; height:100%; display:block; }
+.fig { stroke:var(--ink); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.furn { stroke:#9b86b8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.sight { stroke:var(--violet); stroke-width:4; stroke-dasharray:4 14; stroke-linecap:round; animation:sight 1.2s linear infinite; }
+@keyframes sight { to { stroke-dashoffset:-18; } }
+.ring { fill:none; stroke:var(--violet); stroke-width:3; transform-origin:666px 128px; animation:ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform:scale(.6); opacity:.9; } to { transform:scale(2.4); opacity:0; } }
+/* belief loop slide: thought + feeling + repeat = belief */
+.loop { padding:24px 30px; gap:10px; }
+.loop .pill { margin-bottom:6px; }
+.eq { display:grid; grid-template-columns:118px 1fr; align-items:baseline; gap:12px; font-size:23px; line-height:1.3; }
+.eq b { font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.prob .eq b { color:var(--red); } .sol .eq b { color:var(--green); }
+.eq.res { margin-top:auto; padding-top:12px; border-top:2px solid; }
+.prob .eq.res { border-color:var(--redline); } .sol .eq.res { border-color:var(--greenline); }
+.eq.res span { font-family:var(--display); font-weight:900; font-size:30px; }
+.research { margin:16px 0 0; font-size:19px; color:var(--soft); text-align:center; }
+/* why-it-works slide: scattered vs coherent waves */
+.waves { width:100%; height:96px; margin:10px 0 4px; overflow:hidden; }
+.glide { animation:glide 4s linear infinite; }
+@keyframes glide { from { transform:translateX(0); } to { transform:translateX(-160px); } }
+/* title slide: full-height photo left, title under the webcam on the right */
+.cover-photo { position:absolute; left:0; top:0; width:560px; height:720px; overflow:hidden; background:#f3eff8; }
+.cover-photo img { width:100%; height:100%; object-fit:cover; object-position:67% center; display:block; }
+.cover-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,0) 82%, #fff 100%); }
+.cover-text { position:absolute; left:610px; top:280px; width:630px; height:400px; display:flex; flex-direction:column; justify-content:center; }
+.cover-text h1 { font-size:46px !important; line-height:1.1 !important; margin-top:14px !important; }
+.cover-rule { display:block; width:64px; height:5px; border-radius:3px; background:var(--violet); margin:22px 0 18px; }
+.cover-text p { font-size:21px; line-height:1.45; color:var(--soft); margin:0; text-wrap:pretty; }
+.why .side { padding:22px 30px; } .why .side strong { font-size:32px; margin-top:10px; } .why .waves { height:78px; margin:8px 0 2px; } .why .side span { font-size:21px; }
+/* eyes-closed recap: every step's picture in a grid */
+.stepgrid { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:8px; padding:10px; height:100%; box-sizing:border-box; }
+.gcell { position:relative; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e2d4f4; min-height:0; }
+.gcell svg { width:100%; height:100%; display:block; }
+.ex:has(.stepgrid) { grid-template-rows:390px; }
+.gcell.eyes { display:grid; place-items:center; background:var(--purple); color:#fff; font:700 17px var(--body); text-align:center; line-height:1.25; }
+.recap .intro { font-size:20px !important; margin:6px 0 4px !important; }
+.recap .ex-rows.tight { gap:4px; } .recap .ex-rows.tight div { font-size:19px; } .recap .ex-rows.tight i { width:30px; height:30px; font-size:14px; }
+.gcell i { position:absolute; left:6px; top:6px; font-style:normal; width:24px; height:24px; border-radius:50%; background:var(--purple); color:#fff; font:700 13px var(--body); display:grid; place-items:center; }
+/* breathe in / out of the heart (side view): in-arrow then out-arrow, heart grows on the in-breath */
+.flowdash { stroke-dasharray:14 12; animation:flowdash 1.1s linear infinite; }
+@keyframes flowdash { to { stroke-dashoffset:-26; } }
+.bin { animation:bin 8s ease-in-out infinite; } .bout { animation:bout 8s ease-in-out infinite; }
+@keyframes bin { 0%,100% { opacity:.18; } 8%,44% { opacity:1; } 54%,92% { opacity:.18; } }
+@keyframes bout { 0%,44% { opacity:.18; } 54%,92% { opacity:1; } 100% { opacity:.18; } }
+.hb8 { transform-box:fill-box; transform-origin:center; animation:hb8 8s ease-in-out infinite; }
+@keyframes hb8 { 0%,100% { transform:scale(.85); } 48% { transform:scale(1.28); } }
+.street { stroke-dasharray:28 14; animation:street 1.6s linear infinite; }
+@keyframes street { to { stroke-dashoffset:42; } }
+/* step 6: soft breathing field of attention */
+.breathe { transform-box:fill-box; transform-origin:center; animation:breathe 6s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { transform:scale(.94); opacity:.8; } 50% { transform:scale(1.04); opacity:1; } }
+.flow { transform-box:fill-box; transform-origin:center; animation:flow 6s ease-out infinite; opacity:0; }
+@keyframes flow { 0% { transform:scale(.6); opacity:0; } 20% { opacity:.7; } 100% { transform:scale(2.3); opacity:0; } }
+/* steps 9-11: relaxed space, relationship space, breathe through the heart */
+.slow { animation-duration:10s; }
+.floatup { transform-box:fill-box; transform-origin:center; animation:floatup 4.5s ease-out infinite; opacity:0; }
+@keyframes floatup { 0% { transform:translateY(20px) scale(.7); opacity:0; } 25% { opacity:.9; } 100% { transform:translateY(-90px) scale(1.1); opacity:0; } }
+.heartbreath { transform-box:fill-box; transform-origin:center; animation:heartbreath 6s ease-in-out infinite; }
+@keyframes heartbreath { 0%,100% { transform:scale(.85); } 50% { transform:scale(1.25); } }
+
+/* added for the full-course deck (2026-11-16) */
+.cards.c5 { grid-template-columns:repeat(6,1fr); gap:12px; }
+.cards.c5 .card { padding:24px 16px; justify-content:flex-start; }
+.cards.c5 .card strong { font-size:22px; margin-top:16px; }
+.cards.c5 .card.on .n { background:#fff; color:var(--purple); }
+.chain.c4 .box { padding:0 22px; } .chain.c5s { gap:10px; } .chain.c5s .box { padding:0 16px; height:270px; } .chain.c5s .box strong { font-size:23px; } .chain.c5s .box span { font-size:18px; } .chain.c5s .arrow { width:30px; height:30px; } .chain.c4 .box strong { font-size:27px; } .chain.c4 .box span { font-size:22px; }
+.ex-card strong { font-size:44px !important; color:var(--purple); }
+.card.on strong { color:#fff; }
+/* the worksheet page (Part 2), redrawn from find-your-emotional-resonance.html */
+.paper { background:#fff; border:2px solid #e2d4f4; border-radius:14px; box-shadow:0 18px 40px rgba(60,20,110,.14); transform:rotate(-1deg);
+  padding:26px 26px; display:flex; align-items:center; justify-content:center; }
+.paper.only { background:var(--tint); }
+/* Three Examples: three small worksheet pages side by side */
+.exs { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; align-items:start; height:100%; align-content:center; }
+.exs .lbl { font-size:15px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); margin:0 0 12px 6px; }
+.exs .paper { zoom:.6; width:620px; height:520px; align-items:center; padding:28px 22px; }
+.exs .paper .wgrid { grid-template-columns:1fr 96px 1fr; gap:12px; }
+.exs .paper .sym svg { width:96px; height:96px; margin-top:70px; }
+.exs .paper .wcol li { font-size:25px; line-height:1.25; margin-bottom:14px; padding-left:30px; } .exs .paper .wcol li.pick { padding:3px 14px 3px 40px; margin-left:-12px; } .exs .paper .wcol li.pick::before { left:14px; }
+.exs .paper .wcol b { font-size:32px; } .exs .paper .wcol p { font-size:20px; margin-bottom:12px; }
+.exs > div:nth-child(2) .paper { transform:rotate(1deg); } .exs > div:nth-child(3) .paper { transform:rotate(-.5deg); }
+.wgrid { display:grid; grid-template-columns:1fr 150px 1fr; gap:14px; align-items:start; width:100%; }
+.wcol b { display:inline-block; font-family:var(--display); font-weight:900; font-size:24px; color:var(--purple); border-bottom:3px solid var(--purple); margin-bottom:8px; }
+.wcol p { font-size:15px; font-style:italic; color:var(--soft); margin:0 0 6px; }
+.wcol ol { margin:0; padding:0; list-style:none; counter-reset:w; }
+.wcol li { counter-increment:w; font-size:17px; line-height:1.3; margin-bottom:9px; padding-left:22px; position:relative; }
+.wcol li::before { content:counter(w) "."; position:absolute; left:0; color:var(--purple); font-weight:700; }
+.wcol li.blank { height:22px; border-bottom:2px dashed #d9c7f0; margin-bottom:12px; }
+.wcol li.pick { display:inline-block; border:3px solid var(--violet); border-radius:999px; padding:2px 12px 2px 30px; margin-left:-10px; font-weight:700; color:var(--purple); }
+.wcol li.pick::before { left:10px; }
+.sym svg { width:150px; height:150px; display:block; margin-top:10px; }
+.sym.big svg { width:300px; height:300px; margin:0; }
+.note .why { font-size:21px; line-height:1.4; margin:18px 0 0; color:var(--soft); }
+.board > .rows { height:100%; background:var(--tint); border-radius:22px; padding:0 50px; justify-content:center; gap:22px; margin:0; }
+.board > .rows div { font-size:28px; } .board > .rows i { width:48px; height:48px; font-size:21px; }
+/* day-examples slide, Part 6 (2026-11-23): 6 small stick-figure scenes */
+.days { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr; gap:14px; height:100%; }
+.day { border-radius:18px; background:var(--tint); border:2px solid #e2d4f4; display:flex; flex-direction:column; overflow:hidden; }
+.day svg { flex:1; min-height:0; width:100%; display:block; }
+.day span { background:#fff; font-size:21px; font-weight:600; line-height:1.2; padding:9px 16px; color:var(--ink); }
+.day .fig { stroke-width:5; } .day .furn { stroke-width:5; }
+
+/* the mirror of reality (2026-11-29) */
+.full { height:100%; border-radius:22px; background:var(--tint); overflow:hidden; }
+.full svg { width:100%; height:100%; display:block; }
+.full text { font-family:var(--body); }
+.draw { stroke-dasharray:1600; stroke-dashoffset:1600; animation:draw 3.2s ease-out .3s forwards; }
+@keyframes draw { to { stroke-dashoffset:0; } }
+.later { opacity:0; animation:fadein .6s ease-out 2.6s forwards; }
+@keyframes fadein { to { opacity:1; } }
+.head .sub { text-wrap:balance; max-width:800px; }
+.sn { position:absolute; right:40px; bottom:10px; font:700 18px var(--body); color:#9a8fab; }
+</style></head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- Title -->
+  <section class="slide" data-n="1">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Live Workshop</div>
+      <h1>Live <em>Meditation</em> Workshop</h1>
+      <p class="sub">Get past the busy mind and feel the meditation working.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="From a busy thinking mind, to sensing the space, to feeling it as real right now"><ellipse cx="230" cy="44" rx="120" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="230" y="52" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">Busy mind</text><g opacity="1" transform="translate(230 110) scale(0.72)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="230" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Thinking</text><path d="M360 200 H470 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="600" cy="190" r="110" fill="none" stroke="var(--violet)" stroke-width="3" stroke-dasharray="3 9" class="breathe"/><g opacity="1" transform="translate(600 110) scale(0.72)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="600" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Sensing</text><path d="M730 200 H840 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="970" cy="44" rx="150" ry="32" fill="#fff" stroke="var(--green)" stroke-width="3"/><text x="970" y="52" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">It&rsquo;s real right now</text><circle cx="970" cy="200" r="50" fill="var(--violet)" fill-opacity=".18" class="wallglow"/><g opacity="1" transform="translate(970 110) scale(0.72)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/><circle cx="0" cy="84" r="24" fill="var(--violet)" fill-opacity=".25" class="wallglow"/><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(0 84) scale(.8)" fill="#ec4899"/></g><text x="970" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Feeling</text></svg></div></div>
+  </section>
+
+  <!-- Plan -->
+  <section class="slide" data-n="2">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Plan</div>
+      <h1>Here&rsquo;s What <em>We&rsquo;ll Do</em></h1>
+    </div>
+    <div class="board"><div class="rows"><div><i>1</i><span>Why meditation doesn&rsquo;t work for most people</span></div><div><i>2</i><span>Quiet the analytical mind together</span></div><div><i>3</i><span>Check in: how did it feel?</span></div><div><i>4</i><span>The full meditation, live, step by step</span></div><div><i>5</i><span>Your questions</span></div></div></div>
+  </section>
+
+  <!-- Why it does not work -->
+  <section class="slide" data-n="3">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Why It Hasn&rsquo;t Worked</div>
+      <h1>Why Meditation <em>Doesn&rsquo;t Work</em> For Most People</h1>
+      <p class="sub">We try to think our way into a feeling.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="A person surrounded by doubting thoughts: am I doing this right, is it working yet, I should feel something, this is not for me"><g opacity="1" transform="translate(600 104) scale(0.8)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><ellipse cx="290" cy="80" rx="175" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="290" y="88" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">Am I doing this right?</text><ellipse cx="910" cy="80" rx="165" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="910" y="88" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">Is it working yet?</text><ellipse cx="290" cy="250" rx="175" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="290" y="258" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">I should feel something</text><ellipse cx="910" cy="250" rx="165" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="910" y="258" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">This isn&rsquo;t for me</text><text x="600" y="370" text-anchor="middle" font-size="22" font-weight="700" fill="var(--soft)">The analytical mind keeps checking</text></svg></div></div>
+  </section>
+
+  <!-- The guard -->
+  <section class="slide" data-n="4">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Why It Hasn&rsquo;t Worked</div>
+      <h1>The Analytical Mind <em>Is A Guard</em></h1>
+      <p class="sub">It checks every new thought, so the new belief can&rsquo;t sink in.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="New belief, I will meet my person, is stopped by the analytical mind saying prove it first, so nothing reaches the subconscious"><rect x="50" y="70" width="300" height="230" rx="20" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="200" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">NEW BELIEF</text><text x="200" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">I will meet</text><text x="200" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">my person</text><path d="M365 185 H445 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="460" y="70" width="280" height="230" rx="20" fill="var(--purple)" stroke="var(--purple)" stroke-width="3"/><text x="600" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="#e9dcfb">ANALYTICAL MIND</text><text x="600" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">&ldquo;Prove it</text><text x="600" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">first&rdquo;</text><path d="M755 185 H835 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M780 160 l30 30 m0 -30 l-30 30" stroke="#d94848" stroke-width="7" stroke-linecap="round"/><rect x="850" y="70" width="300" height="230" rx="20" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="1000" y="128" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="var(--purple)">SUBCONSCIOUS</text><text x="1000" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">Nothing</text><text x="1000" y="219" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)">gets in</text><text x="600" y="360" text-anchor="middle" font-size="22" font-weight="700" fill="var(--soft)">Thinking about it keeps you stuck at the guard</text></svg></div></div>
+  </section>
+
+  <!-- Attention -->
+  <section class="slide" data-n="5">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">The Way Past It</div>
+      <h1>Your Attention <em>Gets You Past It</em></h1>
+      <p class="sub">Sense the space around you and the thinking quietens on its own.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Narrow busy thinking shifts to wide calm sensing when you move your attention to the space around you"><ellipse cx="300" cy="44" rx="110" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="300" y="52" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">Thinking</text><g opacity="1" transform="translate(300 110) scale(0.72)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 18 q9 -8 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="300" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Narrow and busy</text><path d="M470 200 H730 m-16 -14 l16 14 l-16 14" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="600" y="178" text-anchor="middle" font-size="20" font-weight="800" fill="var(--violet)">Shift your attention</text><ellipse cx="900" cy="200" rx="120" ry="114" fill="var(--violet)" fill-opacity=".08" stroke="var(--violet)" stroke-width="3" stroke-dasharray="3 9" class="breathe"/><ellipse cx="900" cy="44" rx="110" ry="32" fill="#fff" stroke="var(--green)" stroke-width="3"/><text x="900" y="52" text-anchor="middle" font-size="21" font-weight="800" fill="var(--green)">Sensing</text><g opacity="1" transform="translate(900 110) scale(0.72)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/></g><text x="900" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Wide and calm</text></svg></div></div>
+  </section>
+
+  <!-- Brainwaves -->
+  <section class="slide" data-n="6">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">What Happens In Your Brain</div>
+      <h1>Your Brainwaves <em>Slow Down</em></h1>
+      <p class="sub">As you sense the space, you move from busy beta into calm alpha and theta.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Brainwave table: high beta 20 to 30 hertz, overthinking; beta 13 to 20 hertz, busy; alpha 8 to 12 hertz, calm and relaxed; theta 4 to 8 hertz, deep meditation. Sensing the space moves you down from beta to alpha and theta"><rect x="30" y="14" width="1010" height="78" rx="16" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="60" y="49" text-anchor="start" font-size="25" font-weight="800" fill="#d94848">High beta</text><text x="60" y="77" text-anchor="start" font-size="18" font-weight="600" fill="var(--soft)">20&ndash;30 Hz</text><path d="M250.0 53.0 252.0 45.4 254.0 42.0 256.0 44.8 258.0 52.2 260.0 60.1 262.0 63.9 264.0 61.7 266.0 54.5 268.0 46.5 270.0 42.2 272.0 43.9 274.0 50.7 276.0 58.8 278.0 63.7 280.0 62.5 282.0 56.0 284.0 47.8 286.0 42.5 288.0 43.1 290.0 49.2 292.0 57.5 294.0 63.2 296.0 63.2 298.0 57.5 300.0 49.2 302.0 43.1 304.0 42.5 306.0 47.8 308.0 56.0 310.0 62.5 312.0 63.7 314.0 58.8 316.0 50.7 318.0 43.9 320.0 42.2 322.0 46.5 324.0 54.5 326.0 61.7 328.0 63.9 330.0 60.1 332.0 52.2 334.0 44.8 336.0 42.0 338.0 45.4 340.0 53.0 342.0 60.6 344.0 64.0 346.0 61.2 348.0 53.8 350.0 45.9 352.0 42.1 354.0 44.3 356.0 51.5 358.0 59.5 360.0 63.8 362.0 62.1 364.0 55.3 366.0 47.2 368.0 42.3 370.0 43.5 372.0 50.0 374.0 58.2 376.0 63.5 378.0 62.9 380.0 56.8 382.0 48.5 384.0 42.8 386.0 42.8 388.0 48.5 390.0 56.8 392.0 62.9 394.0 63.5 396.0 58.2 398.0 50.0 400.0 43.5 402.0 42.3 404.0 47.2 406.0 55.3 408.0 62.1 410.0 63.8 412.0 59.5 414.0 51.5 416.0 44.3 418.0 42.1 420.0 45.9 422.0 53.8 424.0 61.2 426.0 64.0 428.0 60.6 430.0 53.0 432.0 45.4 434.0 42.0 436.0 44.8 438.0 52.2 440.0 60.1 442.0 63.9 444.0 61.7 446.0 54.5 448.0 46.5 450.0 42.2 452.0 43.9 454.0 50.7 456.0 58.8 458.0 63.7 460.0 62.5 462.0 56.0 464.0 47.8 466.0 42.5 468.0 43.1 470.0 49.2 472.0 57.5 474.0 63.2 476.0 63.2 478.0 57.5 480.0 49.2 482.0 43.1 484.0 42.5 486.0 47.8 488.0 56.0 490.0 62.5 492.0 63.7 494.0 58.8 496.0 50.7 498.0 43.9 500.0 42.2 502.0 46.5 504.0 54.5 506.0 61.7 508.0 63.9 510.0 60.1 512.0 52.2 514.0 44.8 516.0 42.0 518.0 45.4 520.0 53.0 522.0 60.6 524.0 64.0 526.0 61.2 528.0 53.8 530.0 45.9 532.0 42.1 534.0 44.3 536.0 51.5 538.0 59.5 540.0 63.8 542.0 62.1 544.0 55.3 546.0 47.2 548.0 42.3 550.0 43.5 552.0 50.0 554.0 58.2 556.0 63.5 558.0 62.9 560.0 56.8 562.0 48.5 564.0 42.8 566.0 42.8 568.0 48.5 570.0 56.8 572.0 62.9 574.0 63.5 576.0 58.2 578.0 50.0 580.0 43.5 582.0 42.3 584.0 47.2 586.0 55.3 588.0 62.1 590.0 63.8 592.0 59.5 594.0 51.5 596.0 44.3 598.0 42.1 600.0 45.9 602.0 53.8 604.0 61.2 606.0 64.0 608.0 60.6 610.0 53.0" fill="none" stroke="#d94848" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="650" y="61" text-anchor="start" font-size="22" font-weight="700" fill="var(--ink)">Overthinking, anxious, on guard</text><rect x="30" y="104" width="1010" height="78" rx="16" fill="#fff" stroke="var(--line)" stroke-width="3"/><text x="60" y="139" text-anchor="start" font-size="25" font-weight="800" fill="#d9822b">Beta</text><text x="60" y="167" text-anchor="start" font-size="18" font-weight="600" fill="var(--soft)">13&ndash;20 Hz</text><path d="M250.0 143.0 252.0 136.4 254.0 131.2 256.0 128.3 258.0 128.4 260.0 131.5 262.0 136.9 264.0 143.5 266.0 150.0 268.0 155.1 270.0 157.8 272.0 157.4 274.0 154.1 276.0 148.6 278.0 142.0 280.0 135.5 282.0 130.6 284.0 128.1 286.0 128.7 288.0 132.2 290.0 137.9 292.0 144.6 294.0 150.9 296.0 155.7 298.0 157.9 300.0 157.1 302.0 153.4 304.0 147.6 306.0 140.9 308.0 134.6 310.0 130.0 312.0 128.0 314.0 129.1 316.0 133.0 318.0 138.9 320.0 145.6 322.0 151.8 324.0 156.2 326.0 158.0 328.0 156.7 330.0 152.6 332.0 146.6 334.0 139.9 336.0 133.8 338.0 129.5 340.0 128.0 342.0 129.5 344.0 133.8 346.0 139.9 348.0 146.6 350.0 152.6 352.0 156.7 354.0 158.0 356.0 156.2 358.0 151.8 360.0 145.6 362.0 138.9 364.0 133.0 366.0 129.1 368.0 128.0 370.0 130.0 372.0 134.6 374.0 140.9 376.0 147.6 378.0 153.4 380.0 157.1 382.0 157.9 384.0 155.7 386.0 150.9 388.0 144.6 390.0 137.9 392.0 132.2 394.0 128.7 396.0 128.1 398.0 130.6 400.0 135.5 402.0 142.0 404.0 148.6 406.0 154.1 408.0 157.4 410.0 157.8 412.0 155.1 414.0 150.0 416.0 143.5 418.0 136.9 420.0 131.5 422.0 128.4 424.0 128.3 426.0 131.2 428.0 136.4 430.0 143.0 432.0 149.6 434.0 154.8 436.0 157.7 438.0 157.6 440.0 154.5 442.0 149.1 444.0 142.5 446.0 136.0 448.0 130.9 450.0 128.2 452.0 128.6 454.0 131.9 456.0 137.4 458.0 144.0 460.0 150.5 462.0 155.4 464.0 157.9 466.0 157.3 468.0 153.8 470.0 148.1 472.0 141.4 474.0 135.1 476.0 130.3 478.0 128.1 480.0 128.9 482.0 132.6 484.0 138.4 486.0 145.1 488.0 151.4 490.0 156.0 492.0 158.0 494.0 156.9 496.0 153.0 498.0 147.1 500.0 140.4 502.0 134.2 504.0 129.8 506.0 128.0 508.0 129.3 510.0 133.4 512.0 139.4 514.0 146.1 516.0 152.2 518.0 156.5 520.0 158.0 522.0 156.5 524.0 152.2 526.0 146.1 528.0 139.4 530.0 133.4 532.0 129.3 534.0 128.0 536.0 129.8 538.0 134.2 540.0 140.4 542.0 147.1 544.0 153.0 546.0 156.9 548.0 158.0 550.0 156.0 552.0 151.4 554.0 145.1 556.0 138.4 558.0 132.6 560.0 128.9 562.0 128.1 564.0 130.3 566.0 135.1 568.0 141.4 570.0 148.1 572.0 153.8 574.0 157.3 576.0 157.9 578.0 155.4 580.0 150.5 582.0 144.0 584.0 137.4 586.0 131.9 588.0 128.6 590.0 128.2 592.0 130.9 594.0 136.0 596.0 142.5 598.0 149.1 600.0 154.5 602.0 157.6 604.0 157.7 606.0 154.8 608.0 149.6 610.0 143.0" fill="none" stroke="#d9822b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="650" y="151" text-anchor="start" font-size="22" font-weight="700" fill="var(--ink)">Busy, alert, problem solving</text><rect x="30" y="194" width="1010" height="78" rx="16" fill="#fff" stroke="var(--green)" stroke-width="4"/><text x="60" y="229" text-anchor="start" font-size="25" font-weight="800" fill="var(--violet)">Alpha</text><text x="60" y="257" text-anchor="start" font-size="18" font-weight="600" fill="var(--soft)">8&ndash;12 Hz</text><path d="M250.0 233.0 252.0 227.9 254.0 223.1 256.0 218.9 258.0 215.6 260.0 213.3 262.0 212.1 264.0 212.2 266.0 213.5 268.0 216.0 270.0 219.5 272.0 223.8 274.0 228.6 276.0 233.7 278.0 238.8 280.0 243.5 282.0 247.6 284.0 250.8 286.0 253.0 288.0 253.9 290.0 253.7 292.0 252.2 294.0 249.5 296.0 245.9 298.0 241.5 300.0 236.6 302.0 231.5 304.0 226.5 306.0 221.9 308.0 217.9 310.0 214.8 312.0 212.8 314.0 212.0 316.0 212.5 318.0 214.1 320.0 216.9 322.0 220.7 324.0 225.1 326.0 230.1 328.0 235.2 330.0 240.2 332.0 244.7 334.0 248.6 336.0 251.5 338.0 253.4 340.0 254.0 342.0 253.4 344.0 251.5 346.0 248.6 348.0 244.7 350.0 240.2 352.0 235.2 354.0 230.1 356.0 225.1 358.0 220.7 360.0 216.9 362.0 214.1 364.0 212.5 366.0 212.0 368.0 212.8 370.0 214.8 372.0 217.9 374.0 221.9 376.0 226.5 378.0 231.5 380.0 236.6 382.0 241.5 384.0 245.9 386.0 249.5 388.0 252.2 390.0 253.7 392.0 253.9 394.0 253.0 396.0 250.8 398.0 247.6 400.0 243.5 402.0 238.8 404.0 233.7 406.0 228.6 408.0 223.8 410.0 219.5 412.0 216.0 414.0 213.5 416.0 212.2 418.0 212.1 420.0 213.3 422.0 215.6 424.0 218.9 426.0 223.1 428.0 227.9 430.0 233.0 432.0 238.1 434.0 242.9 436.0 247.1 438.0 250.4 440.0 252.7 442.0 253.9 444.0 253.8 446.0 252.5 448.0 250.0 450.0 246.5 452.0 242.2 454.0 237.4 456.0 232.3 458.0 227.2 460.0 222.5 462.0 218.4 464.0 215.2 466.0 213.0 468.0 212.1 470.0 212.3 472.0 213.8 474.0 216.5 476.0 220.1 478.0 224.5 480.0 229.4 482.0 234.5 484.0 239.5 486.0 244.1 488.0 248.1 490.0 251.2 492.0 253.2 494.0 254.0 496.0 253.5 498.0 251.9 500.0 249.1 502.0 245.3 504.0 240.9 506.0 235.9 508.0 230.8 510.0 225.8 512.0 221.3 514.0 217.4 516.0 214.5 518.0 212.6 520.0 212.0 522.0 212.6 524.0 214.5 526.0 217.4 528.0 221.3 530.0 225.8 532.0 230.8 534.0 235.9 536.0 240.9 538.0 245.3 540.0 249.1 542.0 251.9 544.0 253.5 546.0 254.0 548.0 253.2 550.0 251.2 552.0 248.1 554.0 244.1 556.0 239.5 558.0 234.5 560.0 229.4 562.0 224.5 564.0 220.1 566.0 216.5 568.0 213.8 570.0 212.3 572.0 212.1 574.0 213.0 576.0 215.2 578.0 218.4 580.0 222.5 582.0 227.2 584.0 232.3 586.0 237.4 588.0 242.2 590.0 246.5 592.0 250.0 594.0 252.5 596.0 253.8 598.0 253.9 600.0 252.7 602.0 250.4 604.0 247.1 606.0 242.9 608.0 238.1 610.0 233.0" fill="none" stroke="var(--violet)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="650" y="241" text-anchor="start" font-size="22" font-weight="700" fill="var(--ink)">Calm, relaxed, present</text><rect x="30" y="284" width="1010" height="78" rx="16" fill="#fff" stroke="var(--green)" stroke-width="4"/><text x="60" y="319" text-anchor="start" font-size="25" font-weight="800" fill="var(--purple)">Theta</text><text x="60" y="347" text-anchor="start" font-size="18" font-weight="600" fill="var(--soft)">4&ndash;8 Hz</text><path d="M250.0 323.0 252.0 319.4 254.0 315.8 256.0 312.4 258.0 309.2 260.0 306.3 262.0 303.7 264.0 301.4 266.0 299.6 268.0 298.3 270.0 297.4 272.0 297.0 274.0 297.1 276.0 297.8 278.0 298.9 280.0 300.5 282.0 302.5 284.0 304.9 286.0 307.7 288.0 310.8 290.0 314.1 292.0 317.6 294.0 321.2 296.0 324.8 298.0 328.4 300.0 331.9 302.0 335.2 304.0 338.3 306.0 341.1 308.0 343.5 310.0 345.5 312.0 347.1 314.0 348.2 316.0 348.9 318.0 349.0 320.0 348.6 322.0 347.7 324.0 346.4 326.0 344.6 328.0 342.3 330.0 339.7 332.0 336.8 334.0 333.6 336.0 330.2 338.0 326.6 340.0 323.0 342.0 319.4 344.0 315.8 346.0 312.4 348.0 309.2 350.0 306.3 352.0 303.7 354.0 301.4 356.0 299.6 358.0 298.3 360.0 297.4 362.0 297.0 364.0 297.1 366.0 297.8 368.0 298.9 370.0 300.5 372.0 302.5 374.0 304.9 376.0 307.7 378.0 310.8 380.0 314.1 382.0 317.6 384.0 321.2 386.0 324.8 388.0 328.4 390.0 331.9 392.0 335.2 394.0 338.3 396.0 341.1 398.0 343.5 400.0 345.5 402.0 347.1 404.0 348.2 406.0 348.9 408.0 349.0 410.0 348.6 412.0 347.7 414.0 346.4 416.0 344.6 418.0 342.3 420.0 339.7 422.0 336.8 424.0 333.6 426.0 330.2 428.0 326.6 430.0 323.0 432.0 319.4 434.0 315.8 436.0 312.4 438.0 309.2 440.0 306.3 442.0 303.7 444.0 301.4 446.0 299.6 448.0 298.3 450.0 297.4 452.0 297.0 454.0 297.1 456.0 297.8 458.0 298.9 460.0 300.5 462.0 302.5 464.0 304.9 466.0 307.7 468.0 310.8 470.0 314.1 472.0 317.6 474.0 321.2 476.0 324.8 478.0 328.4 480.0 331.9 482.0 335.2 484.0 338.3 486.0 341.1 488.0 343.5 490.0 345.5 492.0 347.1 494.0 348.2 496.0 348.9 498.0 349.0 500.0 348.6 502.0 347.7 504.0 346.4 506.0 344.6 508.0 342.3 510.0 339.7 512.0 336.8 514.0 333.6 516.0 330.2 518.0 326.6 520.0 323.0 522.0 319.4 524.0 315.8 526.0 312.4 528.0 309.2 530.0 306.3 532.0 303.7 534.0 301.4 536.0 299.6 538.0 298.3 540.0 297.4 542.0 297.0 544.0 297.1 546.0 297.8 548.0 298.9 550.0 300.5 552.0 302.5 554.0 304.9 556.0 307.7 558.0 310.8 560.0 314.1 562.0 317.6 564.0 321.2 566.0 324.8 568.0 328.4 570.0 331.9 572.0 335.2 574.0 338.3 576.0 341.1 578.0 343.5 580.0 345.5 582.0 347.1 584.0 348.2 586.0 348.9 588.0 349.0 590.0 348.6 592.0 347.7 594.0 346.4 596.0 344.6 598.0 342.3 600.0 339.7 602.0 336.8 604.0 333.6 606.0 330.2 608.0 326.6 610.0 323.0" fill="none" stroke="var(--purple)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="650" y="331" text-anchor="start" font-size="22" font-weight="700" fill="var(--ink)">Deep meditation, dreamy, open</text><path d="M1110 40 V330 m-16 -18 l16 18 l16 -18" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="1150" y="185" text-anchor="middle" font-size="20" font-weight="800" fill="var(--violet)" transform="rotate(90 1150 185)">Sensing the space</text></svg></div></div>
+  </section>
+
+  <!-- Practice 1 -->
+  <section class="slide" data-n="7">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Practice 1</div>
+      <h1>Let&rsquo;s Sense <em>The Space Around Us</em></h1>
+    </div>
+    <div class="board"><div class="statement"><p>Sit comfortably. <em>Close your eyes.</em></p><small>Follow my voice. Keep the touch soft and steady, not forced.</small></div></div>
+  </section>
+
+  <!-- Check in -->
+  <section class="slide" data-n="8">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Check In</div>
+      <h1>How <em>Did That Feel?</em></h1>
+      <p class="sub">Type what you noticed in the chat.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Four things you might notice: breathing slowed, body softened, mind went quieter, or still busy which is totally normal"><rect x="20" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><path d="M80 140 q17 -34 35 0 t35 0 t35 0 t35 0" fill="none" stroke="var(--violet)" stroke-width="6" stroke-linecap="round"/><text x="150" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Breathing slowed</text><text x="150" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Slower and deeper</text><rect x="320" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><g opacity="1" transform="translate(450 78) scale(0.42)"><circle class="fig" cx="0" cy="0" r="30" fill="#fff"/><circle cx="-10" cy="-4" r="4" fill="var(--ink)"/><circle cx="10" cy="-4" r="4" fill="var(--ink)"/><path d="M-9 12 q9 7 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path class="fig" d="M0 30 V140 M0 140 L-26 226 M0 140 L26 226 M0 66 L-48 120 M0 66 L48 120"/><circle cx="0" cy="84" r="24" fill="var(--violet)" fill-opacity=".25" class="wallglow"/><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(0 84) scale(.8)" fill="#ec4899"/></g><text x="450" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Body softened</text><text x="450" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Shoulders dropped</text><rect x="620" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><circle cx="750" cy="140" r="44" fill="#fff" stroke="var(--violet)" stroke-width="4"/><circle cx="732" cy="140" r="6" fill="var(--violet)" fill-opacity="1"/><circle cx="750" cy="140" r="6" fill="var(--violet)" fill-opacity=".5"/><circle cx="768" cy="140" r="6" fill="var(--violet)" fill-opacity=".2"/><text x="750" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Mind went quieter</text><text x="750" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Fewer thoughts</text><rect x="920" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><ellipse cx="1050" cy="140" rx="95" ry="32" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="1050" y="148" text-anchor="middle" font-size="21" font-weight="800" fill="#d94848">Still busy?</text><text x="1050" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Totally normal</text><text x="1050" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">It gets easier</text></svg></div></div>
+  </section>
+
+  <!-- Get ready -->
+  <section class="slide" data-n="9">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Practice 2</div>
+      <h1>Get Ready <em>For The Meditation</em></h1>
+      <p class="sub">No pressure. There&rsquo;s no right way to feel.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Drop all expectations and just enjoy it, then have your symbol, your page of intentions and your Emotional Resonance ready"><rect x="20" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><circle cx="150" cy="140" r="46" fill="#fff" stroke="var(--violet)" stroke-width="4"/><path d="M126 132 q8 6 16 0 M158 132 q8 6 16 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M134 154 q16 14 32 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><text x="150" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">No expectations</text><text x="150" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Just enjoy it</text><rect x="320" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><svg x="390" y="80" width="120" height="120" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="92" stroke="#c4a8e8" stroke-width="1" stroke-dasharray="1 9"/>
+            <path d="M 158.00 100.00 C 159.22 101.01, 161.13 102.16, 161.57 103.23 C 162.01 104.29, 161.56 105.43, 160.64 106.37 C 159.72 107.32, 157.36 108.07, 156.07 108.88 C 154.77 109.69, 153.17 110.30, 152.84 111.23 C 152.51 112.17, 153.33 113.26, 154.09 114.49 C 154.85 115.73, 156.78 117.37, 157.40 118.65 C 158.02 119.93, 158.41 121.31, 157.80 122.19 C 157.19 123.07, 155.25 123.48, 153.75 123.93 C 152.24 124.37, 149.88 124.31, 148.80 124.86 C 147.71 125.42, 147.20 126.11, 147.23 127.27 C 147.26 128.43, 148.53 130.31, 148.99 131.82 C 149.46 133.33, 150.31 135.27, 150.00 136.33 C 149.69 137.39, 148.51 137.95, 147.15 138.18 C 145.80 138.42, 143.39 137.72, 141.89 137.72 C 140.40 137.72, 138.88 137.49, 138.18 138.18 C 137.49 138.88, 137.72 140.40, 137.72 141.89 C 137.72 143.39, 138.42 145.80, 138.18 147.15 C 137.95 148.51, 137.39 149.69, 136.33 150.00 C 135.27 150.31, 133.33 149.46, 131.82 148.99 C 130.31 148.53, 128.43 147.26, 127.27 147.23 C 126.11 147.20, 125.42 147.71, 124.86 148.80 C 124.31 149.88, 124.37 152.24, 123.93 153.75 C 123.48 155.25, 123.07 157.19, 122.19 157.80 C 121.31 158.41, 119.93 158.02, 118.65 157.40 C 117.37 156.78, 115.73 154.85, 114.49 154.09 C 113.26 153.33, 112.17 152.51, 111.23 152.84 C 110.30 153.17, 109.69 154.77, 108.88 156.07 C 108.07 157.36, 107.32 159.72, 106.37 160.64 C 105.43 161.56, 104.29 162.01, 103.23 161.57 C 102.16 161.13, 101.01 159.22, 100.00 158.00 C 98.99 156.78, 98.11 154.82, 97.16 154.27 C 96.20 153.73, 95.32 154.02, 94.25 154.73 C 93.18 155.43, 91.92 157.52, 90.73 158.51 C 89.54 159.49, 88.16 160.72, 87.11 160.62 C 86.07 160.53, 85.19 159.24, 84.47 157.96 C 83.75 156.67, 83.45 154.17, 82.80 152.93 C 82.16 151.68, 81.63 150.61, 80.62 150.49 C 79.61 150.38, 78.15 151.55, 76.75 152.23 C 75.34 152.90, 73.45 154.39, 72.20 154.56 C 70.95 154.73, 69.86 154.27, 69.27 153.23 C 68.67 152.18, 68.83 149.86, 68.64 148.29 C 68.45 146.73, 68.72 144.73, 68.14 143.85 C 67.57 142.96, 66.52 142.92, 65.18 142.99 C 63.84 143.07, 61.61 144.17, 60.10 144.31 C 58.60 144.45, 56.89 144.58, 56.16 143.84 C 55.42 143.11, 55.55 141.40, 55.69 139.90 C 55.83 138.39, 56.93 136.16, 57.01 134.82 C 57.08 133.48, 57.04 132.43, 56.15 131.86 C 55.27 131.28, 53.27 131.55, 51.71 131.36 C 50.14 131.17, 47.82 131.33, 46.77 130.73 C 45.73 130.14, 45.27 129.05, 45.44 127.80 C 45.61 126.55, 47.10 124.66, 47.77 123.25 C 48.45 121.85, 49.62 120.39, 49.51 119.38 C 49.39 118.37, 48.32 117.84, 47.07 117.20 C 45.83 116.55, 43.33 116.25, 42.04 115.53 C 40.76 114.81, 39.47 113.93, 39.38 112.89 C 39.28 111.84, 40.51 110.46, 41.49 109.27 C 42.48 108.08, 44.57 106.82, 45.27 105.75 C 45.98 104.68, 46.27 103.80, 45.73 102.84 C 45.18 101.89, 43.22 101.01, 42.00 100.00 C 40.78 98.99, 38.87 97.84, 38.43 96.77 C 37.99 95.71, 38.44 94.57, 39.36 93.63 C 40.28 92.68, 42.64 91.93, 43.93 91.12 C 45.23 90.31, 46.83 89.70, 47.16 88.77 C 47.49 87.83, 46.67 86.74, 45.91 85.51 C 45.15 84.27, 43.22 82.63, 42.60 81.35 C 41.98 80.07, 41.59 78.69, 42.20 77.81 C 42.81 76.93, 44.75 76.52, 46.25 76.07 C 47.76 75.63, 50.12 75.69, 51.20 75.14 C 52.29 74.58, 52.80 73.89, 52.77 72.73 C 52.74 71.57, 51.47 69.69, 51.01 68.18 C 50.54 66.67, 49.69 64.73, 50.00 63.67 C 50.31 62.61, 51.49 62.05, 52.85 61.82 C 54.20 61.58, 56.61 62.28, 58.11 62.28 C 59.60 62.28, 61.12 62.51, 61.82 61.82 C 62.51 61.12, 62.28 59.60, 62.28 58.11 C 62.28 56.61, 61.58 54.20, 61.82 52.85 C 62.05 51.49, 62.61 50.31, 63.67 50.00 C 64.73 49.69, 66.67 50.54, 68.18 51.01 C 69.69 51.47, 71.57 52.74, 72.73 52.77 C 73.89 52.80, 74.58 52.29, 75.14 51.20 C 75.69 50.12, 75.63 47.76, 76.07 46.25 C 76.52 44.75, 76.93 42.81, 77.81 42.20 C 78.69 41.59, 80.07 41.98, 81.35 42.60 C 82.63 43.22, 84.27 45.15, 85.51 45.91 C 86.74 46.67, 87.83 47.49, 88.77 47.16 C 89.70 46.83, 90.31 45.23, 91.12 43.93 C 91.93 42.64, 92.68 40.28, 93.63 39.36 C 94.57 38.44, 95.71 37.99, 96.77 38.43 C 97.84 38.87, 98.99 40.78, 100.00 42.00 C 101.01 43.22, 101.89 45.18, 102.84 45.73 C 103.80 46.27, 104.68 45.98, 105.75 45.27 C 106.82 44.57, 108.08 42.48, 109.27 41.49 C 110.46 40.51, 111.84 39.28, 112.89 39.38 C 113.93 39.47, 114.81 40.76, 115.53 42.04 C 116.25 43.33, 116.55 45.83, 117.20 47.07 C 117.84 48.32, 118.37 49.39, 119.38 49.51 C 120.39 49.62, 121.85 48.45, 123.25 47.77 C 124.66 47.10, 126.55 45.61, 127.80 45.44 C 129.05 45.27, 130.14 45.73, 130.73 46.77 C 131.33 47.82, 131.17 50.14, 131.36 51.71 C 131.55 53.27, 131.28 55.27, 131.86 56.15 C 132.43 57.04, 133.48 57.08, 134.82 57.01 C 136.16 56.93, 138.39 55.83, 139.90 55.69 C 141.40 55.55, 143.11 55.42, 143.84 56.16 C 144.58 56.89, 144.45 58.60, 144.31 60.10 C 144.17 61.61, 143.07 63.84, 142.99 65.18 C 142.92 66.52, 142.96 67.57, 143.85 68.14 C 144.73 68.72, 146.73 68.45, 148.29 68.64 C 149.86 68.83, 152.18 68.67, 153.23 69.27 C 154.27 69.86, 154.73 70.95, 154.56 72.20 C 154.39 73.45, 152.90 75.34, 152.23 76.75 C 151.55 78.15, 150.38 79.61, 150.49 80.62 C 150.61 81.63, 151.68 82.16, 152.93 82.80 C 154.17 83.45, 156.67 83.75, 157.96 84.47 C 159.24 85.19, 160.53 86.07, 160.62 87.11 C 160.72 88.16, 159.49 89.54, 158.51 90.73 C 157.52 91.92, 155.43 93.18, 154.73 94.25 C 154.02 95.32, 153.73 96.20, 154.27 97.16 C 154.82 98.11, 156.78 98.99, 158.00 100.00 Z" stroke="#6b21a8" stroke-width="2" fill="none"/>
+            <path d="M 150.00 100.00 C 151.06 100.87, 152.74 101.87, 153.12 102.78 C 153.51 103.70, 153.11 104.69, 152.31 105.50 C 151.51 106.31, 149.45 106.96, 148.32 107.65 C 147.18 108.35, 145.79 108.87, 145.50 109.67 C 145.22 110.48, 145.94 111.42, 146.61 112.49 C 147.27 113.56, 148.96 114.98, 149.51 116.09 C 150.05 117.20, 150.40 118.39, 149.88 119.15 C 149.35 119.90, 147.65 120.25, 146.34 120.63 C 145.03 121.01, 142.97 120.94, 142.03 121.41 C 141.08 121.89, 140.64 122.48, 140.68 123.48 C 140.71 124.49, 141.83 126.12, 142.24 127.43 C 142.65 128.74, 143.40 130.43, 143.14 131.35 C 142.88 132.26, 141.85 132.75, 140.68 132.94 C 139.50 133.13, 137.40 132.51, 136.10 132.50 C 134.80 132.49, 133.48 132.28, 132.88 132.88 C 132.28 133.48, 132.49 134.80, 132.50 136.10 C 132.51 137.40, 133.13 139.50, 132.94 140.68 C 132.75 141.85, 132.26 142.88, 131.35 143.14 C 130.43 143.40, 128.74 142.65, 127.43 142.24 C 126.12 141.83, 124.49 140.71, 123.48 140.68 C 122.48 140.64, 121.89 141.08, 121.41 142.03 C 120.94 142.97, 121.01 145.03, 120.63 146.34 C 120.25 147.65, 119.90 149.35, 119.15 149.88 C 118.39 150.40, 117.20 150.05, 116.09 149.51 C 114.98 148.96, 113.56 147.27, 112.49 146.61 C 111.42 145.94, 110.48 145.22, 109.67 145.50 C 108.87 145.79, 108.35 147.18, 107.65 148.32 C 106.96 149.45, 106.31 151.51, 105.50 152.31 C 104.69 153.11, 103.70 153.51, 102.78 153.12 C 101.87 152.74, 100.87 151.06, 100.00 150.00 C 99.13 148.94, 98.38 147.22, 97.55 146.74 C 96.72 146.26, 95.97 146.52, 95.05 147.14 C 94.12 147.76, 93.04 149.59, 92.01 150.45 C 90.98 151.31, 89.78 152.39, 88.88 152.31 C 87.98 152.23, 87.22 151.11, 86.61 149.99 C 85.99 148.87, 85.73 146.68, 85.18 145.60 C 84.64 144.51, 84.18 143.58, 83.31 143.48 C 82.44 143.39, 81.17 144.41, 79.96 145.01 C 78.74 145.61, 77.09 146.92, 76.01 147.07 C 74.94 147.23, 73.99 146.83, 73.48 145.93 C 72.98 145.02, 73.12 142.99, 72.97 141.63 C 72.81 140.27, 73.06 138.52, 72.57 137.76 C 72.07 136.99, 71.17 136.96, 70.01 137.04 C 68.85 137.11, 66.90 138.08, 65.59 138.22 C 64.28 138.35, 62.80 138.46, 62.17 137.83 C 61.54 137.20, 61.65 135.72, 61.78 134.41 C 61.92 133.10, 62.89 131.15, 62.96 129.99 C 63.04 128.83, 63.01 127.93, 62.24 127.43 C 61.48 126.94, 59.73 127.19, 58.37 127.03 C 57.01 126.88, 54.98 127.02, 54.07 126.52 C 53.17 126.01, 52.77 125.06, 52.93 123.99 C 53.08 122.91, 54.39 121.26, 54.99 120.04 C 55.59 118.83, 56.61 117.56, 56.52 116.69 C 56.42 115.82, 55.49 115.36, 54.40 114.82 C 53.32 114.27, 51.13 114.01, 50.01 113.39 C 48.89 112.78, 47.77 112.02, 47.69 111.12 C 47.61 110.22, 48.69 109.02, 49.55 107.99 C 50.41 106.96, 52.24 105.88, 52.86 104.95 C 53.48 104.03, 53.74 103.28, 53.26 102.45 C 52.78 101.62, 51.06 100.87, 50.00 100.00 C 48.94 99.13, 47.26 98.13, 46.88 97.22 C 46.49 96.30, 46.89 95.31, 47.69 94.50 C 48.49 93.69, 50.55 93.04, 51.68 92.35 C 52.82 91.65, 54.21 91.13, 54.50 90.33 C 54.78 89.52, 54.06 88.58, 53.39 87.51 C 52.73 86.44, 51.04 85.02, 50.49 83.91 C 49.95 82.80, 49.60 81.61, 50.12 80.85 C 50.65 80.10, 52.35 79.75, 53.66 79.37 C 54.97 78.99, 57.03 79.06, 57.97 78.59 C 58.92 78.11, 59.36 77.52, 59.32 76.52 C 59.29 75.51, 58.17 73.88, 57.76 72.57 C 57.35 71.26, 56.60 69.57, 56.86 68.65 C 57.12 67.74, 58.15 67.25, 59.32 67.06 C 60.50 66.87, 62.60 67.49, 63.90 67.50 C 65.20 67.51, 66.52 67.72, 67.12 67.12 C 67.72 66.52, 67.51 65.20, 67.50 63.90 C 67.49 62.60, 66.87 60.50, 67.06 59.32 C 67.25 58.15, 67.74 57.12, 68.65 56.86 C 69.57 56.60, 71.26 57.35, 72.57 57.76 C 73.88 58.17, 75.51 59.29, 76.52 59.32 C 77.52 59.36, 78.11 58.92, 78.59 57.97 C 79.06 57.03, 78.99 54.97, 79.37 53.66 C 79.75 52.35, 80.10 50.65, 80.85 50.12 C 81.61 49.60, 82.80 49.95, 83.91 50.49 C 85.02 51.04, 86.44 52.73, 87.51 53.39 C 88.58 54.06, 89.52 54.78, 90.33 54.50 C 91.13 54.21, 91.65 52.82, 92.35 51.68 C 93.04 50.55, 93.69 48.49, 94.50 47.69 C 95.31 46.89, 96.30 46.49, 97.22 46.88 C 98.13 47.26, 99.13 48.94, 100.00 50.00 C 100.87 51.06, 101.62 52.78, 102.45 53.26 C 103.28 53.74, 104.03 53.48, 104.95 52.86 C 105.88 52.24, 106.96 50.41, 107.99 49.55 C 109.02 48.69, 110.22 47.61, 111.12 47.69 C 112.02 47.77, 112.78 48.89, 113.39 50.01 C 114.01 51.13, 114.27 53.32, 114.82 54.40 C 115.36 55.49, 115.82 56.42, 116.69 56.52 C 117.56 56.61, 118.83 55.59, 120.04 54.99 C 121.26 54.39, 122.91 53.08, 123.99 52.93 C 125.06 52.77, 126.01 53.17, 126.52 54.07 C 127.02 54.98, 126.88 57.01, 127.03 58.37 C 127.19 59.73, 126.94 61.48, 127.43 62.24 C 127.93 63.01, 128.83 63.04, 129.99 62.96 C 131.15 62.89, 133.10 61.92, 134.41 61.78 C 135.72 61.65, 137.20 61.54, 137.83 62.17 C 138.46 62.80, 138.35 64.28, 138.22 65.59 C 138.08 66.90, 137.11 68.85, 137.04 70.01 C 136.96 71.17, 136.99 72.07, 137.76 72.57 C 138.52 73.06, 140.27 72.81, 141.63 72.97 C 142.99 73.12, 145.02 72.98, 145.93 73.48 C 146.83 73.99, 147.23 74.94, 147.07 76.01 C 146.92 77.09, 145.61 78.74, 145.01 79.96 C 144.41 81.17, 143.39 82.44, 143.48 83.31 C 143.58 84.18, 144.51 84.64, 145.60 85.18 C 146.68 85.73, 148.87 85.99, 149.99 86.61 C 151.11 87.22, 152.23 87.98, 152.31 88.88 C 152.39 89.78, 151.31 90.98, 150.45 92.01 C 149.59 93.04, 147.76 94.12, 147.14 95.05 C 146.52 95.97, 146.26 96.72, 146.74 97.55 C 147.22 98.38, 148.94 99.13, 150.00 100.00 Z" stroke="#6b21a8" stroke-width="2" fill="none"/>
+            <text x="100" y="120" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="700" font-size="70" fill="#6b21a8">R</text>
+          </svg><text x="450" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Your symbol</text><text x="450" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Ready to bring to mind</text><rect x="620" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><rect x="710" y="88" width="80" height="104" rx="8" fill="#fff" stroke="var(--violet)" stroke-width="4"/><path d="M726 114 h48" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/><path d="M726 134 h48" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/><path d="M726 154 h48" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/><path d="M726 174 h48" stroke="var(--violet)" stroke-width="4" stroke-linecap="round"/><text x="750" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Your intentions</text><text x="750" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Your page close by</text><rect x="920" y="30" width="260" height="310" rx="22" fill="#fff" stroke="var(--line)" stroke-width="3"/><circle cx="1050" cy="140" r="54" fill="var(--violet)" fill-opacity=".18" class="wallglow"/><path d="M0 -6 c0-11-17-15-17-3c0 9 17 18 17 22c0-4 17-13 17-22c0-12-17-8-17 3z" transform="translate(1050 140) scale(2.3)" fill="#ec4899"/><text x="1050" y="262" text-anchor="middle" font-size="25" font-weight="800" fill="var(--ink)">Your feeling</text><text x="1050" y="298" text-anchor="middle" font-size="19" font-weight="600" fill="var(--soft)">Your Emotional Resonance</text></svg></div></div>
+  </section>
+
+  <!-- Steps -->
+  <section class="slide" data-n="10">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Practice 2</div>
+      <h1>Let&rsquo;s <em>Meditate Together</em></h1>
+      <p class="sub">Here&rsquo;s what we&rsquo;ll go through, step by step.</p>
+    </div>
+    <div class="board"><div class="full"><svg viewBox="0 0 1200 390" role="img" aria-label="Seven steps: slow down, sense the space, become the space, your symbol, your intentions, feel it now, let it go"><path d="M120 170 H1080" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="120" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">1</text><text x="120" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Slow</text><text x="120" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">down</text><circle cx="280" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="280" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">2</text><text x="280" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Sense</text><text x="280" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">the space</text><circle cx="440" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="440" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">3</text><text x="440" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Become</text><text x="440" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">the space</text><circle cx="600" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="600" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">4</text><text x="600" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Your</text><text x="600" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">symbol</text><circle cx="760" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="760" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">5</text><text x="760" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Your</text><text x="760" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">intentions</text><circle cx="920" cy="170" r="40" fill="var(--purple)" stroke="var(--purple)" stroke-width="4"/><text x="920" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">6</text><text x="920" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Feel</text><text x="920" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">it now</text><circle cx="1080" cy="170" r="40" fill="#fff" stroke="var(--purple)" stroke-width="4"/><text x="1080" y="181" text-anchor="middle" font-size="30" font-weight="800" fill="var(--purple)">7</text><text x="1080" y="262" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">Let</text><text x="1080" y="292" text-anchor="middle" font-size="21" font-weight="600" fill="var(--soft)">it go</text></svg></div></div>
+  </section>
+
+  <!-- Feedback -->
+  <section class="slide" data-n="11">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Your Feedback</div>
+      <h1>How <em>Did It Go?</em></h1>
+    </div>
+    <div class="board"><div class="statement"><p>How was it <em>for you?</em></p><small>Whatever came up is fine. Share it in the chat.</small></div></div>
+  </section>
+
+  <!-- Q&A -->
+  <section class="slide" data-n="12">
+    <div class="cam">Webcam</div>
+    <div class="head">
+      <div class="eyebrow">Your Questions</div>
+      <h1>Ask Me <em>Anything</em></h1>
+    </div>
+    <div class="board"><div class="statement"><p>Any questions? <em>Ask me anything.</em></p><small>Type it in the chat or unmute and ask.</small></div></div>
+  </section>
+
+</div>
+<button class="fsbtn" id="fsbtn" type="button">&#x26F6; Full screen (F)</button>
+<div class="count" id="count"></div>
+<script>
+(function(){
+  var q = window.VSL_Q || location.search, slides = [].slice.call(document.querySelectorAll('.slide')), i = 0;
+  if (/[?&]all/.test(q)) document.body.classList.add('all');
+  if (/[?&]cam/.test(q)) document.body.classList.add('showcam');
+  var m = q.match(/[?&]s=(\d+)/); if (m) i = Math.min(slides.length - 1, Math.max(0, +m[1] - 1));
+  function fit(){ var k = Math.min(innerWidth / 1280, innerHeight / 720); document.documentElement.style.setProperty('--k', k); }
+  var count = document.getElementById('count');
+  function show(){ slides.forEach(function(s, n){ s.classList.toggle('on', n === i); }); if (count) count.textContent = (i + 1) + ' / ' + slides.length + '  ·  arrows or click to move'; }
+  function fs(){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {} }
+  document.getElementById('fsbtn').addEventListener('click', function(e){ e.stopPropagation(); fs(); });
+  /* click moves on, but never while selecting text: a drag-select or double-click just selects (2026-11-20) */
+  var clickT = null;
+  document.getElementById('stage').addEventListener('click', function(e){ if (document.body.classList.contains('all')) return;
+    if (String(window.getSelection())) return;
+    if (e.detail > 1) { clearTimeout(clickT); return; }
+    clearTimeout(clickT);
+    clickT = setTimeout(function(){ if (String(window.getSelection())) return; i = Math.min(slides.length - 1, i + 1); show(); }, 280); });
+  var idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 2500); }
+  addEventListener('mousemove', wake); wake();
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { i = Math.min(slides.length - 1, i + 1); show(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { i = Math.max(0, i - 1); show(); e.preventDefault(); }
+    if (e.key === 'f' || e.key === 'F') fs();
+  });
+  fit(); show();
+})();
+</script>
+</body></html>
