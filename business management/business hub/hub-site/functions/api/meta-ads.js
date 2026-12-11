@@ -18,6 +18,10 @@ function json(body, status) {
   return new Response(JSON.stringify(body), { status: status || 200,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
+// Last Meta reply saved to KV "debug:meta-ads" (2026-12-11) so Claude can read errors without opening the Hub (Access-gated).
+async function note(env, o) {
+  try { await env.HUB_KV.put("debug:meta-ads", JSON.stringify(Object.assign({ at: new Date().toISOString() }, o))); } catch (e) {}
+}
 function act(list, types) {
   let n = 0;
   (list || []).forEach(function (a) { if (types.indexOf(a.action_type) !== -1) n = Math.max(n, +a.value || 0); });
@@ -31,7 +35,7 @@ export async function onRequestGet({ env, request }) {
     try {
       const ins = await (await fetch(API + ACCOUNT + "/insights?level=ad&date_preset=maximum&limit=200" +
         "&fields=ad_id,ad_name,campaign_name,date_start,spend,impressions,reach,clicks,inline_link_clicks,actions&" + tok)).json();
-      if (ins.error) return json({ ok: false, error: ins.error.message || "Meta error" }, 502);
+      if (ins.error) { await note(env, { ok: false, step: "insights", error: ins.error }); return json({ ok: false, error: ins.error.message || "Meta error" }, 502); }
       const st = await (await fetch(API + ACCOUNT + "/ads?limit=200&fields=id,name,effective_status&" + tok)).json();
       const status = {};
       (st.data || []).forEach(function (a) { status[a.id] = a.effective_status || ""; });
@@ -65,8 +69,10 @@ export async function onRequestGet({ env, request }) {
           });
         });
       }
+      await note(env, { ok: true, ads: ads.length, adsListError: st.error || null, names: ads.map(function (a) { return a.name + " | " + a.status + " | $" + a.spend; }).slice(0, 30) });
       return json({ ok: true, fetchedAt: new Date().toISOString(), visits, ads });
     } catch (e) {
+      await note(env, { ok: false, step: "exception", error: String(e) });
       return json({ ok: false, error: String(e) }, 502);
     }
   });

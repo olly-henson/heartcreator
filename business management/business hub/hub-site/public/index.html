@@ -142,6 +142,8 @@
   .lmbc2 b{ font-size:14px; }
   .lmbc2 .sub{ font-size:12px; opacity:.65; }
   .lmbcrow{ display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
+  .lmbcbf{ display:block; font-size:12px; font-weight:600; line-height:1.4; padding:5px 8px; border-radius:7px; margin-top:3px; overflow-wrap:anywhere; }
+  .lmbcbf b{ font-size:12px; }
   .lmbcnote{ font-size:12px; opacity:.75; font-style:italic; overflow-wrap:anywhere; word-break:break-word; }
   .lmbc2{ min-width:0; overflow:hidden; } .lmbc2 b, .lmbc2 .sub{ overflow-wrap:anywhere; }   /* long links / words in a note never spill into the next column (2026-11-21) */
   .lmr{ font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; }
@@ -2859,6 +2861,7 @@ https://www.instagram.com/attractwitholly
 
     <div id="ovQuiet"></div>
     <div id="ovBody"></div>
+    <div id="ovBelief"></div>
 
   </div>
 
@@ -3001,7 +3004,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261210092643"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261211084600"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -6555,6 +6558,17 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       }
       if (rp.sent.length) h += '<div class="lmcon lmmsg"><small style="flex-basis:100%;opacity:.75">Already sent: ' + rp.sent.map(function(x){ return lmEsc(x.hook || x.u) + " (" + String(x.at || "").slice(5, 10).split("-").reverse().join("/") + ")"; }).join(" · ") + "</small></div>";
     }
+    // 🔎 The Belief Finder follow-up (Olly 2026-12-10): no pitch, no price, no video. One line from their application, then their
+    // own link ollyhenson.com/belief?p=<first name>. Sending stamps state.looms[id].bfSent = {at, p}; opens and results come from
+    // the Hub page counter (lmBf) and count in lmEngage / lmWarm.
+    h += lmHead("The Belief Finder (no pitch)");
+    // 2026-12-10 (Olly): the message is just their link; he sends a voice note with it. Email gets a one-line hello around it.
+    var bf = lmBf(a), bfUrl = "https://ollyhenson.com/belief?p=" + bf.p, bfMsg = bfUrl;
+    var bfTag = ' data-bf="' + lmEsc(bf.p) + '" data-k=';
+    h += '<div class="lmcon lmmsg"><button type="button" class="lmcopy" data-copy="' + lmEsc(bfMsg) + '">🔎 Belief Finder</button>'
+      + lmWa(bfMsg, "bfSent").replace(" data-k=", bfTag) + lmMail("made this for you", "Hey " + nm + ",\n\nI made this for you:\n\n" + bfUrl + "\n\nOlly", "bfSent").replace(" data-k=", bfTag)
+      + '<a href="' + lmEsc(bfUrl) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="background:#3f3a48">👀 Open</a>'
+      + '<small style="flex-basis:100%;opacity:.8">' + lmEsc(lmBfStatus(bf)) + "</small></div>";
     if (false && !LM_OLD_FLOW && tUrl){   // 2026-11-26 (Olly): no PDF plans for now, gone cold plan follow-up hidden
       var cold2 = "Hey " + nm + ",\n\nI know you really wanted to meet someone you could marry, have children with and build a life with.\n\nHere are the steps to follow to make that happen:\n\n" + tUrl;
       h += lmHead("If they go quiet");
@@ -6580,7 +6594,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         if (d && d.ok){ lmGV[sid] = Object.assign(lmGV[sid] || {}, { code:d.code, sent:d.sent }); setTimeout(renderLooms, 300); } }).catch(function(){});
       if (gs.tagName === "A") return; }
     var l = e.target.closest && e.target.closest(".lmcon a");
-    if (l){ var a3 = lmById(l.getAttribute("data-id")); if (a3){ l.getAttribute("data-k").split(",").forEach(function(k){ lmStore(a3.id)[k] = true; }); lmStore(a3.id).lastContact = new Date().toISOString(); var ru = l.getAttribute("data-reel"); if (ru){ var s3 = lmStore(a3.id); s3.reelsSent = (s3.reelsSent || []).filter(function(x){ return x.u !== ru; }).concat([{ u:ru, at:new Date().toISOString(), d:l.getAttribute("data-rd") || "" }]); } markDirty(); if (lmFilter !== "board") lmFilter = lmStage(a3); setTimeout(renderLooms, 300); } return; }
+    if (l){ var a3 = lmById(l.getAttribute("data-id")); if (a3){ l.getAttribute("data-k").split(",").forEach(function(k){ lmStore(a3.id)[k] = true; }); lmStore(a3.id).lastContact = new Date().toISOString(); var bfp = l.getAttribute("data-bf"); if (bfp){ var s4 = lmStore(a3.id); s4.bfSent = { at:(s4.bfSent && s4.bfSent.at) || new Date().toISOString(), p:bfp }; } var ru = l.getAttribute("data-reel"); if (ru){ var s3 = lmStore(a3.id); s3.reelsSent = (s3.reelsSent || []).filter(function(x){ return x.u !== ru; }).concat([{ u:ru, at:new Date().toISOString(), d:l.getAttribute("data-rd") || "" }]); } markDirty(); if (lmFilter !== "board") lmFilter = lmStage(a3); setTimeout(renderLooms, 300); } return; }
     var gm = e.target.closest && e.target.closest(".lmguidemake");
     if (gm){ e.stopPropagation(); var gid = gm.getAttribute("data-id"); gm.textContent = "Making their link…";
       fetch("/api/guideviews?id=" + encodeURIComponent(gid), { method:"POST" }).then(function(r){ return r.json(); }).then(function(d){
@@ -6821,7 +6835,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       lmVslTag(a.id) + lmGuideTag(a.id) +
       (lmStage(a) === "quiet" ? '<span class="lmtag" style="margin:0">' + ({ "new":"Before any message", contacted:"After the first message", replied:"After replying", plan_sent:"After the plan was sent", plan_read:"After reading the plan", asked:"After asking questions", loom:"After the video was sent", watched:"After watching the video", joinclick:"After clicking Join" }[lmStage(a, true)] || "") + "</span>" : "");
     return '<button type="button" class="lmbc2" draggable="true" data-id="' + a.id + '"><b>' + lmEsc(lmName(a)) + '</b><span class="sub">' + lmEsc([a.planRequest ? "📩 Plan request (DM)" : "", d, place].filter(Boolean).join(" · ")) + "</span>" +
-      (tags ? '<span class="lmbcrow">' + tags + "</span>" : "") + (s.note ? '<span class="lmbcnote">' + lmEsc(String(s.note).slice(0, 90)) + "</span>" : "") + "</button>";
+      (tags ? '<span class="lmbcrow">' + tags + "</span>" : "") + lmBfTag(a) + (s.note ? '<span class="lmbcnote">' + lmEsc(String(s.note).slice(0, 90)) + "</span>" : "") + "</button>";
   }
   // the per-applicant mind map (unchanged from the Loom days), now shown inside the pop-up
   function lmMapHtml(a){
@@ -6939,6 +6953,58 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var last = r[r.length - 1].at || "", dd = last ? last.slice(8, 10) + "/" + last.slice(5, 7) : "";
     return '<span class="lmtag" style="margin:0;background:rgba(217,70,239,.16);color:#e879f9">🎬 Reel follow-up ' + r.length + (dd ? " · " + dd : "") + "</span>";
   }
+  // ── The Belief Finder per person (Olly 2026-12-10) ──────────────────────────────────────────────────
+  // Link = ollyhenson.com/belief?p=<slug>. Slug = their first name (Olly: "less dodgy, more personalized"), + last initial
+  // (then a number) when another applicant shares it. Saved on the send (bfSent.p) so a later applicant can't change it.
+  // The page beacons "belief" (opened) and "beliefdone" (got their belief, content = belief key) as followup|<slug>|...
+  var BF_NAMES = { hope:"It's not going to happen for me", late:"It's too late for me", none:"There's no one good out there", stay:"Nobody stays", wrong:"I only attract the wrong people", invisible:"I'm invisible to the people I want", fix:"I have to fix myself first", hurt:"Love isn't safe for me" };
+  function lmBfBase(x){ return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, ""); }
+  function lmBfSlug(a){
+    var s = lmStore(a.id); if (s.bfSent && s.bfSent.p) return s.bfSent.p;
+    var base = lmBfBase(a.firstName) || "friend", all = lmData || [], taken = {};
+    all.forEach(function(o){ if (o.id !== a.id){ var so = (state.looms || {})[o.id]; if (so && so.bfSent && so.bfSent.p) taken[so.bfSent.p] = 1; } });
+    var twin = all.some(function(o){ return o.id !== a.id && lmBfBase(o.firstName) === base; });
+    var p = twin && lmBfBase(a.lastName) ? base + "-" + lmBfBase(a.lastName).charAt(0) : base;
+    for (var n = 2; taken[p]; n++) p = (twin ? base + "-" + (lmBfBase(a.lastName).charAt(0) || "x") : base) + n;
+    return p;
+  }
+  function lmBf(a){
+    var s = lmStore(a.id), p = lmBfSlug(a), r = { p:p, sent:s.bfSent && s.bfSent.at || "", opened:"", done:"", belief:"" }, D = state.pageSourceDays || {};
+    Object.keys(D).sort().forEach(function(d){
+      ["belief", "beliefdone"].forEach(function(pg){ var m = (D[d] || {})[pg] || {};
+        Object.keys(m).forEach(function(k){ var x = k.split("|"); if (x[0] !== "followup" || x[1] !== p || !(Number(m[k]) > 0)) return;
+          if (pg === "belief") r.opened = d; else { r.done = d; if (x[2]) r.belief = x[2]; if (!r.opened) r.opened = d; } });
+      });
+    });
+    return r;
+  }
+  function lmBfDM(d){ return d ? String(d).slice(8, 10) + "/" + String(d).slice(5, 7) : ""; }
+  function lmBfStatus(b){
+    if (b.done) return "✅ Got their belief " + lmBfDM(b.done) + (b.belief ? ": “" + (BF_NAMES[b.belief] || b.belief) + "”" : "");
+    if (b.opened) return "👀 Opened it " + lmBfDM(b.opened) + ", didn't reach their belief";
+    if (b.sent) return "⚠️ Already sent " + lmBfDM(b.sent) + " · not opened yet (don't send again)";
+    return "Not sent yet · their link: ollyhenson.com/belief?p=" + b.p;
+  }
+  // Own line under the card (Olly 2026-12-10): sent → opened → reached their belief, so it's never sent twice by accident
+  function lmBfTag(a){
+    var b = lmBf(a); if (!b.sent && !b.opened) return "";
+    var steps = [b.sent ? "📤 Sent " + lmBfDM(b.sent) : "", b.opened ? "👀 Opened " + lmBfDM(b.opened) : "👀 Not opened yet",
+      b.done ? "✅ Reached their belief " + lmBfDM(b.done) + (b.belief ? ": “" + (BF_NAMES[b.belief] || b.belief) + "”" : "") : (b.opened ? "Not at the result yet" : "")].filter(Boolean);
+    var col = b.done ? "background:rgba(74,222,128,.14);color:#4ade80" : b.opened ? "background:rgba(251,191,36,.14);color:#fbbf24" : "background:rgba(225,166,255,.14);color:#e1a6ff";
+    return '<span class="lmbcbf" style="' + col + '"><b>🔎 Belief Finder</b> · ' + lmEsc(steps.join(" · ")) + "</span>";
+  }
+  // The message (Olly 2026-12-10): one thing from their application, what the tool does, their link. No ask to reply (it's implied).
+  function lmBfMsg(a, nm, url){
+    function you(x){ return String(x || "").trim().replace(/[.!\s]+$/, "").replace(/\bI'm\b/g, "you're").replace(/\bI am\b/g, "you are").replace(/\bI've\b/g, "you've")
+      .replace(/\bI'll\b/g, "you'll").replace(/\bI'd\b/g, "you'd").replace(/\bI\b/g, "you").replace(/\bmyself\b/gi, "yourself").replace(/\bmy\b/gi, "your").replace(/\bme\b/gi, "you").replace(/\bam\b/g, "are"); }
+    function first(x){ x = String(x || "").trim().split(/(?<=[.!?])\s+/)[0] || ""; return x.split(/\s+/).length <= 18 ? x : ""; }
+    var fl = first(lmAns(a, /^HA Feelings About Love/i)), nh = first(lmAns(a, /^HA Not Happening/i)), lg = String(lmAns(a, /^HA How Long Looking/i) || "").trim().replace(/[.!\s]+$/, "");
+    var said = fl ? "I remember in your application you said " + you(/^I\b/.test(fl) ? fl : fl.charAt(0).toLowerCase() + fl.slice(1)) + "."
+      : nh ? "I remember in your application you said " + you(/^I\b/.test(nh) ? nh : nh.charAt(0).toLowerCase() + nh.slice(1)) + "."
+      : lg ? "I remember in your application you said you'd been looking for " + lg.toLowerCase() + "."
+      : "I've been thinking about what you shared in your application.";
+    return "Hey " + nm + ",\n\n" + said + "\n\nI made something I think you'll find really useful.\n\nIt's 3 quick questions (no email needed) and it shows you the belief that's potentially been stopping you from being in the relationship you want.\n\n" + url;
+  }
   function lmReelDays(s){ var r = s.reelsSent || []; if (!r.length) return 999; return (Date.now() - Date.parse(r[r.length - 1].at)) / 864e5; }
   // Most likely to join (2026-11-24, Olly): fit (lmScore) + how they engaged with the video and messages.
   function lmEngage(a){
@@ -6950,6 +7016,8 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     else if (v.opens) add(5, "Opened the video");
     if ((v.opens || 0) >= 3) add(8, "Opened it " + v.opens + "×");
     if (s.waReply || s.emReply) add(10, "Replied");
+    // The Belief Finder (Olly 2026-12-10): opening it and going all the way to their belief make them warmer
+    var bfE = lmBf(a); if (bfE.done) add(15, "Got their belief in the Belief Finder"); else if (bfE.opened) add(6, "Opened the Belief Finder");
     // Email engagement (Olly, 2026-11-25): GHL Engagement Score (open +1, click +3). Unsubscribers get nothing:
     // clicking unsubscribe counts as a click, so their score looks better than it is.
     var es = Number(a.emailScore) || 0, ed = lmEmailDays(a);
@@ -6978,6 +7046,9 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if ((v.opens || 0) >= 3) add(6, "Opened the video " + v.opens + "×");
     if (vd !== null) add(vd <= 1 ? 25 : vd <= 3 ? 18 : vd <= 7 ? 10 : vd <= 14 ? 4 : 0, "Watched the video " + ago(vd));
     if (s.waReply || s.emReply) add(12, "Replied to you");
+    var bfW = lmBf(a), bfD = daysSince(bfW.done || bfW.opened);
+    if (bfW.done) add(12, "Got their belief in the Belief Finder"); else if (bfW.opened) add(5, "Opened the Belief Finder");
+    if (bfD !== null) add(bfD <= 1 ? 15 : bfD <= 3 ? 10 : bfD <= 7 ? 6 : bfD <= 14 ? 3 : 0, (bfW.done ? "Did" : "Opened") + " the Belief Finder " + ago(bfD));
     var es = Number(a.emailScore) || 0, ed = lmEmailDays(a);
     if (a.emailUnsub){ pts -= 15; why.push("Unsubscribed from emails"); }
     else {
@@ -7071,7 +7142,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var rows = lmData.filter(function(a){ var st = lmStage(a); return !lmRemoved(a) && st !== "joined" && st !== "nofit"; })
       .map(function(a){
         var s = lmStore(a.id), f = lmScore(a), e = lmEngage(a), last = lmLastContact(s);
-        var first = !!(lmFlags(a).loom || s.waSent || s.emSent || s.qualSent);
+        var first = !!(lmFlags(a).loom || s.waSent || s.emSent || s.qualSent || (s.followUps || []).length);
         var days = last ? Math.floor((Date.now() - last) / 864e5) : null;
         // No dated contact yet: count from the day they applied, so nobody who applied in the last 3 days gets chased (Olly, 2026-11-24).
         var applied = Date.parse(a.dateAdded || "") || 0, appDays = applied ? Math.floor((Date.now() - applied) / 864e5) : null;
@@ -7079,13 +7150,17 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         var w = lmSort === "warm" ? lmWarm(a) : null;
         // ⏭ Skip 7 days (Olly 2026-12-02: "if I get the general vibe I should probably not message this person"): state.looms[id].skipUntil
         var skip = s.skipUntil && s.skipUntil > lmToday() ? s.skipUntil : "";
-        return { a:a, f:f, sc: w ? { pts:w.pts, why:w.why, warm:true } : { pts:f.pts + e.pts, why:e.why.concat(f.why) }, grp: skip ? 2 : !first ? 1 : (since !== null && since < 3 ? 2 : 0), days:days, appDays:appDays, skip:skip };
+        // ✅ Follow-up done (Olly 2026-12-10): covers them for 7 days from the follow-up date, then they come back up
+        var fuL = (s.followUps || []).slice().sort().pop() || "", fuBack = "";
+        if (fuL){ var fb = new Date(fuL + "T12:00:00"); fb.setDate(fb.getDate() + 7); fuBack = fb.getFullYear() + "-" + ("0" + (fb.getMonth() + 1)).slice(-2) + "-" + ("0" + fb.getDate()).slice(-2); if (fuBack <= lmToday()) fuBack = ""; }
+        if (fuBack && fuBack > skip) skip = fuBack;
+        return { a:a, f:f, sc: w ? { pts:w.pts, why:w.why, warm:true } : { pts:f.pts + e.pts, why:e.why.concat(f.why) }, grp: skip ? 2 : !first ? 1 : (since !== null && since < 3 ? 2 : 0), days:days, appDays:appDays, skip:skip, fu: skip && skip === fuBack };
       })
       .sort(function(x, y){ return y.sc.pts - x.sc.pts || String(y.a.dateAdded || "").localeCompare(String(x.a.dateAdded || "")); });
     var lmRFtotal = rows.length; rows = rows.filter(function(x){ return lmRFpass(x.a, x.f); });
     var G = [["📅 Follow up today", "Had their first message and nothing from you for 3+ days. Best first: send each one their Helpful Reel."],
       ["✉️ Send their first message", "Applied but haven’t had their video message yet. Do this first, from their card."],
-      ["✅ Contacted, applied in the last 3 days or skipped", "Covered for now. They move back up 3 days after your last message (or after they applied, if no message is dated), or when a skip runs out."]];
+      ["✅ Contacted, followed up, applied in the last 3 days or skipped", "Covered for now. They move back up 3 days after your last message (or after they applied, if no message is dated), 7 days after a ✅ Follow-up done, or when a skip runs out."]];
     var html = lmSort === "warm" ? '<p class="hint" style="margin:0 0 10px">🔥 Warmest right now, hottest first in each group: Join click, how much of the video they watched, replies and email score, counting more the more recent it is (last video watch, last email open, when they applied), plus their job and how much they can invest. The rest of fit only breaks ties. Joined, Not a fit and removed applicants are left out.</p>' : '<p class="hint" style="margin:0 0 10px">Ranked by how likely they are to join: how they engaged (clicked Join, how much of the video they watched, rewatching, replying, their email score and opening an email in the last 3 days) plus fit (investment, job, marriage, children, settling down, your Good rating, high-income country). Joined, Not a fit and removed applicants are left out.</p>';
     html += lmRFhtml(rows.length, lmRFtotal);
     G.forEach(function(g, gi){
@@ -7096,9 +7171,9 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       html += '<div class="lmrank">' + list.map(function(x, i){
         var ago = function(d){ return d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
         var lc = gi === 1 ? "" : (x.days !== null ? "Last contact " + ago(x.days) : x.appDays !== null ? "Applied " + ago(x.appDays) + " (last contact not recorded)" : "Last contact: not recorded");
-        if (x.skip) lc = "⏭ Skipped until " + new Date(x.skip + "T12:00:00").toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" });
+        if (x.skip) lc = (x.fu ? "✅ Followed up, back on " : "⏭ Skipped until ") + new Date(x.skip + "T12:00:00").toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" });
         var why = (lc ? [lc] : []).concat(x.sc.why);
-        var sk = x.skip ? '<button type="button" class="copybtn" data-unskip="' + lmEsc(x.a.id) + '">Undo skip</button>'
+        var sk = x.skip && !x.fu ? '<button type="button" class="copybtn" data-unskip="' + lmEsc(x.a.id) + '">Undo skip</button>'
           : gi !== 2 ? '<button type="button" class="copybtn" data-skip="' + lmEsc(x.a.id) + '">⏭ Skip 7 days</button>' : "";
         return '<div class="lmrankrow"><div class="lmrankn"><b>' + (i + 1) + "</b><span>" + (x.sc.warm ? "🔥 " : "") + x.sc.pts + " pts</span></div>" + lmCardHtml(x.a)
           + (why.length ? '<div class="lmrankwhy">' + why.map(function(w, wi){ return "<span" + (wi === 0 && lc ? ' style="font-weight:700"' : "") + ">" + lmEsc(w) + "</span>"; }).join("") + "</div>" : "")
@@ -7483,6 +7558,29 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     }).join("") + "</div>";
   }
   function qtRender(){ var o = document.getElementById("ovQuiet"); if (o) o.innerHTML = qtHtml(); }
+  // The Belief Finder (2026-12-10): per-person follow-up tracking. Each quiet applicant gets ollyhenson.com/belief?p=<first name>
+  // (Olly chose the name over a code: more personal). The page beacons "belief" (opened) and "beliefdone" (reached the result,
+  // content = belief key) with source "followup", medium = the name.
+  var BF_LABEL = { hope:"It's not going to happen for me", late:"It's too late for me", none:"There's no one good out there", stay:"Nobody stays", wrong:"I only attract the wrong people", invisible:"I'm invisible to the people I want", fix:"I have to fix myself first", hurt:"Love isn't safe for me" };
+  function bfHtml(){
+    var S = state.pageSources || {}, P = {}, tot = { v:0, d:0 };
+    Object.keys(S).forEach(function(ym){ ["belief", "beliefdone"].forEach(function(pg){ var m = (S[ym] || {})[pg] || {};
+      Object.keys(m).forEach(function(k){ var a = k.split("|"), n = Number(m[k]) || 0, done = pg === "beliefdone";
+        if (done) tot.d += n; else tot.v += n;
+        if (a[0] !== "followup" || !a[1]) return;
+        var p = P[a[1]] || (P[a[1]] = { v:0, d:0, b:{} });
+        if (done){ p.d += n; if (a[2]) p.b[a[2]] = 1; } else p.v += n;
+      }); }); });
+    if (!tot.v && !tot.d) return "";
+    var names = Object.keys(P).sort(function(a, b){ return (P[b].d > 0) - (P[a].d > 0) || a.localeCompare(b); });
+    return '<div class="rmbanner"><h5>🔎 The Belief Finder: ' + tot.v + " opened, " + tot.d + " reached their belief</h5>" +
+      '<div class="hint" style="margin:0 0 8px">Personal links: ollyhenson.com/belief?p=<b>first name</b>. Your own clicks are not counted.</div>' +
+      (names.length ? names.map(function(nm){ var p = P[nm], bs = Object.keys(p.b).map(function(k){ return "“" + (BF_LABEL[k] || k) + "”"; });
+        var t = p.d ? "✅ reached the result" + (bs.length ? ": " + bs.join(", ") : "") : p.v ? "👀 opened it, didn't reach the result yet" : "";
+        return '<div class="rmrow"><span class="rmtxt"><b>' + lmEsc(nm.replace(/(^|[ -])\w/g, function(c){ return c.toUpperCase(); })) + "</b> " + lmEsc(t) + "</span></div>";
+      }).join("") : '<div class="hint">No personal links opened yet.</div>') + "</div>";
+  }
+  function bfRender(){ var o = document.getElementById("ovBelief"); if (o) o.innerHTML = bfHtml(); }
   document.addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("[data-qt]") : null; if (!b) return;
     var id = b.dataset.qid, m = dvEng && dvEng[id]; if (!m) return;
@@ -11221,6 +11319,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var host = document.getElementById("ovBody");
     if (!host) return;
     try { qtRender(); dvEngLoad(); } catch(e){}
+    try { bfRender(); } catch(e){}
     renderGoal(computeRows(state));   // the MRR goal bar at the top of the Overview
     document.getElementById("ovMode").value = ovMode;
     var periods = ovPeriods();
