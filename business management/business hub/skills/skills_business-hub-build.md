@@ -755,6 +755,7 @@ countries shown in full (lmCountry). Design principle: every Sales-card follow-u
 - Links groups can carry `copyText` (textarea + Copy button), e.g. the Instagram bio with a U+2800 blank line Instagram keeps.
 - Adding a to-do for Olly from Claude: wrangler `kv key get record` → insert into `state.todos` ({text, pri:"do", who:"us", done:false, ts}) → rev+1 → `kv key put record --path`. Then tell Olly to refresh before editing, or an older open tab overwrites it.
   - `who` = who does it: a job only Olly can do (log into Meta, verify an account, a call) → `who:"me"`; something we do together → `"us"`. "Urgent" → `pri:"do"` and insert at the TOP of the list. The text must stand alone weeks later: what, which account/thing, the deadline and where the source is (e.g. "Email starred in Gmail: <subject>"). Example (2026-12-09, Olly: "add it as an urgent to do for the hub to-dos, and I'll see it at some point"): "Meta: verify business location for the OLD ad account before 22 Dec or its ads stop. Not the Heart Creator account. Email starred in Gmail: 'Action required: Ads will pause after Dec 22'."
+  - Write to-dos so they're easy to read at a glance (Olly 2026-12-11: "refine it so it's ... easier to read and understand"): a one-line title with the day it's for, a one-line Why, then numbered steps with short dash lines (the to-do box keeps line breaks). Never one dense paragraph of stats, field names and list rules. Update the same to-do when a decision changes rather than adding another.
   - Read the KV JSON as UTF-16 or UTF-8-sig (wrangler on Windows can write either); write back UTF-8.
 
 <!-- 2026-11-12 skill review (2): Never rules for crash-safe page writes, no escapes in heredoc Python, recovering from the
@@ -993,3 +994,20 @@ defaults that aren't saved, and no fixing from Olly's guessed cause. -->
 - Never offer an Access service token as the first fix: it changes his security settings. The KV debug key needed no security change.
 
 <!-- 2026-12-11 skill review: (1) Belief Finder sent/opened/reached moved from a chip to its own card line (Olly couldn't see an applicant had been sent it, risk of duplicates). (2) Belief Finder message: template v1 -> quoted-answers v2 -> hand-written samples -> Olly chose LINK ONLY + his own voice note; 2026-12-10 entry marked superseded. (3) Follow-up done = 7-day cover + counts as first contact (people weren't leaving the feed). (4) Meta "API access blocked": added debug:meta-ads KV + pitfall step 0, so errors are read from here; cause was Olly's Meta account limit, fixed by verifying. -->
+
+### Added 2026-12-11 (2) (Warm boost card, ads in the budget levels, tab bar width) — CURRENT
+**Process**
+- **Warm boost = `state.ads.warm` = { daily, start, stop, reels:[{id,name,added,out}], steps }** (`adWarm()`, card `adWarmHtml()` after "What to do now"). Meta ads whose campaign name contains "warm" (`adIsWarm`) are kept out of the cold ad's `adSum` and summed on the card (reach, times each person, cost per 1,000 people). Default $1 (`AD_WARM_DAILY`), cap 3 a week (`AD_WARM_FREQ`).
+- **A second ad budget counts everywhere at once:** `fnAdMonthly` adds it once started (Expenses %), `tgAdCalc` adds `adWarmPlanned()` to every level (`wd`), and `clv` (the level the cold ad alone fits) drives the drop alert: below the boost's level but cold still fits = "stop the warm boost, keep the cold ad" (tgAdCheck notification + Targets head), never "pause your ads".
+- **Check layout with a local render before saying it looks right.** Puppeteer + Edge on the file (`tools/shot.js` pattern; serve the KV record for `/api/state`), click the tab, compare `document.documentElement.scrollWidth` and the tab bar's right edge with the cards' (`.wrap`) at 1280 / 1000 / 700.
+- **Tab bar (desktop, ≥641px): `flex-wrap:wrap; .tabbtn{flex:1 1 auto; white-space:nowrap; padding:12px 10px 14px}`** so the tabs fill exactly the cards' width (one row at 1280, two even rows when narrower). Mobile keeps the tab menu grid.
+- **Filling in Hub data for Olly ("can you make that update to the hub?") = a direct KV write**: read `record`, change only that part of state, rev+1, put, then re-read after ~60 s (reads lag). Open tabs get a 409 and reload, so nothing is overwritten.
+
+**Never**
+- Never add a tab without re-checking the tab bar width: the 13th visible tab pushed "Targets" past the cards and Olly saw it ("the tabs… aren't in alignment… make sure it looks tight").
+- Never let a second campaign's Meta numbers fall into the first one's sums (cost per sign-up would be wrong): split by campaign name.
+- Never write a `'` through a bash heredoc into a Node/Python edit script: the backslash got lost twice this session (jscheck caught it). Build the backslash with `String.fromCharCode(92)` or write the script with the Write tool.
+
+<!-- 2026-12-11 skill review (2): Warm boost card + budget levels + Expenses (Olly: $1/day on top of the cold ad, "work it into the budget"); drop alert stops the boost first (he agreed it's tight); tab bar now fits the cards (his "doesn't look tight" note); Hub data filled by KV write on request. Nothing overridden in this file. -->
+
+<!-- 2026-12-11 skill review: to-dos from Claude must be readable at a glance (title + why + numbered steps, line breaks), after Olly asked to refine a dense pitch-email to-do; also: re-read KV right before the put, as rev moved 3891 -> 3894 while we talked. -->
