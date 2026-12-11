@@ -482,6 +482,16 @@
     try { navigator.sendBeacon('https://hub.ollyhenson.com/api/track', ['apply', src || '(direct)', med || '', con || ''].join('|')); } catch(e){}
   })();
 
+  // Meta Pixel (Heart Creator Pixel, added 2026-12-11 for the warm boost audience: everyone who visits the
+  // application page). PageView on load, SubmitApplication when they apply. Live site only, same as the Feeling Finder.
+  (function(){
+    if (!/(^|\.)ollyhenson\.com$/.test(location.hostname)) return;
+    if (!window.fbq){
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    }
+    if (!window.ohcPixelOn){ window.ohcPixelOn = true; fbq('init', '1262763575793030'); fbq('track', 'PageView'); }
+  })();
+
   function validate(){
     var ok = true, first = null;
     document.querySelectorAll('#ohcAppForm .ohc-field[data-required]').forEach(function(f){
@@ -548,6 +558,7 @@
 
     try {
       await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      try { if (window.fbq && window.ohcPixelOn) fbq('track', 'SubmitApplication'); } catch(e){}
       done();
     } catch(err) {
       btn.disabled = false; btn.textContent = 'Submit My Application';

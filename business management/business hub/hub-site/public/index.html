@@ -396,6 +396,8 @@
   }
   .tabbtn:hover{ color: var(--text); }
   a.tabbtn{ text-decoration:none; display:inline-block; }
+  /* 2026-12-11 (Olly: tabs ran past the right edge of the cards): on desktop the tabs fill exactly the page width, one row when they fit, two even rows when not; never wider than the cards */
+  @media (min-width:641px){ .tabbar{ flex-wrap:wrap; gap:0 2px; } .tabbtn{ flex:1 1 auto; white-space:nowrap; padding:12px 10px 14px; text-align:center; } }
   .tabbtn.active{
     color: var(--text);
     border-bottom:2px solid var(--accent-2);
@@ -931,6 +933,9 @@
   .adlog{ display:grid; gap:6px; margin-top:14px; }
   .adlogrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; background: var(--surface-2); border-radius:10px; padding:9px 12px; font-size:13.5px; font-variant-numeric:tabular-nums; }
   .adlogrow .adlogad{ flex:1 1 160px; color: var(--text-muted); } .adlogrow .rowdel-btn{ margin-left:auto; }
+  .adwreel{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; border-top:1px solid var(--border-soft); padding:10px 0; font-size:14px; }
+  .adwreel:first-child{ border-top:0; } .adwreel b{ flex:1 1 200px; } .adwreel .adwage{ font-size:12.5px; color: var(--text-muted); } .adwreel .adwage.old{ color:#fbbf24; font-weight:600; }
+  .adwaud{ margin:6px 0 0 18px; padding:0; font-size:14px; line-height:1.5; } .adwaud li{ margin:0 0 6px; }
   .adfold summary{ cursor:pointer; list-style:none; margin:0; } .adfold summary::-webkit-details-marker{ display:none; }
   .adsteps{ display:grid; gap:8px; margin-top:12px; } .adstep2{ display:flex; gap:10px; align-items:flex-start; font-size:14.5px; } .adstep2 input{ width:20px; height:20px; margin-top:1px; accent-color: var(--accent); flex:none; }
   .adplanbox{ display:grid; gap:10px; margin-top:12px; font-size:14.5px; color: var(--text-body); }
@@ -3004,7 +3009,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // Old-tab rule (2026-12-07, Olly: "it keeps happening"): a tab left open from before a deploy ran OLD code and saved
   // its results (e.g. marked a re-used hook Posted). The page knows its own build; the server refuses saves from any
   // other build (426) and this page checks /build.txt every 2 min and when you come back to it, reloading when stale.
-  var HUB_BUILD = "20261211084600"; // stamped by tools/deploy-hub.sh
+  var HUB_BUILD = "20261211132308"; // stamped by tools/deploy-hub.sh
   var reloadingForBuild = false;
   function reloadForNewBuild(){
     if (reloadingForBuild) return; reloadingForBuild = true;
@@ -12531,7 +12536,8 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function fnAdMonthly(){
     var a = state.ads || {}, today = todayISO();
     var on = (a.ads || []).some(function(x){ return x.start && x.start <= today && !x.stop && !x.bench; });
-    return on ? (Number(a.daily) || 0) * 30.4 * (Number(fnState().rate) || 0.79) : 0;
+    var d = (on ? Number(a.daily) || 0 : 0) + (adWarmOn() ? Number(a.warm.daily) || 0 : 0);   // + warm boost (2026-12-11)
+    return d * 30.4 * (Number(fnState().rate) || 0.79);
   }
   function fnIsAuto(){ return fnState().expAuto !== false; }
   function fnPct(){
@@ -12957,13 +12963,14 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   var TG_AD_LEVELS = [5, 10, 20, 40], TG_AD_EXP_PCT = 19, TG_AD_DAYS = 30;
   function tgAdCalc(){
     var f = fnState(), a = fnAuto(), t = tgState(), share = (Number(t.adExpPct) || TG_AD_EXP_PCT) / 100, rate = Number(f.rate) || 0.79;
-    var perNew = fnNet(MRR_PRICE_MONTHLY) * rate, inc = a.income, lv = 0;
+    var perNew = fnNet(MRR_PRICE_MONTHLY) * rate, inc = a.income, lv = 0, clv = 0, wd = adWarmPlanned();
     var rows = TG_AD_LEVELS.map(function(d, i){
-      var gbp = d * TG_AD_DAYS * rate, need = (a.subs + gbp) / share, more = Math.max(0, Math.ceil((need - inc) / perNew - 1e-9));
+      var gbp = (d + wd) * TG_AD_DAYS * rate, need = (a.subs + gbp) / share, more = Math.max(0, Math.ceil((need - inc) / perNew - 1e-9));
       if (inc >= need) lv = i + 1;
-      return { d:d, usd:d * TG_AD_DAYS, gbp:gbp, need:need, more:more };
+      if (inc >= (a.subs + d * TG_AD_DAYS * rate) / share) clv = i + 1;   // the level the cold ad alone could run at
+      return { d:d, wd:wd, usd:(d + wd) * TG_AD_DAYS, gbp:gbp, need:need, more:more };
     });
-    return { a:a, inc:inc, share:share, perNew:perNew, rows:rows, lv:lv };
+    return { wd:wd, clv:clv, a:a, inc:inc, share:share, perNew:perNew, rows:rows, lv:lv };
   }
   // Notifications (Olly, 2026-11-28): "almost get a notification ... you can start running ads at $5 a day now", and
   // one when churn drops income below the level he's on. Runs after every load of the live record (never the seed).
@@ -12975,6 +12982,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (lv === was) return;
     var r = lv ? c.rows[lv - 1] : null, text, name;
     if (lv > was){ name = "🔓 Ad budget unlocked"; text = "You've reached Level " + lv + ". You can start running ads at $" + r.d + " a day now (" + fnGBP(c.inc) + " a month coming in)."; }
+    else if (c.wd && c.clv > lv){ name = "📉 Ads: stop the warm boost"; text = "Income has dropped to " + fnGBP(c.inc) + " a month, under the " + fnGBP(c.rows[was - 1].need) + " Level " + was + " needs with the warm boost. Stop the warm boost and keep the cold ad at $" + c.rows[c.clv - 1].d + " a day until it's back over."; }   // 2026-12-11: the boost goes first
     else { name = "📉 Ads: below Level " + was; text = "Income has dropped to " + fnGBP(c.inc) + " a month, under the " + fnGBP(c.rows[was - 1].need) + " Level " + was + " needs. " + (lv ? "Turn ads down to $" + r.d + " a day" : "Pause your ads") + " until it's back over."; }
     rmAll().push({ id:"r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid:"", name:name, tab:"targets", at:new Date().toISOString(), text:text, done:false, created:new Date().toISOString() });
     t.adLvl = lv; if (lv > (Number(t.adTop) || 0)) t.adTop = lv;
@@ -12983,7 +12991,8 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function tgAdHtml(){
     var c = tgAdCalc(), t = tgState(), a = c.a, inc = c.inc, rows = c.rows, lv = c.lv, share = c.share;
     var top = Math.max(Number(t.adTop) || 0, lv), next = rows[lv], cur = lv ? rows[lv - 1] : null, head;
-    if (top > lv) head = "📉 Your income has dropped below Level " + top + ". <b>" + (lv ? "Turn ads down to $" + cur.d + " a day" : "Pause your ads") + "</b> until it's back over " + fnGBP(rows[top - 1].need) + ' a month. <button type="button" class="fnlink" data-tgaddone="1">Done, I\'ve changed it</button>';
+    if (top > lv && c.wd && c.clv > lv) head = "📉 Your income has dropped below Level " + top + " with the warm boost. <b>Stop the warm boost and keep the cold ad at $" + rows[c.clv - 1].d + " a day</b> until it's back over " + fnGBP(rows[top - 1].need) + ' a month (put its stop date in the Ads tab). <button type="button" class="fnlink" data-tgaddone="1">Done, I\'ve changed it</button>';
+    else if (top > lv) head = "📉 Your income has dropped below Level " + top + ". <b>" + (lv ? "Turn ads down to $" + cur.d + " a day" : "Pause your ads") + "</b> until it's back over " + fnGBP(rows[top - 1].need) + ' a month. <button type="button" class="fnlink" data-tgaddone="1">Done, I\'ve changed it</button>';
     else if (next) head = (lv ? "🔓 <b>Level " + lv + " unlocked: run ads at $" + cur.d + " a day.</b> " : "🔒 Ads are locked. ") + "Next: <b>" + fnGBP(next.need - inc) + " more a month</b> (about " + next.more + " more " + (next.more === 1 ? "member" : "members") + ") unlocks <b>$" + next.d + " a day</b>.";
     else head = "🏆 <b>Every level unlocked: run ads at $" + cur.d + " a day.</b>";
     var pct = next ? Math.min(100, inc / next.need * 100) : 100;
@@ -12992,9 +13001,9 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       '<span class="hint" style="display:block;margin:0 0 12px">Coming in now: ' + fnGBP(inc) + " a month from " + a.members + (a.members === 1 ? " member" : " members") + " after fees. Costs this month (before ads): " + fnGBP(a.subs) + ".</span>" +
       '<div class="tgads">' + rows.map(function(r, i){
         var on = i + 1 <= lv, isNext = i === lv, cls = on ? " on" : isNext ? " next" : "";
-        return '<div class="tgad' + cls + '"><span class="tgadico">' + (on ? "🔓" : "🔒") + '</span><div><b>Level ' + (i + 1) + ": $" + r.d + " a day</b><small>" + fnGBP(r.gbp) + " a month in ads · needs " + fnGBP(r.need) + " a month coming in</small></div>" +
+        return '<div class="tgad' + cls + '"><span class="tgadico">' + (on ? "🔓" : "🔒") + '</span><div><b>Level ' + (i + 1) + ": $" + r.d + " a day" + (r.wd ? " + $" + r.wd + " warm boost" : "") + "</b><small>" + fnGBP(r.gbp) + " a month in ads · needs " + fnGBP(r.need) + " a month coming in</small></div>" +
           '<span class="tgadst">' + (on ? "Unlocked" : isNext ? "Next: +" + r.more + (r.more === 1 ? " member" : " members") : "+" + r.more + " members") + "</span></div>"; }).join("") +
-      '</div><span class="hint" style="display:block;margin-top:10px">A level unlocks when your costs plus that ad budget fit inside ' + Math.round(share * 100) + "% Expenses, so Tax, Cash flow and Profit stay fixed and your Salary share stays the same. Level 1 comes from organic members; after that, members from ads count too. Each new member adds about " + fnGBP(c.perNew) + " a month after Skool's fee. You get a phone notification and an email when a level unlocks, and when income drops below the level you're on.</span></div>";
+      '</div><span class="hint" style="display:block;margin-top:10px">' + (c.wd ? "Every level includes the $" + c.wd + " a day warm boost (your latest Reels shown to people who already know you, see the Ads tab). " : "") + 'A level unlocks when your costs plus that ad budget fit inside ' + Math.round(share * 100) + "% Expenses, so Tax, Cash flow and Profit stay fixed and your Salary share stays the same. Level 1 comes from organic members; after that, members from ads count too. Each new member adds about " + fnGBP(c.perNew) + " a month after Skool's fee. You get a phone notification and an email when a level unlocks, and when income drops below the level you're on.</span></div>";
   }
   function renderTargets(){
     var host = document.getElementById("targetsBody"); if (!host) return;
@@ -13777,6 +13786,25 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   // log:[{id,date,ad,spend,impr,hook,lpv,leads}], steps:{} }. Nothing here is a personal finance figure: ad numbers only.
   var AD_T = { cpl:6, apply:5, join:25, cac:480, hook:25, kill:15, ltvMonthly:1000 };
   var AD_LEVELS = [5, 10, 20, 40];
+  // Warm boost (Olly, 2026-12-11): $2 a day ON TOP of the cold ad, showing his newest best Reels (existing posts) to people
+  // who raised a hand (Pixel visitors of /feeling + /apply, plus a one-off GHL list of applicants + Feeling Finder users), so they don't miss
+  // them. Awareness > Reach, capped at 2 views per person a week. Not a pitch. Meta campaign name must contain "warm":
+  // its ads are kept out of the cold ad's sums and shown on their own card. state.ads.warm = { daily, start, stop,
+  // reels:[{id,name,added,out}], steps:{} }. Counted in Expenses once started; the Targets levels add it to every level.
+  var AD_WARM_DAILY = 1, AD_WARM_FREQ = 3;   // $1 a day, applicants + Feeling Finder list only (Olly, 2026-12-11)
+  var AD_WARM_STEPS = [
+    ["aud", "Ads Manager > Audiences > Custom audience > Website: visited the Feeling Finder or the application page, 180 days (fills itself)"],
+    ["excl", "Upload the applicants + Feeling Finder list from GHL once (customer list: covers everyone from before the Pixel)"],
+    ["camp", "New campaign: Awareness, named Warm boost"],
+    ["set", "Campaign frequency control 3 times every 7 days; ad set: Reach, $" + AD_WARM_DAILY + " a day, Instagram only, the website audience + the list in, ages 28 to 55, worldwide (warm people only, so no strangers; good applicants come from anywhere)"],
+    ["ads", "Ads: Use existing post for 4 to 6 of your newest best Reels, each named warm | Reel name"]
+  ];
+  function adWarm(){ var A = adState(), w = A.warm = A.warm || {}; w.reels = w.reels || []; w.steps = w.steps || {}; if (!w.daily) w.daily = AD_WARM_DAILY; return w; }
+  function adWarmOn(){ var w = (state.ads || {}).warm, t = todayISO(); return !!(w && w.start && w.start <= t && !(w.stop && w.stop <= t)); }
+  // the daily amount the budget plans for: the warm boost unless it has been stopped
+  function adWarmPlanned(){ var w = (state.ads || {}).warm; return w && w.stop && w.stop <= todayISO() ? 0 : (w && +w.daily) || 1; }
+  function adIsWarm(m){ return /warm/i.test(String(m.campaign || "")) || /^warm\b/i.test(String(m.name || "")); }
+  var adWarmNew = "";
   var AD_LINK = "https://ollyhenson.com/feeling?utm_source=meta&utm_medium=paid&utm_campaign=feeling_finder&utm_content=";
   var AD_PLAN_URL = "https://claude.ai/artifact/GziPNAwi9Px1PnM6EA6Czb";
   var AD_STEPS = [
@@ -13829,7 +13857,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
   function adSum(ad){
     var A = adState(), s = { spend:0, impr:0, hook:0, lpv:0, leads:0, signups:0, applied:0, joined:0, annual:0, cash:0, first:0, ltv:0 };
     if (adLive()){
-      adMeta.ads.forEach(function(m){ if (ad && !adMetaMatch(m, ad)) return; s.spend += m.spend; s.impr += m.impr; s.hook += m.hook; s.leads += m.leads; s.clicks = (s.clicks || 0) + (m.clicks || 0); s.links = (s.links || 0) + (m.links || 0); });
+      adMeta.ads.forEach(function(m){ if (adIsWarm(m)) return; if (ad && !adMetaMatch(m, ad)) return; s.spend += m.spend; s.impr += m.impr; s.hook += m.hook; s.leads += m.leads; s.clicks = (s.clicks || 0) + (m.clicks || 0); s.links = (s.links || 0) + (m.links || 0); });
       // visits = the page's own counter (Meta's landing page views undercount on iPhone), matched by short name
       Object.keys(adMeta.visits || {}).forEach(function(c){ if (ad && c !== String(ad.code || "").toLowerCase()) return; s.lpv += +adMeta.visits[c] || 0; });
     }
@@ -13909,6 +13937,45 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     if (!t.length) t.push(["✅", "On track", "Nothing to change. Keep adding the numbers each week."]);
     return t;
   }
+  // Warm boost card (2026-12-11)
+  function adWarmHtml(){
+    var w = adWarm(), t = todayISO(), on = adWarmOn(), wd = w.start ? Math.max(0, Math.round((Date.parse(t + "T12:00:00") - Date.parse(w.start + "T12:00:00")) / 864e5) + 1) : 0;
+    var live = adLive() ? adMeta.ads.filter(adIsWarm) : [], ws = { spend:0, impr:0, reach:0, hook:0 };
+    live.forEach(function(m){ ws.spend += m.spend; ws.impr += m.impr; ws.hook += m.hook; ws.reach = Math.max(ws.reach, m.reach); });
+    var reels = w.reels.filter(function(r){ return !r.out; }), past = w.reels.length - reels.length;
+    var head = w.stop && w.stop <= t ? "The warm boost is stopped." : on ? "Day <b>" + wd + "</b> of the warm boost, at <b>$" + w.daily + " a day</b>." : "Not live yet. <b>$" + w.daily + " a day</b> on top of the cold ad.";
+    var todo = [];
+    if (on){
+      if (reels.length < 4) todo.push(["➕", "Add more Reels", "Keep 4 to 6 running so the same person sees different ones."]);
+      var newest = reels.reduce(function(m, r){ return r.added > m ? r.added : m; }, "");
+      if (newest && addDaysISO(newest, 7) <= t) todo.push(["🆕", "Add this week's best Reel", "Newest one added " + adDate(newest) + ". Add it in Ads Manager as an existing post, then here."]);
+      reels.forEach(function(r){ if (r.added && addDaysISO(r.added, 28) <= t) todo.push(["🔁", "Take out “" + r.name + "”", "It's been running 4 weeks. Warm people have seen it enough."]); });
+      if (ws.reach && wd >= 7){ var perWk = ws.impr / ws.reach / (wd / 7); if (perWk > AD_WARM_FREQ + 1) todo.push(["🔂", "People are seeing it too often", "About " + perWk.toFixed(1) + " times a week each. Check the frequency cap is 3 every 7 days."]); }
+    }
+    var h = '<div class="fncard"><p class="section-label" style="margin-bottom:8px">Warm boost: your latest Reels to people who know you</p><p class="tgbig" style="font-size:16.5px">' + head + "</p>" +
+      '<span class="hint" style="display:block;margin:0 0 12px">Your newest best Reels, shown up to 3 times a week to people who have applied or used the Feeling Finder, so you stay in their feed while they decide. Not a pitch: it keeps you familiar. Judge it after 4 weeks on applicants who come back in touch and join.</span>' +
+      '<div class="fnform" style="margin:0"><label>Went live on<input type="date" data-adwarm="start" value="' + lmEsc(w.start || "") + '"></label>' +
+      '<label>Stopped<input type="date" data-adwarm="stop" value="' + lmEsc(w.stop || "") + '"></label>' +
+      '<label>Budget<select data-adwarm="daily">' + [1, 2, 3, 5].map(function(d){ return '<option value="' + d + '"' + (+w.daily === d ? " selected" : "") + ">$" + d + " a day</option>"; }).join("") + "</select></label></div>";
+    if (live.length){
+      var cpm = ws.reach ? ws.spend / ws.reach * 1000 : null;
+      h += '<div class="adnums" style="margin-top:12px"><span><small>Spent</small>' + adMoney(ws.spend) + "</span><span><small>People reached</small>" + adNum(ws.reach) + "</span><span><small>Times seen</small>" + adNum(ws.impr) + "</span><span><small>Each person</small>" + (ws.reach ? (ws.impr / ws.reach).toFixed(1) + "x" : "—") + "</span><span><small>Per 1,000 people</small>" + adMoney(cpm) + "</span><span><small>Watch 3s+</small>" + adPct(ws.impr ? ws.hook / ws.impr * 100 : null) + "</span></div>" +
+        '<span class="hint" style="display:block;margin-top:6px">Live from Meta: every ad in a campaign with "warm" in its name. These are kept out of the cold ad\'s numbers above.</span>';
+    }
+    if (todo.length) h += '<div class="adtodo" style="margin-top:12px">' + todo.map(function(x){ return '<div class="adtd"><span class="adtdico">' + x[0] + "</span><div><b>" + lmEsc(x[1]) + "</b><small>" + lmEsc(x[2]) + "</small></div></div>"; }).join("") + "</div>";
+    h += '<p class="section-label" style="margin:16px 0 4px">Reels running (' + reels.length + ")</p>";
+    if (!reels.length) h += '<span class="hint" style="display:block">None yet. Add 4 to 6 of your newest best Reels.</span>';
+    h += reels.map(function(r){ var age = r.added ? Math.round((Date.parse(t + "T12:00:00") - Date.parse(r.added + "T12:00:00")) / 864e5) : 0;
+      return '<div class="adwreel"><b>' + lmEsc(r.name) + '</b><span class="adwage' + (age >= 21 ? " old" : "") + '">In since ' + adDate(r.added) + " (" + age + (age === 1 ? " day" : " days") + ")" + (age >= 28 ? ": take it out" : age >= 21 ? ": swap soon" : "") + '</span><button type="button" class="copybtn" data-adwout="' + r.id + '">Taken out</button></div>'; }).join("") +
+      (past ? '<span class="hint" style="display:block">' + past + " taken out before.</span>" : "") +
+      '<div class="fnform" style="margin:10px 0 0"><label class="fnwide">Reel name<input type="text" data-adwnew="1" placeholder="e.g. Why you keep meeting the wrong person" value="' + lmEsc(adWarmNew) + '"></label></div><button type="button" class="addbtn" data-adw="addreel">+ Add Reel</button>';
+    var dn = AD_WARM_STEPS.filter(function(x){ return w.steps[x[0]]; }).length;
+    h += '<details class="adwfold"' + (w.start ? "" : " open") + ' style="margin-top:14px"><summary class="section-label">Setup (' + dn + " of " + AD_WARM_STEPS.length + ' done) ▾</summary><div class="adsteps">' +
+      AD_WARM_STEPS.map(function(x){ return '<label class="adstep2"><input type="checkbox" data-adwstep="' + x[0] + '"' + (w.steps[x[0]] ? " checked" : "") + "> " + lmEsc(x[1]) + "</label>"; }).join("") + "</div>" +
+      '<p style="margin:12px 0 0;font-size:14px"><b>Who sees it:</b> everyone who has visited the Feeling Finder or the application page (Pixel website audience, fills itself), minus members. They have already put their hand up, so this keeps you in their feed while they decide. Ages 28 to 55, worldwide: good applicants have come from places like Angola and Mauritius.</p>' +
+      '<span class="hint" style="display:block;margin-top:4px">The Pixel went on the Feeling Finder on 8 Dec and on the application page on 11 Dec, so the audience starts small and grows every day. Meta needs about 100 people before it shows the ad.</span></details></div>';
+    return h;
+  }
   function adDate(iso){ return iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day:"numeric", month:"short" }) : ""; }
   function renderAds(){
     var host = document.getElementById("adsBody"); if (!host) return;
@@ -13917,7 +13984,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     var A = adState(), day = adDay(), s = adSum(null), P = adPeople(), cur = AD_LEVELS.indexOf(+A.daily), h = "";
     var per = A.ads.map(function(ad){ return { ad:ad, s:adSum(ad) }; });
     // 1. header
-    var head = !A.start ? "Your ad isn't live yet." : "Day <b>" + day + "</b> of your Meta ad, at <b>$" + A.daily + " a day</b>.";
+    var head = !A.start ? "Your ad isn't live yet." : "Day <b>" + day + "</b> of your Meta ad, at <b>$" + A.daily + " a day</b>" + (adWarmOn() ? " plus <b>$" + adWarm().daily + " a day</b> warm boost" : "") + ".";
     h += '<div class="fncard"><p class="section-label" style="margin-bottom:8px">Meta ads</p><p class="tgbig">' + head + "</p>" +
       '<div class="fnform" style="margin:0">' +
       '<label>Went live on<input type="date" data-adset="start" value="' + lmEsc(A.start || "") + '"></label>' +
@@ -13930,6 +13997,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     // 2. what to do now
     h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">What to do now</p><div class="adtodo">' + adTodo(s, day, per).map(function(x){
       return '<div class="adtd"><span class="adtdico">' + x[0] + "</span><div><b>" + lmEsc(x[1]) + "</b><small>" + lmEsc(x[2]) + "</small></div></div>"; }).join("") + "</div></div>";
+    h += adWarmHtml();
     // 3. scorecard
     var stTxt = { good:"On target", bad:"Off target", early:"Too early to judge", wait:"Waiting for numbers" };
     h += '<div class="fncard"><p class="section-label" style="margin-bottom:10px">Against the targets</p><div class="adchks">' + adChecks(s, day).map(function(c){
@@ -13974,7 +14042,7 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
         (adMeta.ads.length ? '<div class="adlog">' + adMeta.ads.map(function(m){
           var hr = m.impr ? m.hook / m.impr * 100 : null;
           var code = adSlug(String(m.name || "").split("|")[0]), vis = (adMeta.visits || {})[code] || 0;
-          return '<div class="adlogrow"><b>' + lmEsc(stNice(m.status)) + '</b><span class="adlogad">' + lmEsc(m.name) + "</span><span>" + adMoney(m.spend) + " spent</span><span>" + adNum(m.impr) + " seen</span><span>" + adNum(m.reach) + " people</span><span>" + adPct(hr) + " watch 3s+</span><span>" + adNum(m.clicks) + " clicks (all)</span><span>" + adNum(m.links) + " link clicks</span><span>" + adNum(vis) + " visits</span><span>" + adNum(m.leads) + " Meta leads</span></div>"; }).join("") + "</div>" +
+          return '<div class="adlogrow"><b>' + lmEsc(stNice(m.status)) + (adIsWarm(m) ? " · Warm boost" : "") + '</b><span class="adlogad">' + lmEsc(m.name) + "</span><span>" + adMoney(m.spend) + " spent</span><span>" + adNum(m.impr) + " seen</span><span>" + adNum(m.reach) + " people</span><span>" + adPct(hr) + " watch 3s+</span><span>" + adNum(m.clicks) + " clicks (all)</span><span>" + adNum(m.links) + " link clicks</span><span>" + adNum(vis) + " visits</span><span>" + adNum(m.leads) + " Meta leads</span></div>"; }).join("") + "</div>" +
           '<span class="hint" style="display:block;margin-top:10px">Clicks (all) = any tap on the ad, profile and caption included. Link clicks = taps on the Sign up button. Visits = people your Feeling Finder page itself counted arriving from the ad (Meta&#39;s own "landing page views" miss most iPhone visits).</span>'
           : '<span class="hint">No ad has spent anything yet.</span>') + "</div>";
     }
@@ -14015,12 +14083,15 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
     host.addEventListener("input", function(e){
       var t = e.target;
       if (t.dataset.addraft){ adDraft[t.dataset.addraft] = t.value; return; }
+      if (t.dataset.adwnew){ adWarmNew = t.value; return; }
       if (t.dataset.adnew){ adNewAd[t.dataset.adnew] = t.value; if (t.dataset.adnew === "name" && !adNewAd.codeTyped){ adNewAd.code = adSlug(t.value); var c = host.querySelector('[data-adnew="code"]'); if (c) c.value = adNewAd.code; } if (t.dataset.adnew === "code") adNewAd.codeTyped = true; }
     });
     host.addEventListener("change", function(e){
       var t = e.target, A = adState();
       if (t.dataset.addraft){ adDraft[t.dataset.addraft] = t.value; return; }
       if (t.dataset.adset){ A[t.dataset.adset] = t.dataset.adset === "daily" ? +t.value : t.value; markDirty(); t.blur(); renderAds(); return; }
+      if (t.dataset.adwarm){ var W = adWarm(); W[t.dataset.adwarm] = t.dataset.adwarm === "daily" ? +t.value : t.value; markDirty(); t.blur(); renderAds(); try { renderTargets(); } catch(x){} return; }
+      if (t.dataset.adwstep){ var W2 = adWarm(); W2.steps[t.dataset.adwstep] = t.checked; markDirty(); var sw = host.querySelector(".adwfold summary"); if (sw) sw.textContent = "Setup (" + AD_WARM_STEPS.filter(function(x){ return W2.steps[x[0]]; }).length + " of " + AD_WARM_STEPS.length + " done) ▾"; return; }
       if (t.dataset.adf){ var p = t.dataset.adf.split("|"), ad = A.ads.filter(function(x){ return x.id === p[0]; })[0]; if (!ad) return; ad[p[1]] = p[1] === "bench" ? !!t.value : t.value; markDirty(); t.blur(); renderAds(); return; }
       if (t.dataset.adstep){ A.steps[t.dataset.adstep] = t.checked; markDirty(); var sm = host.querySelector(".adfold summary"); var dn = AD_STEPS.filter(function(x){ return A.steps[x[0]]; }).length; if (sm) sm.textContent = "Launch steps (" + (dn + 1) + " of " + (AD_STEPS.length + 1) + " done) ▾"; return; }
     });
@@ -14030,6 +14101,8 @@ Comment ‘COMMUNITY’ below to find out more about how you can realistically a
       var A = adState();
       if (t.dataset.adcopy){ copyToClipboard(t.dataset.adcopy, t); return; }
       if (t.dataset.ad === "refresh"){ adFetch(true); return; }
+      if (t.dataset.adw === "addreel"){ var nmw = (adWarmNew || "").trim(); if (!nmw){ alert("Type the Reel's name first."); return; } adWarm().reels.push({ id:adId(), name:nmw, added:todayISO(), out:"" }); adWarmNew = ""; markDirty(); renderAds(); return; }
+      if (t.dataset.adwout){ var rw = adWarm().reels.filter(function(x){ return x.id === t.dataset.adwout; })[0]; if (rw){ rw.out = todayISO(); markDirty(); renderAds(); } return; }
       if (t.dataset.ad === "addad"){
         var name = (adNewAd.name || "").trim(), code = adSlug(adNewAd.code || name);
         if (!name){ alert("Type the Reel's name first."); return; }
